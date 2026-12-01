@@ -212,7 +212,7 @@ impl DockerExecConnection {
             _ => version.to_string(),
         };
         let binary_name = format!(
-            "wu-remote-server-{}-{}",
+            "woho-remote-server-{}-{}",
             release_channel.dev_name(),
             version_str
         );

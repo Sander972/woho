@@ -20,7 +20,7 @@
               "dimColor": true
             },
             "children": [
-              "wu-draw-test line"
+              "woho-draw-test line"
             ]
           },
           {
@@ -30,17 +30,17 @@
               "label": "Ping"
             },
             "press": {
-              "plugin": "wu-draw-test",
+              "plugin": "woho-draw-test",
               "handle": 976571764
             }
           }
         ],
         "part": {
-          "plugin": "wu-draw-test"
+          "plugin": "woho-draw-test"
         }
       },
       "props": {
-        "tool_use_id": "toolu_wu_draw_test_1",
+        "tool_use_id": "toolu_woho_draw_test_1",
         "tool": "Bash",
         "input": {
           "command": "echo hi",
@@ -58,7 +58,7 @@
       "rewritten": true,
       "hooked": true,
       "drawn_by": [
-        "wu-draw-test"
+        "woho-draw-test"
       ]
     }
   }

@@ -64,7 +64,7 @@ pub(crate) fn handle_mcp_message(
                 .cloned()
                 .unwrap_or_else(|| json!(FALLBACK_PROTOCOL_VERSION)),
             "capabilities": { "tools": {} },
-            "serverInfo": { "name": "wu", "version": env!("CARGO_PKG_VERSION") },
+            "serverInfo": { "name": "woho", "version": env!("CARGO_PKG_VERSION") },
         })),
         Some("tools/list") => Ok(json!({ "tools": tools.list() })),
         Some("tools/call") => {
@@ -118,7 +118,7 @@ const SELECTION_DEBOUNCE: Duration = Duration::from_millis(300);
 type Client = Arc<Mutex<Option<mpsc::UnboundedSender<Message>>>>;
 type LatestSelection = Arc<Mutex<Option<Value>>>;
 
-/// Lets a `claude` started in wu's terminal use wu as its IDE; the CLI finds it through the lock file.
+/// Lets a `claude` started in woho's terminal use woho as its IDE; the CLI finds it through the lock file.
 pub struct IdeServer {
     pub port: u16,
     pub auth_token: String,
@@ -383,9 +383,9 @@ fn create_lock_directory(directory: &Path) -> std::io::Result<()> {
 
 /// Written under another name and renamed into place, so the CLI never reads a half-written lock file.
 fn write_lock_file(path: &Path, folders: &[PathBuf], auth_token: &str) -> std::io::Result<()> {
-    // Named after this process, so a crash's leftover, which holds the auth token, can be told from another wu's write in progress and removed.
+    // Named after this process, so a crash's leftover, which holds the auth token, can be told from another woho's write in progress and removed.
     let mut temporary_path = path.as_os_str().to_owned();
-    temporary_path.push(format!(".wu-{}.tmp", std::process::id()));
+    temporary_path.push(format!(".woho-{}.tmp", std::process::id()));
     let temporary_path = PathBuf::from(temporary_path);
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create(true).truncate(true);
@@ -409,14 +409,14 @@ pub(crate) fn lock_file_json(pid: u32, folders: &[PathBuf], auth_token: &str) ->
     json!({
         "pid": pid,
         "workspaceFolders": folders,
-        "ideName": "Wu",
+        "ideName": "Woho",
         "transport": "ws",
         "runningInWindows": cfg!(windows),
         "authToken": auth_token,
     })
 }
 
-/// Removes the lock files a crashed wu left behind; other IDEs' lock files are theirs to clean up.
+/// Removes the lock files a crashed woho left behind; other IDEs' lock files are theirs to clean up.
 pub(crate) fn remove_stale_lock_files(
     directory: &Path,
     is_alive: impl Fn(u32) -> bool,
@@ -441,7 +441,7 @@ pub(crate) fn remove_stale_lock_files(
             continue;
         };
         let pid = lock.get("pid").and_then(Value::as_u64);
-        if lock.get("ideName").and_then(Value::as_str) == Some("Wu")
+        if lock.get("ideName").and_then(Value::as_str) == Some("Woho")
             && let Some(pid) = pid.and_then(|pid| u32::try_from(pid).ok())
             && !is_alive(pid)
         {
@@ -452,10 +452,10 @@ pub(crate) fn remove_stale_lock_files(
     Ok(removed)
 }
 
-/// The pid in the name `write_lock_file` gives its temporary file, `<port>.lock.wu-<pid>.tmp`.
+/// The pid in the name `write_lock_file` gives its temporary file, `<port>.lock.woho-<pid>.tmp`.
 fn temporary_lock_pid(path: &Path) -> Option<u32> {
     let name = path.file_name()?.to_str()?;
-    let (_, rest) = name.split_once(".lock.wu-")?;
+    let (_, rest) = name.split_once(".lock.woho-")?;
     rest.strip_suffix(".tmp")?.parse().ok()
 }
 
@@ -484,7 +484,7 @@ impl Global for WorkspaceFolders {}
 
 pub(crate) fn init(cx: &mut App) {
     terminal::set_extra_env(terminal_env, cx);
-    // Globals aren't dropped when wu exits, so the lock file is removed here.
+    // Globals aren't dropped when woho exits, so the lock file is removed here.
     cx.on_app_quit(|cx| {
         set_running(false, cx);
         async {}
@@ -637,7 +637,7 @@ fn selection_changed(selection: Value, cx: &mut App) {
     cx.global_mut::<GlobalIdeServer>().selection_debounce = debounce;
 }
 
-/// Alt+K pressed with a terminal focused goes to the `claude` connected to wu, as `at_mentioned` with 0-based lines. Returns whether it went there.
+/// Alt+K pressed with a terminal focused goes to the `claude` connected to woho, as `at_mentioned` with 0-based lines. Returns whether it went there.
 pub(crate) fn mention_in_terminal(workspace: &Workspace, window: &Window, cx: &App) -> bool {
     let terminal_focused = workspace
         .focused_pane(window, cx)
@@ -678,7 +678,7 @@ struct ToolCall {
     reply: ToolReply,
 }
 
-/// The tools a `claude` running in wu's terminal gets. Calls arrive on the server's threads and are answered on the main thread, which owns the editor; neither ever blocks waiting for the other.
+/// The tools a `claude` running in woho's terminal gets. Calls arrive on the server's threads and are answered on the main thread, which owns the editor; neither ever blocks waiting for the other.
 struct TerminalTools {
     calls: mpsc::UnboundedSender<ToolCall>,
 }
@@ -710,10 +710,10 @@ impl IdeTools for TerminalTools {
             .is_ok();
         // Stopping the server drops the calls it hadn't answered, which ends them here instead of leaving `claude` waiting.
         async move {
-            anyhow::ensure!(sent, "Wu stopped serving tools to Claude.");
+            anyhow::ensure!(sent, "Woho stopped serving tools to Claude.");
             answer
                 .await
-                .context("Wu stopped serving tools to Claude.")?
+                .context("Woho stopped serving tools to Claude.")?
         }
         .boxed()
     }
@@ -722,7 +722,7 @@ impl IdeTools for TerminalTools {
         json!([
             {
                 "name": "openDiff",
-                "description": "Show a proposed change to a file in a diff tab in Wu and wait for the user to accept or reject it. Returns FILE_SAVED and the accepted contents, which the user may have edited, or DIFF_REJECTED and the tab name.",
+                "description": "Show a proposed change to a file in a diff tab in Woho and wait for the user to accept or reject it. Returns FILE_SAVED and the accepted contents, which the user may have edited, or DIFF_REJECTED and the tab name.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -833,7 +833,7 @@ fn start_diff(arguments: &Value, cx: &mut App) -> anyhow::Result<OpeningDiff> {
     let new_contents = text("new_file_contents")?.to_string();
     let tab_name = text("tab_name")?.to_string();
     let (window, workspace) = workspace_for(&new_path, cx)
-        .context("Wu has no window with a project on this computer to show the diff in.")?;
+        .context("Woho has no window with a project on this computer to show the diff in.")?;
     window.update(cx, |_, window, cx| {
         chat_view::open_diff_review(
             old_path,
@@ -871,7 +871,7 @@ fn workspace_for(
         .cloned()
 }
 
-/// Like `diagnostics_json`, over every local project open in wu.
+/// Like `diagnostics_json`, over every local project open in woho.
 fn all_diagnostics(uri: Option<&str>, minimum_severity: Option<&str>, cx: &App) -> Value {
     let mut projects = cx
         .windows()
@@ -1157,20 +1157,20 @@ mod tests {
         let lock = lock_file_json(42, &[PathBuf::from(path!("/root"))], "token");
         assert_eq!(lock["pid"], 42);
         assert_eq!(lock["workspaceFolders"], json!([path!("/root")]));
-        assert_eq!(lock["ideName"], "Wu");
+        assert_eq!(lock["ideName"], "Woho");
         assert_eq!(lock["transport"], "ws");
         assert_eq!(lock["runningInWindows"], cfg!(windows));
         assert_eq!(lock["authToken"], "token");
     }
 
     #[test]
-    fn removes_temporary_lock_files_a_crashed_wu_left() {
+    fn removes_temporary_lock_files_a_crashed_woho_left() {
         let directory = tempfile::tempdir().expect("temp dir");
         for name in [
-            "10001.lock.wu-1.tmp",
-            "10002.lock.wu-2.tmp",
+            "10001.lock.woho-1.tmp",
+            "10002.lock.woho-2.tmp",
             "10003.lock.tmp",
-            "10004.lock.wu-x.tmp",
+            "10004.lock.woho-x.tmp",
             "other.tmp",
         ] {
             std::fs::write(directory.path().join(name), "{\"authToken\":").expect("write");
@@ -1187,9 +1187,9 @@ mod tests {
         assert_eq!(
             left,
             [
-                "10002.lock.wu-2.tmp",
+                "10002.lock.woho-2.tmp",
                 "10003.lock.tmp",
-                "10004.lock.wu-x.tmp",
+                "10004.lock.woho-x.tmp",
                 "other.tmp"
             ]
         );

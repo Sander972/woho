@@ -75,7 +75,7 @@ fi
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
-image="wu-deb-builder:ubuntu-${ubuntu_version}"
+image="woho-deb-builder:ubuntu-${ubuntu_version}"
 
 if "$rebuild_image" || ! "$engine" image inspect "$image" >/dev/null 2>&1; then
     context_dir=$(mktemp -d)
@@ -92,11 +92,11 @@ ENV DEBIAN_FRONTEND=noninteractive \\
 RUN apt-get update \\
     && apt-get install -y --no-install-recommends ca-certificates curl sudo lsb-release \\
     && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --default-toolchain none
-COPY linux rust-toolchain.toml /tmp/wu/
-RUN /tmp/wu/linux \\
+COPY linux rust-toolchain.toml /tmp/woho/
+RUN /tmp/woho/linux \\
     && apt-get install -y --no-install-recommends dpkg-dev fakeroot file \\
     && rm -rf /var/lib/apt/lists/*
-RUN cd /tmp/wu && rustup toolchain install \\
+RUN cd /tmp/woho && rustup toolchain install \\
     && chmod -R a+rwX /opt/rustup /opt/cargo
 EOF
 fi
@@ -114,8 +114,8 @@ for argument in ${bundle_deb_args[@]+"${bundle_deb_args[@]}"}; do
     fi
 done
 if ! "$has_maintainer"; then
-    git_name=$(git config user.name || echo "Wu builder")
-    git_email=$(git config user.email || echo "wu@localhost")
+    git_name=$(git config user.name || echo "Woho builder")
+    git_email=$(git config user.email || echo "woho@localhost")
     bundle_deb_args+=(--maintainer "${git_name} <${git_email}>")
 fi
 

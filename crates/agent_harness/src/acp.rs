@@ -253,8 +253,8 @@ fn initialize_params() -> Value {
             "terminal": false,
         },
         "clientInfo": {
-            "name": "wu",
-            "title": "Wu",
+            "name": "woho",
+            "title": "Woho",
             "version": env!("CARGO_PKG_VERSION"),
         },
     })
@@ -1366,7 +1366,7 @@ struct PermissionChoices {
     deny: Option<String>,
 }
 
-/// Wu answers permissions with exactly Allow or Deny, so remembered choices map onto those two.
+/// Woho answers permissions with exactly Allow or Deny, so remembered choices map onto those two.
 fn permission_choices(params: &Value) -> PermissionChoices {
     let options: Vec<(&str, &str)> = params
         .get("options")

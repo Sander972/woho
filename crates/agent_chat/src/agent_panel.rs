@@ -276,9 +276,9 @@ fn new_chat_in_new_worktree(
     }
     let creating = git_ui_core::worktree_service::create_worktree_workspace(
         workspace,
-        &wu_actions::CreateWorktree {
+        &woho_actions::CreateWorktree {
             worktree_name: None,
-            branch_target: wu_actions::NewWorktreeBranchTarget::CurrentBranch,
+            branch_target: woho_actions::NewWorktreeBranchTarget::CurrentBranch,
         },
         window,
         None,
@@ -704,12 +704,12 @@ impl AgentPanel {
         let (message, detail) = if ids.len() == 1 {
             (
                 t!("Delete \"{title}\"?", title = title),
-                t!("The chat and its history are removed from Wu. This can't be undone."),
+                t!("The chat and its history are removed from Woho. This can't be undone."),
             )
         } else {
             (
                 t!("Delete {count} chats?", count = ids.len()),
-                t!("The chats and their history are removed from Wu. This can't be undone."),
+                t!("The chats and their history are removed from Woho. This can't be undone."),
             )
         };
         let answer = window.prompt(

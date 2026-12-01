@@ -2924,7 +2924,7 @@ impl Terminal {
     /// that's running inside the terminal.
     ///
     /// This does *not* return the working directory of the shell that runs on the
-    /// remote host, in case Wu is connected to a remote host.
+    /// remote host, in case Woho is connected to a remote host.
     fn client_side_working_directory(&self) -> Option<PathBuf> {
         match &self.terminal_type {
             TerminalType::Pty { info, .. } => info
@@ -3251,7 +3251,7 @@ impl Terminal {
         if !lines_to_show.is_empty() {
             // SAFETY: the invocation happens on non `TaskStatus::Running` tasks, once,
             // after either `AlacTermEvent::Exit` or `AlacTermEvent::ChildExit` events that are spawned
-            // when Wu task finishes and no more output is made.
+            // when Woho task finishes and no more output is made.
             // After the task summary is output once, no more text is appended to the terminal.
             unsafe { append_text_to_term(&mut self.term.lock(), &lines_to_show) };
         }
@@ -4222,15 +4222,15 @@ mod tests {
         cx.executor().allow_parking();
         cx.update(|cx| {
             set_extra_env(
-                |_| vec![("WU_EXTRA_ENV_TEST".to_string(), "from_the_hook".to_string())],
+                |_| vec![("WOHO_EXTRA_ENV_TEST".to_string(), "from_the_hook".to_string())],
                 cx,
             )
         });
 
         let (program, arguments) = if cfg!(windows) {
-            ("cmd", ["/C", "echo %WU_EXTRA_ENV_TEST%"])
+            ("cmd", ["/C", "echo %WOHO_EXTRA_ENV_TEST%"])
         } else {
-            ("sh", ["-c", "echo $WU_EXTRA_ENV_TEST"])
+            ("sh", ["-c", "echo $WOHO_EXTRA_ENV_TEST"])
         };
         let terminal = build_test_terminal_with_arguments(
             cx,

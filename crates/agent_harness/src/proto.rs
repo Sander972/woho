@@ -171,7 +171,7 @@ pub struct RunRequest {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClaudeLaunch {
-    /// Added to the process environment after Wu's own, so they win, except `CLAUDE_CODE_SSE_PORT` and `CLAUDE_CODE_RESUME_*`, which Wu controls for safety.
+    /// Added to the process environment after Woho's own, so they win, except `CLAUDE_CODE_SSE_PORT` and `CLAUDE_CODE_RESUME_*`, which Woho controls for safety.
     #[serde(default)]
     pub environment: Vec<(String, String)>,
     /// Started instead of `claude`, with the path of `claude` as its first argument.

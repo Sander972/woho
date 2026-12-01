@@ -1,12 +1,12 @@
-# Wu dependency upgrade: session hand-off
+# Woho dependency upgrade: session hand-off
 
 Nov 25, 2026 · @Ale
 
 ## Goal and status
 
-**Status (Nov 26, 2026): done.** Every planned bump is committed on branch `dep-upgrade` (worktree `E:\Ale\wu-dep-upgrade`, 33 commits on top of `main`, not pushed). The only crates left out are the ones pinned on purpose and the ones blocked on forks. See "Session notes (Nov 25–26)" at the end. The sections below are the original session-1 hand-off, kept for history; their checklist is ticked off under "Next steps".
+**Status (Nov 26, 2026): done.** Every planned bump is committed on branch `dep-upgrade` (worktree `E:\Ale\woho-dep-upgrade`, 33 commits on top of `main`, not pushed). The only crates left out are the ones pinned on purpose and the ones blocked on forks. See "Session notes (Nov 25–26)" at the end. The sections below are the original session-1 hand-off, kept for history; their checklist is ticked off under "Next steps".
 
-Session 1 stopped partway through, at the user's request. At that point nothing was committed, and the only files it had touched were `Cargo.toml` and `Cargo.lock` in `E:\Ale\wu` (branch `main`).
+Session 1 stopped partway through, at the user's request. At that point nothing was committed, and the only files it had touched were `Cargo.toml` and `Cargo.lock` in `E:\Ale\woho` (branch `main`).
 
 The user asked for two things: first, "update all the packages that don't have breaking changes and don't need code changes"; second, "make a full list of all the packages that need code changes and why". The user said STOP while the per-crate trial script was running (27 of 36 trials done), and the script was killed.
 
@@ -23,7 +23,7 @@ The semver-compatible lockfile update passed `cargo check --workspace --all-targ
 1. Survey: `cargo update --dry-run --verbose` found 448 compatible updates and 74 crates whose latest version is a new major. Toolchain is Rust 1.97.1 (`rust-toolchain.toml`), cargo 1.97.1. Neither `cargo-outdated` nor `cargo-edit` is installed.
 2. Ran `cargo update`. That changed `Cargo.lock` only (about 1,770 lines added, 1,600 removed).
 3. Ran `cargo check --workspace --all-targets`. It passed in 8 min, but `time` 0.3.47 → 0.3.55 deprecates `time::format_description::parse`, used at `crates/git_ui/src/git_graph.rs:615`. `script/clippy` runs with `--deny warnings`, so that counts as a needed code change.
-4. Ran `cargo update -p time --precise 0.3.47`, which brought `time-core` and `time-macros` back too. A recheck of `git_ui`, `time_format` and `wu` came out clean.
+4. Ran `cargo update -p time --precise 0.3.47`, which brought `time-core` and `time-macros` back too. A recheck of `git_ui`, `time_format` and `woho` came out clean.
 
 Only Windows targets were compiled. macOS and Linux cfg code was not checked, and no clippy or test run covered the whole workspace.
 
@@ -42,7 +42,7 @@ These 16 trials passed `cargo check --all-targets` on the listed crates, and the
 | libsqlite3-sys | 0.30 → 0.40 | sqlez | sqlez passed |
 | linkify | 0.10 → 0.12 | editor, markdown | — |
 | lru | 0.16 → 0.19 | language\_core | language\_core passed |
-| parking\_lot | 0.12 → 0.13 | wu (full app graph) | — |
+| parking\_lot | 0.12 → 0.13 | woho (full app graph) | — |
 | pollster | 0.4 → 1.0 | gpui, gpui\_wgpu, sqlez | — |
 | protox | 0.9 → 0.10 | proto | — |
 | resvg + usvg | 0.46 → 0.50 | agent\_chat, gpui, mermaid\_render, xtask | — |
@@ -94,7 +94,7 @@ The trial script stopped before these. All of them are expected to need code cha
 | futures-lite | 1.13 → 2 | 12 crates (editor, lsp, terminal, util, workspace…) | Removed and renamed combinators |
 | taffy | =0.13 → 0.16 | gpui | Exact pin; layout engine API changes |
 | wgpu + naga | 29 → 30 | gpui\_wgpu | GPU renderer API |
-| windows, windows-core, windows-registry | 0.61 → 0.62 / 0.100 | 16 crates (gpui\_windows, cli, fs, terminal, wu…) | All move together; Windows platform layer |
+| windows, windows-core, windows-registry | 0.61 → 0.62 / 0.100 | 16 crates (gpui\_windows, cli, fs, terminal, woho…) | All move together; Windows platform layer |
 | wasmtime + wasmtime-wasi + wasm-encoder + wasmparser | 48 → 51, 0.252 → 0.263 | extension, extension\_host, extension\_cli | All move together; extension host |
 | accesskit (+ \_windows, \_macos, \_unix) | 0.24 → 0.25, \_windows 0.33 → 0.35 | gpui, gpui\_windows, gpui\_macos, gpui\_linux | All adapters move together |
 | tracing-tracy + tracy-client | 0.11 → 0.12, 0.18 → 0.19 | ztracing (optional `tracy` feature) | Move together |
@@ -121,7 +121,7 @@ Not covered at all: the 31 git-pinned deps in `Cargo.toml` (compared against the
 
 Session 3 (Nov 26): all code-change bumps are done on `dep-upgrade` (32 commits after `528d7cb`, one per bump or move-together group). The only things left out are the deliberate pins (taffy, ort, parakeet-rs, rubato, cocoa, zed\_extension\_api, wit-bindgen) and the fork-blocked crates (core-graphics/core-text, x11rb). The full workspace check and clippy (`--release --all-targets --all-features`) are clean on Windows. The macOS/Linux-only bumps were verified with zig cross-target `cargo check` only. Remaining open items: `etw_tracing` stays on windows 0.61 because the `wprcontrol` git dep is tied to it; `extension_cli` still pulls wasmtime 48 through tree-sitter's `wasm` feature; oo7 0.7 adds duplicate ashpd and zbus versions on Linux (a possible fix is ashpd 0.14); two `gpui_wgpu` GPU tests crash in the Intel UHD 630 Vulkan driver on wgpu 30.
 
-Done in session 2 (Nov 25), in worktree `E:\Ale\wu-dep-upgrade`, branch `dep-upgrade`, commit `528d7cb`: async-tungstenite 0.35 verified and kept; criterion reverted to 0.5 (needs code changes, see above); `cargo check --workspace --all-targets` and clippy (release, all targets, all features, `--deny warnings`) both clean. Clippy on `main` already fails on two lints that predate this work: `clippy::borrowed_box` at `crates/workspace/src/status_bar.rs:220` (from `d724df2`) and `clippy::redundant_clone` at `crates/agent_harness/src/usage.rs:172` (from `440c28a`; the clone is only needed on macOS). The clean run allowed those two lints. `cargo shear` isn't installed, so it didn't run. The main checkout still has the old uncommitted `Cargo.toml`/`Cargo.lock` edits (with criterion 0.8); discard them once `dep-upgrade` is merged.
+Done in session 2 (Nov 25), in worktree `E:\Ale\woho-dep-upgrade`, branch `dep-upgrade`, commit `528d7cb`: async-tungstenite 0.35 verified and kept; criterion reverted to 0.5 (needs code changes, see above); `cargo check --workspace --all-targets` and clippy (release, all targets, all features, `--deny warnings`) both clean. Clippy on `main` already fails on two lints that predate this work: `clippy::borrowed_box` at `crates/workspace/src/status_bar.rs:220` (from `d724df2`) and `clippy::redundant_clone` at `crates/agent_harness/src/usage.rs:172` (from `440c28a`; the clone is only needed on macOS). The clean run allowed those two lints. `cargo shear` isn't installed, so it didn't run. The main checkout still has the old uncommitted `Cargo.toml`/`Cargo.lock` edits (with criterion 0.8); discard them once `dep-upgrade` is merged.
 - [x] Verify the unverified `async-tungstenite = "0.35"`: verified by a full workspace check and clippy, then kept (`528d7cb`)
 - [x] Check that no `cargo` process from the killed trial is still running: none were
 - [x] Run `cargo check --workspace --all-targets` and `./script/clippy` before committing: both clean (criterion 0.8 was pulled out of the first commit because of its `black_box` deprecation, then bumped with code changes in `5d5d057`)
@@ -130,11 +130,11 @@ Done in session 2 (Nov 25), in worktree `E:\Ale\wu-dep-upgrade`, branch `dep-upg
 - [x] Bump nix, mach2 and xkbcommon: committed after zig cross-target `cargo check` (`7cf4b11`, `98cd152`, `6e05fe6`); still needs a real macOS/Linux CI run
 - [x] Do the code-change bumps one at a time: one commit per bump or per group that has to move together; full list below
 
-The trial harness is at `C:\Users\Utente\AppData\Local\Temp\wu-bumps\try_bumps.py`, outside the repo, and its results are in `bump_results.jsonl` next to it. Each trial edits one `Cargo.toml` line and runs `cargo check --all-targets -p <users>` (plus `cargo test` for listed crates). It keeps the change on success, and on failure restores the `Cargo.toml` and `Cargo.lock` bytes. Run it with `python try_bumps.py "<trial name>"` to repeat single trials; the remaining entries start at `toml_edit 0.25`.
+The trial harness is at `C:\Users\Utente\AppData\Local\Temp\woho-bumps\try_bumps.py`, outside the repo, and its results are in `bump_results.jsonl` next to it. Each trial edits one `Cargo.toml` line and runs `cargo check --all-targets -p <users>` (plus `cargo test` for listed crates). It keeps the change on success, and on failure restores the `Cargo.toml` and `Cargo.lock` bytes. Run it with `python try_bumps.py "<trial name>"` to repeat single trials; the remaining entries start at `toml_edit 0.25`.
 
 ## Session notes (Nov 25–26)
 
-The work ran in a separate git worktree (`E:\Ale\wu-dep-upgrade`, branch `dep-upgrade`) so it wouldn't clash with another session in `E:\Ale\wu`. Sonnet subagents did the bumps in five sequential batches, because all of them share one target directory. Each bump was verified on its user crates with `cargo check --all-targets`, with clippy (`--release --all-targets --all-features --deny warnings`), and with tests where they existed. A final full `cargo check --workspace --all-targets` and a workspace clippy run were both clean.
+The work ran in a separate git worktree (`E:\Ale\woho-dep-upgrade`, branch `dep-upgrade`) so it wouldn't clash with another session in `E:\Ale\woho`. Sonnet subagents did the bumps in five sequential batches, because all of them share one target directory. Each bump was verified on its user crates with `cargo check --all-targets`, with clippy (`--release --all-targets --all-features --deny warnings`), and with tests where they existed. A final full `cargo check --workspace --all-targets` and a workspace clippy run were both clean.
 
 ### Commits
 
@@ -180,16 +180,16 @@ The work ran in a separate git worktree (`E:\Ale\wu-dep-upgrade`, branch `dep-up
 ### Known issues and risks
 
 - **Clippy on `main` already fails** on 2 lints in unrelated code: `clippy::borrowed_box` at `crates/workspace/src/status_bar.rs:220` and `clippy::redundant_clone` at `crates/agent_harness/src/usage.rs:172` (only needed on macOS). Verification allowed them; fix them separately.
-- **wgpu 30:** 2 `gpui_wgpu` atlas tests crash in the Intel UHD 630 Windows Vulkan driver. They pass on NVIDIA and DX12. Windows wu doesn't use wgpu.
+- **wgpu 30:** 2 `gpui_wgpu` atlas tests crash in the Intel UHD 630 Windows Vulkan driver. They pass on NVIDIA and DX12. Windows woho doesn't use wgpu.
 - **oo7 0.7:** adds duplicate ashpd (0.13/0.14) and zbus (5/6) on Linux. Bumping the workspace ashpd to 0.14 would remove one pair.
-- **extension\_cli** still pulls wasmtime 48 through tree-sitter's `wasm` feature. The `wu` binary links only wasmtime 51.
+- **extension\_cli** still pulls wasmtime 48 through tree-sitter's `wasm` feature. The `woho` binary links only wasmtime 51.
 - **Tests that fail or hang without any bump:** `auto_update` (hangs), the markdown `test_metadata_blocks_store_table_rows`, and sometimes extension\_host `test_extension_store_with_test_extension` (timeout).
 - **Not compiled for real:** macOS/Linux code was only checked with zig cross-target `cargo check`. CI on those platforms is still needed.
 
 ### Manual testing
 
-- **Dev run next to the installed Wu:** use `cargo run -p wu -- --user-data-dir <dir>`. A custom data dir gets its own single-instance mutex. Without one, the dev build hands off to the running installed Wu and exits. Seed `<dir>` with a copy of `%LOCALAPPDATA%\Wu` (and `%APPDATA%\Wu` as `<dir>\config`), and copy `db\0-stable` over `db\0-dev` to test migrations on real data. The first run on a copy of real data started with no migration errors.
-- **Installer without remote\_server:** `script/bundle-windows-noserver.ps1` is `script/bundle-windows.ps1` without the `BuildRemoteServer` step (the installer never uses that output). Run it with pwsh 7: `pwsh -NoProfile -ExecutionPolicy Bypass -File script/bundle-windows-noserver.ps1 -Channel stable`. The output is `target\Wu-x86_64.exe`. A stable build replaces the installed Wu and migrates the real `%LOCALAPPDATA%\Wu\db`, so back it up first. The build was started once and stopped by the user before it finished.
+- **Dev run next to the installed Woho:** use `cargo run -p woho -- --user-data-dir <dir>`. A custom data dir gets its own single-instance mutex. Without one, the dev build hands off to the running installed Woho and exits. Seed `<dir>` with a copy of `%LOCALAPPDATA%\Woho` (and `%APPDATA%\Woho` as `<dir>\config`), and copy `db\0-stable` over `db\0-dev` to test migrations on real data. The first run on a copy of real data started with no migration errors.
+- **Installer without remote\_server:** `script/bundle-windows-noserver.ps1` is `script/bundle-windows.ps1` without the `BuildRemoteServer` step (the installer never uses that output). Run it with pwsh 7: `pwsh -NoProfile -ExecutionPolicy Bypass -File script/bundle-windows-noserver.ps1 -Channel stable`. The output is `target\Woho-x86_64.exe`. A stable build replaces the installed Woho and migrates the real `%LOCALAPPDATA%\Woho\db`, so back it up first. The build was started once and stopped by the user before it finished.
 - **Things to check by hand:**
   - Restored workspaces and existing databases.
   - Window resize, snap and maximize; IME and the clipboard.
@@ -203,5 +203,5 @@ The work ran in a separate git worktree (`E:\Ale\wu-dep-upgrade`, branch `dep-up
 
 ### Before merging
 
-- Discard the old uncommitted `Cargo.toml` and `Cargo.lock` edits in `E:\Ale\wu`; this branch replaces them.
-- After merging, remove the worktree (`git worktree remove ../wu-dep-upgrade`). Its `target/` holds tens of GB.
+- Discard the old uncommitted `Cargo.toml` and `Cargo.lock` edits in `E:\Ale\woho`; this branch replaces them.
+- After merging, remove the worktree (`git worktree remove ../woho-dep-upgrade`). Its `target/` holds tens of GB.

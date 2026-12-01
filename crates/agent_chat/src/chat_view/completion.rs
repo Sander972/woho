@@ -872,7 +872,7 @@ impl ChatView {
             AppCommand::Logout => self.sign_out(window, cx),
             AppCommand::Bug => cx.open_url(ISSUE_URL),
             AppCommand::Config => match cx.build_action(
-                "wu::OpenSettingsPage",
+                "woho::OpenSettingsPage",
                 Some(serde_json::json!({ "page": "Agent Chat" })),
             ) {
                 Ok(action) => window.dispatch_action(action, cx),

@@ -154,7 +154,7 @@ pub(crate) enum PlanChoice {
     },
 }
 
-/// The mode, when present, is switched by wu before answering; manual approval instead lets the CLI leave plan mode through `setMode`.
+/// The mode, when present, is switched by woho before answering; manual approval instead lets the CLI leave plan mode through `setMode`.
 pub(crate) fn plan_decision(choice: &PlanChoice) -> (Option<PermissionMode>, PermissionDecision) {
     let allow = |updated_permissions| PermissionDecision::Allow {
         updated_input: None,

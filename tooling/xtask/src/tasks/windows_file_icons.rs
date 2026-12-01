@@ -11,9 +11,9 @@ use crate::workspace::load_workspace;
 
 const SYMBOLS_THEME: &str = "assets/icon_themes/symbols/icon_theme.json";
 const SYMBOLS_THEME_NAME: &str = "Symbols Light";
-const LOGO: &str = "assets/images/wu_logo.svg";
-const INSTALLER_SCRIPT: &str = "crates/wu/resources/windows/zed.iss";
-const OUTPUT_DIR: &str = "crates/wu/resources/windows/file_icons";
+const LOGO: &str = "assets/images/woho_logo.svg";
+const INSTALLER_SCRIPT: &str = "crates/woho/resources/windows/zed.iss";
+const OUTPUT_DIR: &str = "crates/woho/resources/windows/file_icons";
 const INSTALLED_DIR: &str = r"{app}\resources\file_icons";
 const GENERIC_ICON: &str = "document";
 const SIZES: [u32; 6] = [16, 24, 32, 48, 64, 256];

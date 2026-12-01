@@ -250,7 +250,7 @@ pub(crate) fn unreadable_control_request_id(line: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// The error Claude answered one of Wu's own control requests with.
+/// The error Claude answered one of Woho's own control requests with.
 pub(crate) fn control_error(line: &str, request_id_prefix: &str) -> Option<String> {
     if !line.contains(request_id_prefix) {
         return None;
@@ -284,7 +284,7 @@ pub(crate) fn control_response_to(line: &str, request_id: &str) -> Option<Value>
     (response.get("request_id").and_then(Value::as_str) == Some(request_id)).then_some(response)
 }
 
-/// The request id and answer of a reply to one of Wu's control requests whose id starts with `request_id_prefix`.
+/// The request id and answer of a reply to one of Woho's control requests whose id starts with `request_id_prefix`.
 pub(crate) fn control_reply(
     line: &str,
     request_id_prefix: &str,
@@ -504,7 +504,7 @@ pub(crate) fn set_max_thinking_tokens_line(request_id: &str, enabled: bool) -> S
 /// The budget the VS Code extension gives a thinking model when thinking is switched on.
 const THINKING_BUDGET_TOKENS: u32 = 31999;
 
-pub(crate) const PRESAVE_CALLBACK_ID: &str = "wu-presave";
+pub(crate) const PRESAVE_CALLBACK_ID: &str = "woho-presave";
 
 /// The in-process MCP server a run offers; its tools reach the model as `mcp__ide__<tool>`.
 pub(crate) const IDE_MCP_SERVER: &str = "ide";
@@ -517,7 +517,7 @@ pub(crate) fn initialize_request_line(
     let mut request = json!({ "subtype": "initialize" });
     if for_run {
         request["promptSuggestions"] = json!(prompt_suggestions);
-        // Opts into the CLI's per-task Stop, under which interrupting a turn leaves running background tasks alone; wu's Stop still ends the whole run whenever it knows of background tasks, and the card's per-task Stop is the way to end one task.
+        // Opts into the CLI's per-task Stop, under which interrupting a turn leaves running background tasks alone; woho's Stop still ends the whole run whenever it knows of background tasks, and the card's per-task Stop is the way to end one task.
         request["perTaskStopAffordance"] = json!(true);
         request["sdkMcpServers"] = json!([IDE_MCP_SERVER]);
         request["hooks"] = json!({
@@ -589,51 +589,51 @@ mod tests {
     }
 
     #[test]
-    fn control_errors_are_read_only_for_wu_requests() {
-        let rejected = r#"{"type":"control_response","response":{"subtype":"error","request_id":"wu-set-mode-1","error":"auto mode unavailable for this model"}}"#;
+    fn control_errors_are_read_only_for_woho_requests() {
+        let rejected = r#"{"type":"control_response","response":{"subtype":"error","request_id":"woho-set-mode-1","error":"auto mode unavailable for this model"}}"#;
         assert_eq!(
-            control_error(rejected, "wu-set-mode-").as_deref(),
+            control_error(rejected, "woho-set-mode-").as_deref(),
             Some("auto mode unavailable for this model")
         );
-        let accepted = r#"{"type":"control_response","response":{"subtype":"success","request_id":"wu-set-mode-1"}}"#;
-        assert_eq!(control_error(accepted, "wu-set-mode-"), None);
+        let accepted = r#"{"type":"control_response","response":{"subtype":"success","request_id":"woho-set-mode-1"}}"#;
+        assert_eq!(control_error(accepted, "woho-set-mode-"), None);
         let other = r#"{"type":"control_response","response":{"subtype":"error","request_id":"int_1","error":"x"}}"#;
-        assert_eq!(control_error(other, "wu-set-mode-"), None);
+        assert_eq!(control_error(other, "woho-set-mode-"), None);
     }
 
     #[test]
     fn control_responses_are_matched_by_request_id() {
-        let answer = r#"{"type":"control_response","response":{"subtype":"success","request_id":"wu-run-initialize","response":{"commands":[]}}}"#;
-        let response = control_response_to(answer, "wu-run-initialize").expect("matched");
+        let answer = r#"{"type":"control_response","response":{"subtype":"success","request_id":"woho-run-initialize","response":{"commands":[]}}}"#;
+        let response = control_response_to(answer, "woho-run-initialize").expect("matched");
         assert_eq!(response["response"]["commands"], json!([]));
-        assert_eq!(control_response_to(answer, "wu-other"), None);
-        let echoed = r#"{"type":"user","message":{"content":"wu-run-initialize"}}"#;
-        assert_eq!(control_response_to(echoed, "wu-run-initialize"), None);
+        assert_eq!(control_response_to(answer, "woho-other"), None);
+        let echoed = r#"{"type":"user","message":{"content":"woho-run-initialize"}}"#;
+        assert_eq!(control_response_to(echoed, "woho-run-initialize"), None);
     }
 
     #[test]
     fn control_request_line_shape() {
-        let line = control_request_line("wu-ctl-1", &json!({ "subtype": "get_plan" }));
+        let line = control_request_line("woho-ctl-1", &json!({ "subtype": "get_plan" }));
         let v: Value = serde_json::from_str(&line).expect("json");
         assert_eq!(v["type"], "control_request");
-        assert_eq!(v["request_id"], "wu-ctl-1");
+        assert_eq!(v["request_id"], "woho-ctl-1");
         assert_eq!(v["request"]["subtype"], "get_plan");
     }
 
     #[test]
     fn control_reply_matches_prefix_only() {
-        let success = r#"{"type":"control_response","response":{"subtype":"success","request_id":"wu-ctl-1","response":{"exists":true}}}"#;
+        let success = r#"{"type":"control_response","response":{"subtype":"success","request_id":"woho-ctl-1","response":{"exists":true}}}"#;
         assert_eq!(
-            control_reply(success, "wu-ctl-"),
-            Some(("wu-ctl-1".to_owned(), Ok(json!({ "exists": true }))))
+            control_reply(success, "woho-ctl-"),
+            Some(("woho-ctl-1".to_owned(), Ok(json!({ "exists": true }))))
         );
-        let error = r#"{"type":"control_response","response":{"subtype":"error","request_id":"wu-ctl-2","error":"nope"}}"#;
+        let error = r#"{"type":"control_response","response":{"subtype":"error","request_id":"woho-ctl-2","error":"nope"}}"#;
         assert_eq!(
-            control_reply(error, "wu-ctl-"),
-            Some(("wu-ctl-2".to_owned(), Err("nope".to_owned())))
+            control_reply(error, "woho-ctl-"),
+            Some(("woho-ctl-2".to_owned(), Err("nope".to_owned())))
         );
-        let other = r#"{"type":"control_response","response":{"subtype":"success","request_id":"wu-set-mode-1"}}"#;
-        assert_eq!(control_reply(other, "wu-ctl-"), None);
+        let other = r#"{"type":"control_response","response":{"subtype":"success","request_id":"woho-set-mode-1"}}"#;
+        assert_eq!(control_reply(other, "woho-ctl-"), None);
     }
 
     #[test]

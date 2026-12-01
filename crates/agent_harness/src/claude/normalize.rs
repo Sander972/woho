@@ -1011,7 +1011,7 @@ mod tests {
 
     #[test]
     fn ui_frames_become_plugin_ui_events() {
-        let toast = r#"{"type":"system","subtype":"ui_toast","plugin":"wu-draw-test","text":"wu-draw-test toast","timeout_ms":4000,"uuid":"u1","session_id":"s1"}"#;
+        let toast = r#"{"type":"system","subtype":"ui_toast","plugin":"woho-draw-test","text":"woho-draw-test toast","timeout_ms":4000,"uuid":"u1","session_id":"s1"}"#;
         assert_eq!(
             normalize_one(toast),
             vec![AgentEvent::PluginUi {
@@ -1019,7 +1019,7 @@ mod tests {
             }]
         );
         let status =
-            r#"{"type":"system","subtype":"ui_status","plugin":"wu-draw-test","text":null}"#;
+            r#"{"type":"system","subtype":"ui_status","plugin":"woho-draw-test","text":null}"#;
         assert_eq!(
             normalize_one(status),
             vec![AgentEvent::PluginUi {

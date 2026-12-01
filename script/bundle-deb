@@ -7,12 +7,12 @@ help_info() {
 Usage: ${0##*/} [options]
 Build a .deb package for Debian/Ubuntu from the Linux release bundle.
 
-The release channel defaults to crates/wu/RELEASE_CHANNEL, like script/bundle-linux.
+The release channel defaults to crates/woho/RELEASE_CHANNEL, like script/bundle-linux.
 
 Options:
   -h, --help            Display this help and exit.
   --channel <c>         Release channel to build (dev or stable): stable makes the
-                        'wu' package, dev the 'wu-dev' one.
+                        'woho' package, dev the 'woho-dev' one.
   --skip-build          Reuse the tarball already produced by script/bundle-linux
                         instead of rebuilding it.
   --revision <n>        Debian revision appended to the version (default: 1).
@@ -63,7 +63,7 @@ for tool in dpkg-deb dpkg-shlibdeps fakeroot; do
 done
 
 if [[ -z "$channel" ]]; then
-    channel=$(<crates/wu/RELEASE_CHANNEL)
+    channel=$(<crates/woho/RELEASE_CHANNEL)
 fi
 case "$channel" in
     dev|stable) ;;
@@ -74,7 +74,7 @@ case "$channel" in
 esac
 target_dir="${CARGO_TARGET_DIR:-target}"
 arch="$(uname -m)"
-archive="${target_dir}/release/wu-linux-${arch}.tar.gz"
+archive="${target_dir}/release/woho-linux-${arch}.tar.gz"
 
 case "$arch" in
     x86_64) deb_arch=amd64 ;;
@@ -88,7 +88,7 @@ esac
 if ! "$skip_build"; then
     # Updates of a .deb install go through apt/dpkg: this compiles the explanation
     # into the binaries so the built-in auto-updater stays off.
-    export ZED_UPDATE_EXPLANATION="${ZED_UPDATE_EXPLANATION:-Wu was installed from a .deb package: install a newer .deb to update.}"
+    export ZED_UPDATE_EXPLANATION="${ZED_UPDATE_EXPLANATION:-Woho was installed from a .deb package: install a newer .deb to update.}"
     script/bundle-linux --channel "$channel"
 fi
 
@@ -97,13 +97,13 @@ if [[ ! -f "$archive" ]]; then
     exit 1
 fi
 
-version="$(script/get-crate-version wu)"
+version="$(script/get-crate-version woho)"
 if [[ "$channel" == "stable" ]]; then
-    package="wu"
+    package="woho"
     suffix=""
     deb_version="${version}-${revision}"
 else
-    package="wu-${channel}"
+    package="woho-${channel}"
     suffix="-${channel}"
     # Dev builds keep the same crate version across commits: the commit date makes
     # every rebuild sort newer for dpkg, and "~" sorts it before the final release.
@@ -113,8 +113,8 @@ else
 fi
 
 if [[ -z "$maintainer" ]]; then
-    git_name=$(git config user.name || echo "Wu builder")
-    git_email=$(git config user.email || echo "wu@localhost")
+    git_name=$(git config user.name || echo "Woho builder")
+    git_email=$(git config user.email || echo "woho@localhost")
     maintainer="${git_name} <${git_email}>"
 fi
 
@@ -125,17 +125,17 @@ root="${work_dir}/root"
 
 mkdir -p "${root}/opt"
 tar -xzf "$archive" -C "${root}/opt"
-if [[ ! -d "${root}/opt/wu${suffix}.app" ]]; then
+if [[ ! -d "${root}/opt/woho${suffix}.app" ]]; then
     echo "$archive was not built for the ${channel} channel: rebuild without --skip-build or pass its --channel." >&2
     exit 1
 fi
-mv "${root}/opt/wu${suffix}.app" "${root}${install_dir}"
+mv "${root}/opt/woho${suffix}.app" "${root}${install_dir}"
 app="${root}${install_dir}"
 
 # Desktop file and icons move to the system locations so menus find them;
-# the CLI resolves its own symlink, so /usr/bin/wu still finds ../libexec/wu-editor.
+# the CLI resolves its own symlink, so /usr/bin/woho still finds ../libexec/woho-editor.
 mkdir -p "${root}/usr/bin" "${root}/usr/share"
-ln -s "${install_dir}/bin/wu" "${root}/usr/bin/wu"
+ln -s "${install_dir}/bin/woho" "${root}/usr/bin/woho"
 mv "${app}/share/applications" "${root}/usr/share/applications"
 mv "${app}/share/icons" "${root}/usr/share/icons"
 rmdir "${app}/share"
@@ -150,7 +150,7 @@ printf 'Source: %s\n\nPackage: %s\nArchitecture: any\n' "$package" "$package" > 
 depends=$(
     cd "$work_dir" &&
     dpkg-shlibdeps -O --ignore-missing-info -l"root${install_dir}/lib" \
-        "root${install_dir}/libexec/wu-editor" "root${install_dir}/bin/wu" 2>/dev/null |
+        "root${install_dir}/libexec/woho-editor" "root${install_dir}/bin/woho" 2>/dev/null |
     sed -n 's/^shlibs:Depends=//p'
 )
 if [[ -z "$depends" ]]; then
@@ -166,9 +166,9 @@ chmod -R u+rwX,go+rX,go-w "$root"
 installed_size=$(du -sk --exclude=DEBIAN "$root" | cut -f1)
 
 if [[ "$channel" == "stable" ]]; then
-    conflicts="wu-dev"
+    conflicts="woho-dev"
 else
-    conflicts="wu"
+    conflicts="woho"
 fi
 
 mkdir -p "${root}/DEBIAN"
@@ -184,10 +184,10 @@ Conflicts: ${conflicts}
 Replaces: ${conflicts}
 Section: editors
 Priority: optional
-Homepage: https://github.com/dstrml/wu
-Description: Wu, a fast native code editor
- Wu is a fork of the Zed editor. Installed in ${install_dir},
- with the 'wu' command in /usr/bin.
+Homepage: https://github.com/Sander972/woho
+Description: Woho, a fast native code editor
+ Woho is a fork of the Zed editor. Installed in ${install_dir},
+ with the 'woho' command in /usr/bin.
 EOF
 
 # The package needs the glibc of the build system: the file name says which distro that is.

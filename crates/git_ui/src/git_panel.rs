@@ -101,7 +101,7 @@ use workspace::{
     dock::{DockPosition, Panel, PanelEvent},
     notifications::{DetachAndPromptErr, NotificationId, NotifyTaskExt},
 };
-use wu_actions::{
+use woho_actions::{
     DecreaseBufferFontSize, IncreaseBufferFontSize, ResetBufferFontSize,
     git_panel::ToggleFocus,
     workspace::{CopyPath, CopyRelativePath},
@@ -492,7 +492,7 @@ fn git_panel_context_menu(
                 )
             })
             .action_disabled_when(!has_stash_items, t!("Stash Pop"), StashPop.boxed_clone())
-            .action(t!("View Stash"), wu_actions::git::ViewStash.boxed_clone())
+            .action(t!("View Stash"), woho_actions::git::ViewStash.boxed_clone())
             .when(include_copy_paths, |context_menu| {
                 context_menu
                     .separator()
@@ -6162,7 +6162,7 @@ impl GitPanel {
                         // button is pressed.
                         this.action(t!("Create Pull Request"), move |window, cx| {
                             window
-                                .dispatch_action(Box::new(wu_actions::git::CreatePullRequest), cx);
+                                .dispatch_action(Box::new(woho_actions::git::CreatePullRequest), cx);
                         })
                     }
                     (Toast, false) => this,
@@ -6943,10 +6943,10 @@ impl GitPanel {
                                     .h_full()
                                     .flex_grow_1()
                                     .cursor_text()
-                                    .on_action(|&wu_actions::editor::MoveUp, _, cx| {
+                                    .on_action(|&woho_actions::editor::MoveUp, _, cx| {
                                         cx.stop_propagation();
                                     })
-                                    .on_action(|&wu_actions::editor::MoveDown, _, cx| {
+                                    .on_action(|&woho_actions::editor::MoveDown, _, cx| {
                                         cx.stop_propagation();
                                     })
                                     .child(EditorElement::new(
@@ -9081,7 +9081,7 @@ impl GitPanel {
                                 .on_click(move |_, window, cx| {
                                     cx.stop_propagation();
                                     window.dispatch_action(
-                                        wu_actions::agent::ResolveMergeConflicts {
+                                        woho_actions::agent::ResolveMergeConflicts {
                                             paths: paths.clone(),
                                         }
                                         .boxed_clone(),
@@ -9277,13 +9277,13 @@ impl GitPanel {
                 .when_some(add_to_chat, |context_menu, paths| {
                     context_menu.action(
                         t!("Add to Chat"),
-                        wu_actions::agent::AddToChat { paths }.boxed_clone(),
+                        woho_actions::agent::AddToChat { paths }.boxed_clone(),
                     )
                 })
                 .when_some(resolve_with_agent, |context_menu, paths| {
                     context_menu.action(
                         t!("Resolve Merge Conflicts"),
-                        wu_actions::agent::ResolveMergeConflicts { paths }.boxed_clone(),
+                        woho_actions::agent::ResolveMergeConflicts { paths }.boxed_clone(),
                     )
                 })
                 .separator()
@@ -10529,7 +10529,7 @@ impl RenderOnce for PanelRepoFooter {
             .label_size(LabelSize::Small)
             .truncate(true)
             .on_click(|_, window, cx| {
-                window.dispatch_action(wu_actions::git::Switch.boxed_clone(), cx);
+                window.dispatch_action(woho_actions::git::Switch.boxed_clone(), cx);
             });
 
         let branch_selector = PopoverMenu::new("popover-button")
@@ -10540,7 +10540,7 @@ impl RenderOnce for PanelRepoFooter {
             })
             .trigger_with_tooltip(
                 branch_selector_button,
-                Tooltip::for_action_title(t!("Switch Branch"), &wu_actions::git::Switch),
+                Tooltip::for_action_title(t!("Switch Branch"), &woho_actions::git::Switch),
             )
             .anchor(Anchor::BottomLeft)
             .offset(gpui::Point {

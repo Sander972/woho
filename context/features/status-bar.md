@@ -21,7 +21,7 @@ The bottom bar's item order can be configured with `status_bar.left_items` / `st
 
 ## Git Graph button
 
-- `GitGraphButton` in `crates/wu/src/wu/git_status_item.rs`, registered right after `GitStatusItem` in `crates/wu/src/wu.rs`. It dispatches `git_ui::git_graph::Open`.
+- `GitGraphButton` in `crates/woho/src/woho/git_status_item.rs`, registered right after `GitStatusItem` in `crates/woho/src/woho.rs`. It dispatches `git_ui::git_graph::Open`.
 - Shown only when `status_bar.git_graph_button` (default true) is on and the project has an active repository. This is implemented as `StatusItemView::is_visible`, not an empty render.
 - Separate from the Git panel footer button (commit `2e11420`), which is unchanged.
 

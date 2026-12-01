@@ -71,7 +71,7 @@ pub(crate) enum UiAction {
         target: Target,
         value: String,
     },
-    /// A `Link` node: it has no `press`, so wu opens it itself.
+    /// A `Link` node: it has no `press`, so woho opens it itself.
     Open {
         href: String,
     },
@@ -81,7 +81,7 @@ type ActionHandler = Rc<dyn Fn(UiAction, &mut Window, &mut App)>;
 /// A drawn component instance: its component name and instance id.
 type Site = (String, String);
 
-/// Only web links open: a plugin must not make wu open a file, run a script or follow one of wu's own links.
+/// Only web links open: a plugin must not make woho open a file, run a script or follow one of woho's own links.
 pub(crate) fn opens_href(href: &str) -> bool {
     !href
         .chars()
@@ -299,7 +299,7 @@ pub(crate) struct PaneInfo {
     pub plugin: String,
     pub title: String,
     pub close_on_escape: bool,
-    /// Only a color that parses as hex; anything else leaves wu's own background.
+    /// Only a color that parses as hex; anything else leaves woho's own background.
     pub background: Option<Hsla>,
     pub rows: Option<u32>,
     pub columns: Option<u32>,
@@ -375,7 +375,7 @@ impl Rendered {
         }
     }
 
-    /// Claude Code's own drawing, an unhooked component or a tree that only holds wu's row leaves the row as wu draws it.
+    /// Claude Code's own drawing, an unhooked component or a tree that only holds woho's row leaves the row as woho draws it.
     fn shows(&self) -> bool {
         self.hooked && !self.drawn_by.is_empty() && draws_anything(&self.tree)
     }
@@ -420,7 +420,7 @@ struct PluginInput {
     editor: Entity<Editor>,
     /// Updated with every drawing, since the handle changes.
     target: Target,
-    /// Text wu put in the field itself, so the edit it causes isn't sent back as typing.
+    /// Text woho put in the field itself, so the edit it causes isn't sent back as typing.
     applied: Option<String>,
     _subscription: Subscription,
 }
@@ -461,7 +461,7 @@ pub(crate) struct PluginUi {
     /// Renders asked for and not cached, with the number of the latest request; a failed one stays here so it isn't asked again every frame.
     requested: HashMap<Site, u64>,
     requests_sent: u64,
-    /// The props of each instance's latest request and when it was sent: a drawing is asked for again when wu's props for it change.
+    /// The props of each instance's latest request and when it was sent: a drawing is asked for again when woho's props for it change.
     asked: HashMap<Site, (Value, Instant)>,
     /// Components the agent answered `hooked: false` for: not asked again until the next `ui_invalidate`.
     unhooked: HashSet<String>,
@@ -1034,7 +1034,7 @@ impl ChatView {
         }
     }
 
-    /// A plugin's drawing of a component instance with its caption, or `None` when no plugin drew it; wu's own element `own` goes where the drawing has its `engine` node, and stays in `own` when it has none.
+    /// A plugin's drawing of a component instance with its caption, or `None` when no plugin drew it; woho's own element `own` goes where the drawing has its `engine` node, and stays in `own` when it has none.
     pub(super) fn plugin_drawing(
         &self,
         component: &str,
@@ -1071,7 +1071,7 @@ impl ChatView {
         )
     }
 
-    /// `own` as wu draws it, or the plugin drawing that takes its place.
+    /// `own` as woho draws it, or the plugin drawing that takes its place.
     pub(super) fn plugin_row(
         &self,
         component: &str,
@@ -1484,7 +1484,7 @@ struct Drawing<'a> {
     plugin_ui: &'a PluginUi,
     site: &'a Site,
     on_action: ActionHandler,
-    /// wu's own element, placed at the tree's first `engine` node.
+    /// woho's own element, placed at the tree's first `engine` node.
     own: Option<AnyElement>,
 }
 
@@ -1516,7 +1516,7 @@ impl Drawing<'_> {
                 }
                 .into_any_element()
             }
-            // shortcut: wu draws its row as it is even when the answer's props (a nonzero `ref`) rewrite it; apply those props once a plugin needs it.
+            // shortcut: woho draws its row as it is even when the answer's props (a nonzero `ref`) rewrite it; apply those props once a plugin needs it.
             UiNode::Engine { .. } => self.own.take().unwrap_or_else(|| div().into_any_element()),
             UiNode::Button { label, target } => {
                 let key = control_key(self.site, target);
@@ -1670,7 +1670,7 @@ pub(super) fn caption(drawn_by: &[String], cx: &App) -> AnyElement {
         .into_any_element()
 }
 
-/// The CLI's own name and input for a tool call; wu keeps only what it shows, so fields it drops (a Bash `description`, say) are missing.
+/// The CLI's own name and input for a tool call; woho keeps only what it shows, so fields it drops (a Bash `description`, say) are missing.
 fn claude_tool(call: &ToolCall) -> (String, Value) {
     let (name, input) = match call {
         ToolCall::Exec { command } => ("Bash", json!({ "command": command })),
@@ -1794,7 +1794,7 @@ mod tests {
         assert_eq!(
             children[1],
             UiNode::Text {
-                text: "wu-draw-test line".into(),
+                text: "woho-draw-test line".into(),
                 style: TextStyleHint {
                     dim: true,
                     bold: false
@@ -1805,7 +1805,7 @@ mod tests {
             panic!("expected a button, got {:?}", children[2]);
         };
         assert_eq!(label.as_ref(), "Ping");
-        assert_eq!(target.plugin, "wu-draw-test");
+        assert_eq!(target.plugin, "woho-draw-test");
         assert_eq!(target.key.as_deref(), Some("ping"));
         assert_eq!(children.len(), 3);
 
@@ -2035,7 +2035,7 @@ mod tests {
         for href in [
             "file:///C:/Windows/System32/calc.exe",
             "javascript:alert(1)",
-            "wu://open?path=secret",
+            "woho://open?path=secret",
             "mailto:someone@example.com",
             " https://example.com",
             "example.com",

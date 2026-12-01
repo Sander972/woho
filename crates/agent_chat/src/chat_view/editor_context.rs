@@ -766,19 +766,19 @@ mod tests {
 
     #[test]
     fn same_titled_terminals_each_get_their_own_mention() {
-        let titles = ["wu — pwsh", "wu — pwsh", "build"].map(String::from);
+        let titles = ["woho — pwsh", "woho — pwsh", "build"].map(String::from);
         let outputs = ["first shell", "second shell", "cargo 1.90.0"];
         let names = unique_mention_names(titles);
-        assert_eq!(names, ["wu_—_pwsh", "wu_—_pwsh_2", "build"]);
+        assert_eq!(names, ["woho_—_pwsh", "woho_—_pwsh_2", "build"]);
         let read = |name: &str| {
             let index = names.iter().position(|open| open == name)?;
             Some(outputs[index].to_string())
         };
         assert_eq!(
-            terminal_context("@terminal:wu_—_pwsh_2 and @terminal:wu_—_pwsh", read),
+            terminal_context("@terminal:woho_—_pwsh_2 and @terminal:woho_—_pwsh", read),
             [
-                "<terminal name=\"wu_—_pwsh_2\">\nsecond shell\n</terminal>",
-                "<terminal name=\"wu_—_pwsh\">\nfirst shell\n</terminal>",
+                "<terminal name=\"woho_—_pwsh_2\">\nsecond shell\n</terminal>",
+                "<terminal name=\"woho_—_pwsh\">\nfirst shell\n</terminal>",
             ]
         );
     }

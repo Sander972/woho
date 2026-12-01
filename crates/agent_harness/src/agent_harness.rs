@@ -121,7 +121,7 @@ pub struct RunControls {
     pub permission: watch::Receiver<PermissionMode>,
     /// Called with the absolute path of a file the agent is about to read or edit; the tool waits until the receiver resolves.
     pub before_file_tool: BeforeFileToolFn,
-    /// Answers a JSON-RPC message the agent sends to wu's in-process `ide` MCP server.
+    /// Answers a JSON-RPC message the agent sends to woho's in-process `ide` MCP server.
     pub mcp: McpMessageFn,
     /// Answers the plugin drawing requests the agent sends its host (`ui_copy`, `ui_prompt_read`, `ui_prompt_fill`, `ui_prompt_suggest`), given as the request body with its `subtype`.
     pub ui_host: UiHostFn,

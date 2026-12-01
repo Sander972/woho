@@ -341,7 +341,7 @@ impl ClaudeHarness {
             shutdown_child(&mut child, self.kill_grace).await;
             return Err(HarnessError::Protocol("claude child has no stdio".into()));
         };
-        const PROBE_ID: &str = "wu-initialize-probe";
+        const PROBE_ID: &str = "woho-initialize-probe";
         let discovery = async {
             let request = serde_json::json!({
                 "type": "control_request",
@@ -390,7 +390,7 @@ impl ClaudeHarness {
     }
 }
 
-// Settings and info commands answer outside the chat, and Wu has its own controls for them; every Wu slash command name is here too, so a CLI command never pushes Wu's aside to `/wu:<name>`.
+// Settings and info commands answer outside the chat, and Woho has its own controls for them; every Woho slash command name is here too, so a CLI command never pushes Woho's aside to `/woho:<name>`.
 const HIDDEN_COMMANDS: &[&str] = &[
     "__remote-workflow",
     "add-dir",
@@ -1559,7 +1559,7 @@ async fn run_session(session: Session) {
                         Err(e) => {
                             if let Some(request_id) = wire::unreadable_control_request_id(line) {
                                 log::warn!("couldn't read a claude request ({e}); answering with an error");
-                                let line = control_error_line(&request_id, "Wu couldn't read this request.");
+                                let line = control_error_line(&request_id, "Woho couldn't read this request.");
                                 stdin_tx.send(StdinMsg::Line(line)).ok();
                             } else {
                                 log::debug!("unparseable frame (skipped): {e}");
@@ -1850,13 +1850,13 @@ type RequestInputFn = Box<
         + Sync,
 >;
 
-const SET_MODE_REQUEST_PREFIX: &str = "wu-set-mode-";
-const SET_MODEL_REQUEST_PREFIX: &str = "wu-set-model-";
-const SET_THINKING_REQUEST_PREFIX: &str = "wu-set-thinking-";
-const RUN_INITIALIZE_REQUEST: &str = "wu-run-initialize";
-const CONTROL_REQUEST_PREFIX: &str = "wu-ctl-";
+const SET_MODE_REQUEST_PREFIX: &str = "woho-set-mode-";
+const SET_MODEL_REQUEST_PREFIX: &str = "woho-set-model-";
+const SET_THINKING_REQUEST_PREFIX: &str = "woho-set-thinking-";
+const RUN_INITIALIZE_REQUEST: &str = "woho-run-initialize";
+const CONTROL_REQUEST_PREFIX: &str = "woho-ctl-";
 
-/// Claude refuses `bypassPermissions` unless launched in it, so it asks instead and Wu approves.
+/// Claude refuses `bypassPermissions` unless launched in it, so it asks instead and Woho approves.
 fn live_permission_mode_name(permission: PermissionMode, launched_bypass: bool) -> &'static str {
     match permission_mode_name(permission) {
         "bypassPermissions" if !launched_bypass => "default",
@@ -1939,7 +1939,7 @@ fn handle_control_request(
         }
         subtype => {
             log::warn!("claude sent an unsupported {subtype} request; answering with an error");
-            let error = format!("Wu can't answer {subtype} requests.");
+            let error = format!("Woho can't answer {subtype} requests.");
             let line = control_error_line(&req.request_id, &error);
             stdin_tx.send(StdinMsg::Line(line)).ok();
             return None;
@@ -2059,11 +2059,11 @@ fn answer_mcp_message(
         let reply = match tokio::time::timeout(MCP_TIMEOUT, reply).await {
             Ok(Ok(reply)) => reply,
             Ok(Err(_)) | Err(_) => {
-                log::warn!("wu's ide MCP server didn't answer within {MCP_TIMEOUT:?}");
+                log::warn!("woho's ide MCP server didn't answer within {MCP_TIMEOUT:?}");
                 serde_json::json!({
                     "jsonrpc": "2.0",
                     "id": id,
-                    "error": { "code": -32603, "message": "Wu didn't answer this MCP request." },
+                    "error": { "code": -32603, "message": "Woho didn't answer this MCP request." },
                 })
             }
         };
@@ -2161,7 +2161,7 @@ fn answer_elicitation(
     let request_id = req.request_id;
     let Some(question) = elicitation_question(&req.request) else {
         log::warn!(
-            "declining a {} question from {} that Wu can't show",
+            "declining a {} question from {} that Woho can't show",
             req.request.text("mode").unwrap_or("form"),
             req.request
                 .text("mcp_server_name")
@@ -2290,9 +2290,9 @@ pub(crate) fn cli_command(exe: &Path, launch: &ClaudeLaunch) -> Command {
 }
 
 fn remove_inherited_variables(cmd: &mut Command) {
-    // A wu started from an IDE's terminal inherits that IDE's port, and Claude must not connect to it.
+    // A woho started from an IDE's terminal inherits that IDE's port, and Claude must not connect to it.
     cmd.env_remove("CLAUDE_CODE_SSE_PORT");
-    // Like the VS Code extension, never pass on resume variables Wu itself inherited, so a chat only runs a turn again when asked to.
+    // Like the VS Code extension, never pass on resume variables Woho itself inherited, so a chat only runs a turn again when asked to.
     for (key, _) in std::env::vars_os() {
         if key.to_string_lossy().starts_with("CLAUDE_CODE_RESUME_") {
             cmd.env_remove(key);
@@ -2308,7 +2308,7 @@ fn apply_user_environment(cmd: &mut Command, launch: &ClaudeLaunch) {
     }
 }
 
-/// Wu strips the IDE port and the resume variables on purpose, so a user variable can't bring them back, and a name the OS rejects would fail the whole launch.
+/// Woho strips the IDE port and the resume variables on purpose, so a user variable can't bring them back, and a name the OS rejects would fail the whole launch.
 fn user_may_set_environment_variable(name: &str, value: &str) -> bool {
     let name_upper = name.to_ascii_uppercase();
     !name.is_empty()
@@ -2927,7 +2927,7 @@ mod tests {
         assert_eq!(
             value("CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING"),
             Some(std::ffi::OsStr::new("false")),
-            "a user value beats wu's own"
+            "a user value beats woho's own"
         );
         assert_eq!(
             value("MY_PROXY"),

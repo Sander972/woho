@@ -81,7 +81,7 @@ use workspace::{
     open_file_permalink,
 };
 use worktree::CreatedEntry;
-use wu_actions::{
+use woho_actions::{
     project_panel::{Toggle, ToggleFocus},
     workspace::OpenWithSystem,
 };
@@ -1284,15 +1284,15 @@ impl ProjectPanel {
                                     .action(t!("Download..."), Box::new(DownloadFromRemote))
                             })
                             .separator()
-                            .action(t!("Copy Path"), Box::new(wu_actions::workspace::CopyPath))
+                            .action(t!("Copy Path"), Box::new(woho_actions::workspace::CopyPath))
                             .action(
                                 t!("Copy Relative Path"),
-                                Box::new(wu_actions::workspace::CopyRelativePath),
+                                Box::new(woho_actions::workspace::CopyRelativePath),
                             )
                             .when_some(add_to_chat, |menu, paths| {
                                 menu.action(
                                     t!("Add to Chat"),
-                                    Box::new(wu_actions::agent::AddToChat { paths }),
+                                    Box::new(woho_actions::agent::AddToChat { paths }),
                                 )
                             })
                             .when(has_git_repo, |menu| {
@@ -4121,7 +4121,7 @@ impl ProjectPanel {
 
     fn copy_path(
         &mut self,
-        _: &wu_actions::workspace::CopyPath,
+        _: &woho_actions::workspace::CopyPath,
         _: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -4149,7 +4149,7 @@ impl ProjectPanel {
 
     fn copy_relative_path(
         &mut self,
-        _: &wu_actions::workspace::CopyRelativePath,
+        _: &woho_actions::workspace::CopyRelativePath,
         _: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -4357,7 +4357,7 @@ impl ProjectPanel {
                     None => {
                         // File at root, open search with empty filter
                         window.dispatch_action(
-                            Box::new(wu_actions::search::NewSearchInDirectory::default()),
+                            Box::new(woho_actions::search::NewSearchInDirectory::default()),
                             cx,
                         );
                         return;
@@ -4376,7 +4376,7 @@ impl ProjectPanel {
                 .display(self.project.read(cx).path_style(cx))
                 .into_owned();
             window.dispatch_action(
-                Box::new(wu_actions::search::NewSearchInDirectory { directory }),
+                Box::new(woho_actions::search::NewSearchInDirectory { directory }),
                 cx,
             );
         }

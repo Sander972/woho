@@ -29,7 +29,7 @@ const PROVIDER_VARIABLES: [&str; 7] = [
     "CLAUDE_CODE_USE_GATEWAY",
 ];
 
-/// A variable as Claude Code gets it: the user's launch settings win over Wu's own environment.
+/// A variable as Claude Code gets it: the user's launch settings win over Woho's own environment.
 pub(super) fn launch_variable(name: &str) -> Option<String> {
     ClaudeLaunch::current()
         .environment

@@ -18,6 +18,6 @@ The "Command running / N tasks running" chip in the agent chat opens a Backgroun
 
 ## Edge cases
 
-- A command piped through a filter (e.g. `cargo build -p wu 2>&1 | grep -E ...`) writes only the matched lines, and grep block-buffers when stdout isn't a TTY. So the `.output` file stays empty or nearly empty until the command ends. The opened file looks broken, but it is working correctly.
+- A command piped through a filter (e.g. `cargo build -p woho 2>&1 | grep -E ...`) writes only the matched lines, and grep block-buffers when stdout isn't a TTY. So the `.output` file stays empty or nearly empty until the command ends. The opened file looks broken, but it is working correctly.
 - The opened file reloads when it changes on disk, but it opens at the top and does not follow the end like a terminal does.
-- A Wu build older than `c484e29` has no clickable rows.
+- A Woho build older than `c484e29` has no clickable rows.

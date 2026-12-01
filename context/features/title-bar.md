@@ -11,7 +11,7 @@ When the application menu bar is always shown (`show_menus` true, e.g. Windows),
 
 ## Behavior
 
-- Upstream rendered a second row under the platform title bar just for the project items; wu dropped it (2026-11-24) to save vertical space.
+- Upstream rendered a second row under the platform title bar just for the project items; woho dropped it (2026-11-24) to save vertical space.
 - Centering comes from two `flex_1` side columns (menu / right group) around the project items, passed to `PlatformTitleBar::set_children`, whose inner row uses `justify_between`.
 - When menus are collapsed (`show_menus` false) the original layout is unchanged.
 
@@ -22,4 +22,4 @@ When the application menu bar is always shown (`show_menus` true, e.g. Windows),
 
 ## Theme transparency
 
-- "Wu Dark Opaque" / "Wu Dark Translucent" use a transparent title bar background; the window root must paint the theme background behind `PlatformTitleBar`. See [[known-issues]] (white title bar in secondary windows).
+- "Woho Dark Opaque" / "Woho Dark Translucent" use a transparent title bar background; the window root must paint the theme background behind `PlatformTitleBar`. See [[known-issues]] (white title bar in secondary windows).

@@ -5,18 +5,18 @@ set -euxo pipefail
 if [[ $# -gt 0 ]]; then
   echo "
   Usage: ${0##*/}
-  Builds and installs wu onto your system into ~/.local, making it available as ~/.local/bin/wu.
+  Builds and installs woho onto your system into ~/.local, making it available as ~/.local/bin/woho.
 
   Before running this you should ensure you have all the build dependencies installed with `./script/linux`.
   "
   exit 1
 fi
-export WU_CHANNEL=$(<crates/wu/RELEASE_CHANNEL)
-export ZED_UPDATE_EXPLANATION="You need to fetch and rebuild wu in $(pwd)"
+export WOHO_CHANNEL=$(<crates/woho/RELEASE_CHANNEL)
+export ZED_UPDATE_EXPLANATION="You need to fetch and rebuild woho in $(pwd)"
 script/bundle-linux
 
 arch="$(uname -m)"
 commit=$(git rev-parse HEAD | cut -c 1-7)
-archive="wu-linux-${arch}.tar.gz"
-export WU_BUNDLE_PATH="${CARGO_TARGET_DIR:-target}/release/${archive}"
+archive="woho-linux-${arch}.tar.gz"
+export WOHO_BUNDLE_PATH="${CARGO_TARGET_DIR:-target}/release/${archive}"
 script/install.sh

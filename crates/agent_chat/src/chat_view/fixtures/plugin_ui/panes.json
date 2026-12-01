@@ -6,12 +6,12 @@
     "response": {
       "panes": [
         {
-          "id": "wu-draw-test-pane",
+          "id": "woho-draw-test-pane",
           "title": "Draw test",
-          "plugin": "wu-draw-test"
+          "plugin": "woho-draw-test"
         }
       ],
-      "shown_id": "wu-draw-test-pane",
+      "shown_id": "woho-draw-test-pane",
       "focused_id": null,
       "focus_requested_id": null
     }

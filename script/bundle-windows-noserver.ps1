@@ -44,7 +44,7 @@ if ($Help) {
     Write-Output "Build the installer for Windows."
     Write-Output "Options:"
     Write-Output "  -Architecture, -a Which architecture to build (x86_64 or aarch64)"
-    Write-Output "  -Channel, -c      Release channel to build (dev or stable), defaults to crates/wu/RELEASE_CHANNEL"
+    Write-Output "  -Channel, -c      Release channel to build (dev or stable), defaults to crates/woho/RELEASE_CHANNEL"
     Write-Output "  -Install, -i      Run the installer after building."
     Write-Output "  -Help, -h         Show this help message."
     exit 0
@@ -60,7 +60,7 @@ if ($vsDevShell) {
 $workspace = (Resolve-Path "$PSScriptRoot\..").Path
 $env:ZED_WORKSPACE = $workspace
 
-Push-Location -Path "$workspace\crates\wu"
+Push-Location -Path "$workspace\crates\woho"
 # ValidateSet ignores case, but the binary only accepts a lowercase channel name.
 $channel = if ($Channel) { $Channel.ToLowerInvariant() } else { Get-Content "RELEASE_CHANNEL" }
 $env:ZED_RELEASE_CHANNEL = $channel
@@ -68,7 +68,7 @@ $env:RELEASE_CHANNEL = $channel
 Pop-Location
 
 if ([string]::IsNullOrWhiteSpace($env:RELEASE_VERSION)) {
-    $cargoToml = Get-Content "$workspace\crates\wu\Cargo.toml"
+    $cargoToml = Get-Content "$workspace\crates\woho\Cargo.toml"
     $env:RELEASE_VERSION = ($cargoToml | Select-String -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches.Groups[1].Value
 }
 
@@ -79,7 +79,7 @@ function PrepareForBundle {
         Remove-Item -Path "$innoDir" -Recurse -Force
     }
     New-Item -Path "$innoDir" -ItemType Directory -Force
-    Copy-Item -Path "$workspace\crates\wu\resources\windows\*" -Destination "$innoDir" -Recurse -Force
+    Copy-Item -Path "$workspace\crates\woho\resources\windows\*" -Destination "$innoDir" -Recurse -Force
     New-Item -Path "$innoDir\make_appx" -ItemType Directory -Force
     New-Item -Path "$innoDir\appx" -ItemType Directory -Force
     New-Item -Path "$innoDir\bin" -ItemType Directory -Force
@@ -92,10 +92,10 @@ function GenerateLicenses {
     . $PSScriptRoot/generate-licenses.ps1
 }
 
-function BuildWuAndItsFriends {
-    Write-Output "Building Wu and its friends, for channel: $channel"
-    cargo --config .cargo/bundle-config.toml build --release --package wu --package cli --package auto_update_helper --target $target
-    Copy-Item -Path ".\$CargoOutDir\wu.exe" -Destination "$innoDir\Wu.exe" -Force
+function BuildWohoAndItsFriends {
+    Write-Output "Building Woho and its friends, for channel: $channel"
+    cargo --config .cargo/bundle-config.toml build --release --package woho --package cli --package auto_update_helper --target $target
+    Copy-Item -Path ".\$CargoOutDir\woho.exe" -Destination "$innoDir\Woho.exe" -Force
     Copy-Item -Path ".\$CargoOutDir\cli.exe" -Destination "$innoDir\cli.exe" -Force
     Copy-Item -Path ".\$CargoOutDir\auto_update_helper.exe" -Destination "$innoDir\auto_update_helper.exe" -Force
     switch ($channel) {
@@ -114,7 +114,7 @@ function BuildRemoteServer {
     cargo --config .cargo/bundle-config.toml build --release --package remote_server --target $target
 
     $remoteServerSrc = (Resolve-Path ".\$CargoOutDir\remote_server.exe").Path
-    $remoteServerDst = "$workspace\target\wu-remote-server-windows-$Architecture.gz"
+    $remoteServerDst = "$workspace\target\woho-remote-server-windows-$Architecture.gz"
     Write-Output "Compressing remote_server to $remoteServerDst"
 
     $input = [System.IO.File]::OpenRead($remoteServerSrc)
@@ -158,8 +158,8 @@ function DownloadConpty {
 function CollectFiles {
     Move-Item -Path "$innoDir\zed_explorer_command_injector.appx" -Destination "$innoDir\appx\zed_explorer_command_injector.appx" -Force
     Move-Item -Path "$innoDir\zed_explorer_command_injector.dll" -Destination "$innoDir\appx\zed_explorer_command_injector.dll" -Force
-    Move-Item -Path "$innoDir\cli.exe" -Destination "$innoDir\bin\wu.exe" -Force
-    Move-Item -Path "$innoDir\zed.sh" -Destination "$innoDir\bin\wu" -Force
+    Move-Item -Path "$innoDir\cli.exe" -Destination "$innoDir\bin\woho.exe" -Force
+    Move-Item -Path "$innoDir\zed.sh" -Destination "$innoDir\bin\woho" -Force
     Move-Item -Path "$innoDir\auto_update_helper.exe" -Destination "$innoDir\tools\auto_update_helper.exe" -Force
     if($Architecture -eq "aarch64") {
         New-Item -Type Directory -Path "$innoDir\arm64" -Force
@@ -180,35 +180,35 @@ function BuildInstaller {
     $issFilePath = "$innoDir\zed.iss"
     switch ($channel) {
         "stable" {
-            $appId = "{{9BDBDF5C-B3B7-4F80-B831-98CFF7361C8A}"
-            # Wu used Zed's AppId before it got its own, so installs from then are registered under it.
+            $appId = "{{269920DB-A670-4CA7-A202-9D843E33F67E}"
+            # Woho used Zed's AppId before it got its own, so installs from then are registered under it.
             $oldAppId = "2DB0DA96-CA55-49BB-AF4F-64AF36A86712"
             $appIconName = "app-icon"
-            $appName = "Wu"
-            $appDisplayName = "Wu"
-            $appSetupName = "Wu-$Architecture"
+            $appName = "Woho"
+            $appDisplayName = "Woho"
+            $appSetupName = "Woho-$Architecture"
             # Must match `app_identifier()` in crates/release_channel/src/lib.rs plus the "-Instance-Mutex" suffix
-            # used by crates/wu/src/wu/windows_only_instance.rs.
-            $appMutex = "Wu-Editor-Stable-Instance-Mutex"
-            $appExeName = "Wu"
-            $regValueName = "Wu"
-            $appUserId = "Farshed.Wu"
-            $appShellNameShort = "W&u"
-            $appAppxFullName = "Farshed.Wu_1.0.0.0_neutral__japxn1gcva8rg"
+            # used by crates/woho/src/woho/windows_only_instance.rs.
+            $appMutex = "Woho-Editor-Stable-Instance-Mutex"
+            $appExeName = "Woho"
+            $regValueName = "Woho"
+            $appUserId = "Sander972.Woho"
+            $appShellNameShort = "&Woho"
+            $appAppxFullName = "Sander972.Woho_1.0.0.0_neutral__zv396bnrnyk7p"
         }
         "dev" {
-            $appId = "{{3EF9FC05-FE00-4BD0-941C-21F3BA4E6952}"
+            $appId = "{{D5B79137-FDF6-4400-8159-122ABCC29FB0}"
             $oldAppId = "8357632E-24A4-4F32-BA97-E575B4D1FE5D"
             $appIconName = "app-icon-dev"
-            $appName = "Wu Dev"
-            $appDisplayName = "Wu Dev"
-            $appSetupName = "Wu-$Architecture"
-            $appMutex = "Wu-Editor-Dev-Instance-Mutex"
-            $appExeName = "Wu"
-            $regValueName = "WuDev"
-            $appUserId = "Farshed.Wu.Dev"
-            $appShellNameShort = "W&u Dev"
-            $appAppxFullName = "Farshed.Wu_1.0.0.0_neutral__japxn1gcva8rg"
+            $appName = "Woho Dev"
+            $appDisplayName = "Woho Dev"
+            $appSetupName = "Woho-$Architecture"
+            $appMutex = "Woho-Editor-Dev-Instance-Mutex"
+            $appExeName = "Woho"
+            $regValueName = "WohoDev"
+            $appUserId = "Sander972.Woho.Dev"
+            $appShellNameShort = "&Woho Dev"
+            $appAppxFullName = "Sander972.Woho_1.0.0.0_neutral__zv396bnrnyk7p"
         }
         default {
             Write-Error "can't bundle installer for $channel."
@@ -264,7 +264,7 @@ function BuildInstaller {
 Push-Location $workspace
 PrepareForBundle
 GenerateLicenses
-BuildWuAndItsFriends
+BuildWohoAndItsFriends
 MakeAppx
 DownloadAMDGpuServices
 DownloadConpty
@@ -275,8 +275,8 @@ Pop-Location
 if ($buildSuccess) {
     Write-Output "Build successful"
     if ($Install) {
-        Write-Output "Installing Wu..."
-        Start-Process -FilePath "$workspace/target/Wu-$Architecture.exe"
+        Write-Output "Installing Woho..."
+        Start-Process -FilePath "$workspace/target/Woho-$Architecture.exe"
     }
     exit 0
 }

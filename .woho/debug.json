@@ -1,0 +1,11 @@
+[
+  {
+    "label": "Debug Woho (CodeLLDB)",
+    "adapter": "CodeLLDB",
+    "build": {
+      "label": "Build Woho",
+      "command": "cargo",
+      "args": ["build", "-p", "woho", "--bin", "woho"],
+    },
+  },
+]

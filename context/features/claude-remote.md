@@ -14,7 +14,7 @@ tags: [claude, remote-control, cloud]
 - `/remote-control` sends the `remote_control` control request with the chat title as the name. The reply's `session_url` becomes a chip in the chat. Click the chip to stop. It needs a live run.
 - The link lets anyone holding it drive the chat, so it is shown only on request and never logged.
 - A failed or unanswered enable sends a best-effort `enabled: false` so a half-started bridge does not keep exposing the chat, unless the run already ended (then it would only start a one-off process).
-- The "start with every session" toggle writes the CLI user setting `remoteControlAtStartup` and applies it to the live run. The CLI starts those sessions on its own, so wu shows no chip for them.
+- The "start with every session" toggle writes the CLI user setting `remoteControlAtStartup` and applies it to the live run. The CLI starts those sessions on its own, so woho shows no chip for them.
 
 ## Web tab
 

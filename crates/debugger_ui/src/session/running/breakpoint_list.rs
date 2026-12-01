@@ -25,7 +25,7 @@ use ui::{
 };
 use util::paths::PathExt;
 use workspace::Workspace;
-use wu_actions::{ToggleEnableBreakpoint, UnsetBreakpoint};
+use woho_actions::{ToggleEnableBreakpoint, UnsetBreakpoint};
 
 actions!(
     debugger,

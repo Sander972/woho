@@ -304,7 +304,7 @@ pub struct SessionMetadata {
     /// The agent's id for a message taken back to edit, forgotten by the agent on the next run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dropped_prompt: Option<String>,
-    /// Unix seconds when Wu last saw the chat mid-turn: set as a turn starts and again at quit, cleared when it ends, so it is still set after a crash.
+    /// Unix seconds when Woho last saw the chat mid-turn: set as a turn starts and again at quit, cleared when it ends, so it is still set after a crash.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub interrupted_at: Option<i64>,
 }
@@ -1243,7 +1243,7 @@ pub enum SessionEvent {
 pub struct AgentSession {
     directory: Arc<Path>,
     working_since: Option<Instant>,
-    /// Running again the turn Wu quit in the middle of.
+    /// Running again the turn Woho quit in the middle of.
     continuing_turn: bool,
     prompt_suggestion: Option<String>,
     prompt_suggestions_paused: bool,
@@ -1766,7 +1766,7 @@ impl AgentSession {
         self.working && self.continuing_turn
     }
 
-    /// Runs again, once, the Claude turn that Wu quit or crashed in the middle of, if the chat is opened soon after.
+    /// Runs again, once, the Claude turn that Woho quit or crashed in the middle of, if the chat is opened soon after.
     fn continue_cut_off_turn(&mut self, cx: &mut Context<Self>) {
         let Some(interrupted_at) = self.metadata.interrupted_at.take() else {
             return;
@@ -2396,12 +2396,12 @@ impl AgentSession {
         previous == Some(PermissionMode::Auto)
     }
 
-    /// While wu waits for the CLI to confirm a plan's mode, the plan already has its answer.
+    /// While woho waits for the CLI to confirm a plan's mode, the plan already has its answer.
     pub fn is_deciding_plan(&self, id: &str) -> bool {
         self.deciding_plans.contains(id)
     }
 
-    /// Wu switches to `mode` itself before answering, waiting for a live CLI to confirm it; otherwise a `setMode` in the reply switches the CLI and the session follows.
+    /// Woho switches to `mode` itself before answering, waiting for a live CLI to confirm it; otherwise a `setMode` in the reply switches the CLI and the session follows.
     pub fn decide_plan(
         &mut self,
         id: &str,
@@ -4501,7 +4501,7 @@ impl AgentStore {
         })
     }
 
-    /// Opens the chat a link names by Wu's id or Claude's session id, else continues Claude's own saved chat with that id in `cwd`. It never resumes a cut-off turn.
+    /// Opens the chat a link names by Woho's id or Claude's session id, else continues Claude's own saved chat with that id in `cwd`. It never resumes a cut-off turn.
     pub fn open_linked_session(
         &mut self,
         session_id: String,
@@ -5628,7 +5628,7 @@ impl AgentStore {
         session
     }
 
-    /// Chats the agent's own app saved for `cwd`, minus the ones Wu runs itself.
+    /// Chats the agent's own app saved for `cwd`, minus the ones Woho runs itself.
     pub fn external_sessions(
         &mut self,
         kind: AgentKind,

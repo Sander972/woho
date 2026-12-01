@@ -150,17 +150,17 @@ pub fn init(shell_env_loaded: Option<futures::channel::oneshot::Receiver<()>>, c
     chat_panel::init(cx);
     cx.observe_new(|workspace: &mut Workspace, _, _| {
         workspace.register_action(
-            |workspace, _: &wu_actions::agent::InsertMention, window, cx| {
+            |workspace, _: &woho_actions::agent::InsertMention, window, cx| {
                 insert_mention(workspace, window, cx)
             },
         );
         workspace.register_action(
-            |workspace, action: &wu_actions::agent::AddToChat, window, cx| {
+            |workspace, action: &woho_actions::agent::AddToChat, window, cx| {
                 add_to_chat(workspace, action.paths.clone(), "", window, cx)
             },
         );
         workspace.register_action(
-            |workspace, action: &wu_actions::agent::ResolveMergeConflicts, window, cx| {
+            |workspace, action: &woho_actions::agent::ResolveMergeConflicts, window, cx| {
                 resolve_merge_conflicts(workspace, action.paths.clone(), window, cx)
             },
         );
@@ -321,10 +321,10 @@ fn add_to_chat(
     });
 }
 
-/// Longest prompt a `wu://agent/open` link may carry, in characters.
+/// Longest prompt a `woho://agent/open` link may carry, in characters.
 pub const MAX_LINK_PROMPT_CHARS: usize = 10_000;
 
-/// Whether a `wu://agent/open` link's session id is safe to look up: Wu's and Claude's ids are UUIDs, and the id names a transcript file, so anything that could leave that folder is refused.
+/// Whether a `woho://agent/open` link's session id is safe to look up: Woho's and Claude's ids are UUIDs, and the id names a transcript file, so anything that could leave that folder is refused.
 pub fn link_session_is_valid(session: &str) -> bool {
     (1..=200).contains(&session.len())
         && session
@@ -332,7 +332,7 @@ pub fn link_session_is_valid(session: &str) -> bool {
             .all(|character| character.is_ascii_alphanumeric() || matches!(character, '-' | '_'))
 }
 
-/// Whether a `wu://agent/open` link's prompt may go in the chat box: at most `MAX_LINK_PROMPT_CHARS` characters, no control characters but newlines and tabs, and no invisible or bidi characters, which could hide or reorder text the user then sends.
+/// Whether a `woho://agent/open` link's prompt may go in the chat box: at most `MAX_LINK_PROMPT_CHARS` characters, no control characters but newlines and tabs, and no invisible or bidi characters, which could hide or reorder text the user then sends.
 pub fn link_prompt_is_valid(prompt: &str) -> bool {
     prompt.chars().count() <= MAX_LINK_PROMPT_CHARS
         && prompt
@@ -341,7 +341,7 @@ pub fn link_prompt_is_valid(prompt: &str) -> bool {
         && chat_view::strip_invisible(prompt).1 == 0
 }
 
-/// Opens the chat a `wu://agent/open` link names, or a new Claude chat, with the link's prompt waiting in the chat box. Nothing is sent.
+/// Opens the chat a `woho://agent/open` link names, or a new Claude chat, with the link's prompt waiting in the chat box. Nothing is sent.
 pub fn open_chat_from_link(
     workspace: &mut Workspace,
     session: Option<String>,
@@ -350,14 +350,14 @@ pub fn open_chat_from_link(
     cx: &mut Context<Workspace>,
 ) {
     if !agent_panel::agent_chat_enabled(cx) {
-        log::info!("ignored a wu://agent/open link because Agent Chat is off");
+        log::info!("ignored a woho://agent/open link because Agent Chat is off");
         return;
     }
     if prompt
         .as_deref()
         .is_some_and(|prompt| !link_prompt_is_valid(prompt))
     {
-        log::error!("ignored a wu://agent/open link with an invalid prompt");
+        log::error!("ignored a woho://agent/open link with an invalid prompt");
         return;
     }
     let Some(session) = session else {
@@ -369,7 +369,7 @@ pub fn open_chat_from_link(
         return;
     };
     if !link_session_is_valid(&session) {
-        log::error!("ignored a wu://agent/open link with an invalid session id");
+        log::error!("ignored a woho://agent/open link with an invalid session id");
         return;
     }
     let cwd = agent_panel::chat_roots(workspace.project(), cx)
@@ -405,7 +405,7 @@ pub fn open_chat_from_link(
     .detach_and_log_err(cx);
 }
 
-/// Shows the Plugins dialog with a `wu://agent/install-plugin` link's plugin in the install form, which waits for the user to confirm.
+/// Shows the Plugins dialog with a `woho://agent/install-plugin` link's plugin in the install form, which waits for the user to confirm.
 pub fn install_plugin_from_link(
     workspace: &mut Workspace,
     plugin: String,
@@ -414,7 +414,7 @@ pub fn install_plugin_from_link(
     cx: &mut Context<Workspace>,
 ) {
     if !agent_panel::agent_chat_enabled(cx) {
-        log::info!("ignored a wu://agent/install-plugin link because Agent Chat is off");
+        log::info!("ignored a woho://agent/install-plugin link because Agent Chat is off");
         return;
     }
     let claude_chat = last_focused_chat(workspace, cx)

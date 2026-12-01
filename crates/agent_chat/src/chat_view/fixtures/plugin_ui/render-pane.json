@@ -33,7 +33,7 @@
               "placeholder": "type here"
             },
             "press": {
-              "plugin": "wu-draw-test",
+              "plugin": "woho-draw-test",
               "handle": 976571765
             }
           },
@@ -54,20 +54,20 @@
               "value": "red"
             },
             "press": {
-              "plugin": "wu-draw-test",
+              "plugin": "woho-draw-test",
               "handle": 976571766
             }
           }
         ],
         "part": {
-          "plugin": "wu-draw-test"
+          "plugin": "woho-draw-test"
         }
       },
       "props": {},
       "rewritten": false,
       "hooked": true,
       "drawn_by": [
-        "wu-draw-test"
+        "woho-draw-test"
       ]
     }
   }

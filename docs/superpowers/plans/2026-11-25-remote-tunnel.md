@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Let a wu user sign in with GitHub on all their machines and open a remote project on any of them over a direct peer-to-peer connection, with no IP, port forwarding or SSH setup.
+**Goal:** Let a woho user sign in with GitHub on all their machines and open a remote project on any of them over a direct peer-to-peer connection, with no IP, port forwarding or SSH setup.
 
 **Architecture:** A new `remote_tunnel` crate holds GitHub device-flow auth, the gist-backed device registry, the authenticator (TOTP) and trusted-device store, the wire handshake, and a gpui `TunnelService` global that owns the machine's single iroh endpoint (dialing out and, when enabled, hosting). `crates/remote` gains a `Tunnel` transport that rides on `TunnelService`; the host side pipes each accepted stream into the existing `remote_server proxy` process, so the daemon, reconnect and `HeadlessProject` are unchanged. Terminals and tasks use a local `remote_server tunnel-exec` helper (the tunnel equivalent of `ssh -t`) that asks the GUI over a local socket to open an exec stream; the host runs the command in a PTY.
 
@@ -20,10 +20,10 @@
 - The GitHub token never leaves the machine it was issued on (spec anti-goal).
 - One live iroh endpoint per machine key: the GUI process when the GUI runs, `remote_server tunnel` on a headless server. `tunnel-exec` never holds the key.
 - iroh: `Endpoint::builder(presets::N0)` relay defaults; `relay_url` setting switches to `RelayMode::Custom`; iroh address lookup / n0 DNS / pkarr disabled (the gist is the discovery mechanism, so full `EndpointAddr` = id + relay URL + direct addresses is stored). Verify exact 1.5 API names on docs.rs before writing code; the spec says "node ID", iroh 1.x calls it `EndpointId`.
-- ALPN: `wu/remote-tunnel/1`.
-- GitHub OAuth: client ID compiled in as `GITHUB_CLIENT_ID`, overridable by env var `WU_GITHUB_CLIENT_ID`; scope `gist`; device flow only; every GitHub API request sends `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, `User-Agent: wu`.
-- Gist: one secret gist per user with description `wu-remote-tunnel devices`; one file per device named `device-<endpoint_id>.json`; a device only PATCHes its own file, except "Remove this machine" which deletes another device's file.
-- Device file JSON: `{ "version": 1, "endpoint_id", "name", "platform", "wu_version", "relay_url", "direct_addresses", "accepts_connections", "updated_at" }`.
+- ALPN: `woho/remote-tunnel/1`.
+- GitHub OAuth: client ID compiled in as `GITHUB_CLIENT_ID`, overridable by env var `WOHO_GITHUB_CLIENT_ID`; scope `gist`; device flow only; every GitHub API request sends `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, `User-Agent: woho`.
+- Gist: one secret gist per user with description `woho-remote-tunnel devices`; one file per device named `device-<endpoint_id>.json`; a device only PATCHes its own file, except "Remove this machine" which deletes another device's file.
+- Device file JSON: `{ "version": 1, "endpoint_id", "name", "platform", "woho_version", "relay_url", "direct_addresses", "accepts_connections", "updated_at" }`.
 - TOTP: RFC 6238, HMAC-SHA1, 6 digits, 30 s step, accept ±1 step; lockout after 5 failures per endpoint ID for 15 minutes; global lockout after 20 failures within 15 minutes for 15 minutes.
 - Hosts re-fetch the gist on every new incoming connection and every 5 minutes while connections are open; connections from devices no longer in the gist are closed and the device is dropped from the trusted list.
 - Settings section `remote_tunnel`: `relay_url: null`, `allow_remote_access: false`, `require_authenticator: true`, `device_name: null`.
@@ -42,7 +42,7 @@
 
 ## Task 0 (user, before any code): Prerequisites
 
-- [ ] **Step 1:** User registers a GitHub OAuth App (Settings → Developer settings → OAuth Apps → New), name `wu`, any homepage URL, callback URL `http://127.0.0.1` (unused by device flow), and ticks **Enable Device Flow**. Copy the Client ID.
+- [ ] **Step 1:** User registers a GitHub OAuth App (Settings → Developer settings → OAuth Apps → New), name `woho`, any homepage URL, callback URL `http://127.0.0.1` (unused by device flow), and ticks **Enable Device Flow**. Copy the Client ID.
 - [ ] **Step 2:** User commits or stashes the pending `Cargo.toml` / `Cargo.lock` edits so Task 1 starts from a clean dependency state.
 
 ---
@@ -69,7 +69,7 @@
   - `verify_rejects_two_steps_of_skew`: same with `±60` is false.
   - `verify_rejects_malformed`: `"12345"`, `"1234567"`, `"abcdef"`, `""` all false.
   - `base32_roundtrip`: `data_encoding::BASE32_NOPAD.decode(secret.base32().as_bytes()) == secret.as_bytes()`.
-  - `otpauth_uri_format`: for seed, account `"Desktop"`, issuer `"wu"`, the URI starts with `otpauth://totp/wu:Desktop?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ` and contains `&digits=6&period=30`.
+  - `otpauth_uri_format`: for seed, account `"Desktop"`, issuer `"woho"`, the URI starts with `otpauth://totp/woho:Desktop?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ` and contains `&digits=6&period=30`.
 - [ ] **Step 2:** Run `cargo test -p remote_tunnel authenticator` → FAIL (functions not defined).
 - [ ] **Step 3:** Implement the functions above (HMAC via `ring::hmac::HMAC_SHA1_FOR_LEGACY_USE_ONLY`, dynamic truncation per RFC 4226 §5.3).
 - [ ] **Step 4:** Run `cargo test -p remote_tunnel authenticator` → PASS.
@@ -84,14 +84,14 @@
 
 **Interfaces:**
 - Produces:
-  - `pub const ALPN: &[u8] = b"wu/remote-tunnel/1";`
+  - `pub const ALPN: &[u8] = b"woho/remote-tunnel/1";`
   - `pub const PROTOCOL_VERSION: u32 = 1;`
   - `pub const MAX_MESSAGE_LEN: usize = 64 * 1024;`
   - `#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)] #[serde(tag = "purpose", rename_all = "snake_case")] pub enum Purpose { Ping, Proxy { identifier: String, reconnect: bool }, Exec(ExecRequest) }`
   - `pub struct ExecRequest { pub program: Option<String>, pub args: Vec<String>, pub env: HashMap<String, String>, pub working_dir: Option<String>, pub interactive: bool, pub columns: u16, pub rows: u16 }`
-  - `pub struct ClientHello { pub protocol_version: u32, pub client_wu_version: String, pub purpose: Purpose, pub authenticator_code: Option<String> }`
-  - `#[serde(tag = "status", rename_all = "snake_case")] pub enum HostReply { Ok(HostInfo), NeedsCode, WrongCode { attempts_left: u32 }, LockedOut { retry_after_seconds: u64 }, VersionMismatch { host_wu_version: String }, Rejected { reason: String } }`
-  - `pub struct HostInfo { pub host_wu_version: String, pub platform: PlatformInfo, pub os_version: Option<String>, pub shell: String, pub default_system_shell: String }` and `pub struct PlatformInfo { pub os: String /* "linux"|"macos"|"windows" */, pub arch: String /* "x86_64"|"aarch64" */ }`
+  - `pub struct ClientHello { pub protocol_version: u32, pub client_woho_version: String, pub purpose: Purpose, pub authenticator_code: Option<String> }`
+  - `#[serde(tag = "status", rename_all = "snake_case")] pub enum HostReply { Ok(HostInfo), NeedsCode, WrongCode { attempts_left: u32 }, LockedOut { retry_after_seconds: u64 }, VersionMismatch { host_woho_version: String }, Rejected { reason: String } }`
+  - `pub struct HostInfo { pub host_woho_version: String, pub platform: PlatformInfo, pub os_version: Option<String>, pub shell: String, pub default_system_shell: String }` and `pub struct PlatformInfo { pub os: String /* "linux"|"macos"|"windows" */, pub arch: String /* "x86_64"|"aarch64" */ }`
   - `#[serde(tag = "type", rename_all = "snake_case")] pub enum ExecControl { Resize { columns: u16, rows: u16 }, Exit { code: i32 } }`
   - `pub async fn write_json<W: AsyncWrite + Unpin, T: Serialize>(writer: &mut W, value: &T) -> Result<()>` and `pub async fn read_json<R: AsyncRead + Unpin, T: DeserializeOwned>(reader: &mut R) -> Result<T>` (futures-io traits; u32 BE length prefix; reject `> MAX_MESSAGE_LEN` before allocating).
 
@@ -110,7 +110,7 @@
 
 **Interfaces:**
 - Produces:
-  - `pub enum SecretStore { Keychain, File(PathBuf) }` with `pub async fn read(&self, name: SecretName, cx: &AsyncApp) -> Result<Option<Vec<u8>>>`, `pub async fn write(&self, name: SecretName, value: &[u8], cx: &AsyncApp) -> Result<()>`, `pub async fn delete(&self, name: SecretName, cx: &AsyncApp) -> Result<()>`. `Keychain` uses `cx.read_credentials/write_credentials/delete_credentials` with URLs `wu-remote-tunnel://github-token`, `wu-remote-tunnel://endpoint-key`, `wu-remote-tunnel://totp-secret`. `File(dir)` stores one JSON file `dir/secrets.json` written atomically (temp file + rename) with mode 0600 on Unix; on Windows rely on the per-user `%LOCALAPPDATA%` ACL (comment why).
+  - `pub enum SecretStore { Keychain, File(PathBuf) }` with `pub async fn read(&self, name: SecretName, cx: &AsyncApp) -> Result<Option<Vec<u8>>>`, `pub async fn write(&self, name: SecretName, value: &[u8], cx: &AsyncApp) -> Result<()>`, `pub async fn delete(&self, name: SecretName, cx: &AsyncApp) -> Result<()>`. `Keychain` uses `cx.read_credentials/write_credentials/delete_credentials` with URLs `woho-remote-tunnel://github-token`, `woho-remote-tunnel://endpoint-key`, `woho-remote-tunnel://totp-secret`. `File(dir)` stores one JSON file `dir/secrets.json` written atomically (temp file + rename) with mode 0600 on Unix; on Windows rely on the per-user `%LOCALAPPDATA%` ACL (comment why).
   - `pub enum SecretName { GithubToken, EndpointKey, TotpSecret }`
   - `pub fn state_dir(profile: Profile) -> PathBuf` → `paths::data_dir().join("remote_tunnel").join(profile.as_str())`, `pub enum Profile { App, Server }` (`"app"`, `"server"`).
   - `pub struct TrustedDevices` persisted as `state_dir/trusted_devices.json` (`Vec<String>` of endpoint IDs): `pub fn load(path: &Path) -> Result<Self>` (missing file = empty), `pub fn contains(&self, endpoint_id: &str) -> bool`, `pub fn insert(&mut self, endpoint_id: String) -> Result<()>` (persists), `pub fn retain_only(&mut self, allowed: &HashSet<String>) -> Result<()>` (persists).
@@ -132,14 +132,14 @@
 
 **Interfaces:**
 - Produces:
-  - `pub const GITHUB_CLIENT_ID: &str` (value from Task 0), `pub fn client_id() -> String` (env `WU_GITHUB_CLIENT_ID` wins).
+  - `pub const GITHUB_CLIENT_ID: &str` (value from Task 0), `pub fn client_id() -> String` (env `WOHO_GITHUB_CLIENT_ID` wins).
   - `pub struct DeviceCode { pub device_code: String, pub user_code: String, pub verification_uri: String, pub expires_in: u64, pub interval: u64 }`
   - `pub async fn request_device_code(http: &Arc<dyn HttpClient>) -> Result<DeviceCode>` (POST `https://github.com/login/device/code`, form `client_id`, `scope=gist`, `Accept: application/json`).
   - `pub async fn poll_for_token(http: &Arc<dyn HttpClient>, code: &DeviceCode, sleep: impl Fn(Duration) -> BoxFuture<'static, ()>) -> Result<String>` (POST `https://github.com/login/oauth/access_token`, `grant_type=urn:ietf:params:oauth:grant-type:device_code`; `authorization_pending` → wait `interval`; `slow_down` → interval += 5 s; `expired_token`, `access_denied` → error with user-facing text). `sleep` is injected so tests don't wait.
   - `pub struct GithubUser { pub id: u64, pub login: String }`, `pub async fn current_user(http, token: &str) -> Result<GithubUser>`.
-  - `#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)] pub struct DeviceRecord { pub version: u32, pub endpoint_id: String, pub name: String, pub platform: PlatformInfo, pub wu_version: String, pub relay_url: Option<String>, pub direct_addresses: Vec<String>, pub accepts_connections: bool, pub updated_at: String /* RFC 3339 */ }`
+  - `#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)] pub struct DeviceRecord { pub version: u32, pub endpoint_id: String, pub name: String, pub platform: PlatformInfo, pub woho_version: String, pub relay_url: Option<String>, pub direct_addresses: Vec<String>, pub accepts_connections: bool, pub updated_at: String /* RFC 3339 */ }`
   - `pub struct GistRegistry { http: Arc<dyn HttpClient>, token: String, gist_id: String }`:
-    - `pub async fn open_or_create(http, token) -> Result<Self>` (GET `/gists?per_page=100` following `Link: rel="next"`, match description `wu-remote-tunnel devices`; else POST `/gists` with `public: false` and a `README.md` explaining the gist).
+    - `pub async fn open_or_create(http, token) -> Result<Self>` (GET `/gists?per_page=100` following `Link: rel="next"`, match description `woho-remote-tunnel devices`; else POST `/gists` with `public: false` and a `README.md` explaining the gist).
     - `pub async fn devices(&self) -> Result<Vec<DeviceRecord>>` (GET `/gists/{id}`, parse every `device-*.json`; skip and `log::warn!` files that fail to parse; if a file is `truncated`, fetch `raw_url`).
     - `pub async fn put_device(&self, record: &DeviceRecord) -> Result<()>` (PATCH only `device-<endpoint_id>.json`).
     - `pub async fn remove_device(&self, endpoint_id: &str) -> Result<()>` (PATCH with that file set to `null`).
@@ -181,7 +181,7 @@
 **Interfaces:**
 - Consumes: Tasks 1-5.
 - Produces:
-  - `pub struct TunnelConfig { pub profile: Profile, pub secret_store: SecretStore, pub relay_url: Option<String>, pub device_name: String, pub require_authenticator: bool, pub host_wu_version: String, pub proxy_spawner: Arc<dyn ProxySpawner> }`
+  - `pub struct TunnelConfig { pub profile: Profile, pub secret_store: SecretStore, pub relay_url: Option<String>, pub device_name: String, pub require_authenticator: bool, pub host_woho_version: String, pub proxy_spawner: Arc<dyn ProxySpawner> }`
   - `pub trait ProxySpawner: Send + Sync { fn spawn(&self, identifier: &str, reconnect: bool) -> Result<SpawnedProxy>; }` with `pub struct SpawnedProxy { pub stdin: Box<dyn AsyncWrite + Send + Unpin>, pub stdout: Box<dyn AsyncRead + Send + Unpin>, pub stderr: Box<dyn AsyncRead + Send + Unpin>, pub wait: BoxFuture<'static, Result<i32>> }`. The production impl `BinaryProxySpawner { binary: PathBuf }` runs `<binary> proxy --identifier <id> [--reconnect]` via `util::command::new_command(..).kill_on_drop(true)`.
   - `pub enum AuthState { SignedOut, SigningIn { user_code: String, verification_uri: String }, SignedIn { user: GithubUser } }`
   - `pub struct TunnelService` (gpui entity, registered as a global `GlobalTunnelService(Entity<TunnelService>)`), methods:
@@ -244,9 +244,9 @@
 - Consumes: Task 6 `TunnelService::open_stream`, Task 2 types.
 - Produces:
   - `#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)] pub struct TunnelConnectionOptions { pub endpoint_id: String, pub name: String }`
-  - `pub(crate) struct TunnelRemoteConnection` with `pub(crate) async fn new(options: TunnelConnectionOptions, delegate: Arc<dyn RemoteClientDelegate>, cx: &mut AsyncApp) -> Result<Self>`: dials with `Purpose::Ping` to obtain `HostInfo`; on `NeedsCode` / `WrongCode` asks the user through `delegate.ask_password("Authenticator code for {name}", ..)` (decrypt with `IKnowWhatIAmDoingAndIHaveReadTheDocs`) and redials with `authenticator_code` (max 3 prompts); maps `LockedOut`, `VersionMismatch` (message: `"{name} runs wu {host}, this wu is {client}: update wu on {name}"`), `Rejected` to errors.
+  - `pub(crate) struct TunnelRemoteConnection` with `pub(crate) async fn new(options: TunnelConnectionOptions, delegate: Arc<dyn RemoteClientDelegate>, cx: &mut AsyncApp) -> Result<Self>`: dials with `Purpose::Ping` to obtain `HostInfo`; on `NeedsCode` / `WrongCode` asks the user through `delegate.ask_password("Authenticator code for {name}", ..)` (decrypt with `IKnowWhatIAmDoingAndIHaveReadTheDocs`) and redials with `authenticator_code` (max 3 prompts); maps `LockedOut`, `VersionMismatch` (message: `"{name} runs woho {host}, this woho is {client}: update woho on {name}"`), `Rejected` to errors.
   - `RemoteConnection` impl: `start_proxy` opens `Purpose::Proxy { identifier, reconnect }` and pumps envelopes with `protocol::write_message` / `read_message` over the compat streams (same shape as `handle_rpc_messages_over_child_process_stdio` at `transport.rs:127`, including `connection_activity_tx` and stderr log lines prefixed `(remote)`), returning the remote exit code or `1` when the connection drops; `path_style` from `HostInfo.platform.os`; `remote_platform`, `remote_os_version`, `shell`, `default_system_shell` from `HostInfo`; `has_wsl_interop` false; `shares_network_interface` false; `build_forward_ports_command` and `build_command` with `port_forward: Some(..)` return `Err(anyhow!("port forwarding is not supported over remote tunnel yet"))`; `upload_directory` returns the same kind of error (callers: extension upload, which is not in scope); `build_command` is implemented in Task 10 (until then return the same "not supported yet" error); `kill` closes the connection.
-  - Client expected version: the same value `ssh.rs` passes when choosing the server binary (extract to a shared `pub(crate) fn expected_server_version(cx) -> String` in `transport.rs` if needed); compare with `HostInfo.host_wu_version`.
+  - Client expected version: the same value `ssh.rs` passes when choosing the server binary (extract to a shared `pub(crate) fn expected_server_version(cx) -> String` in `transport.rs` if needed); compare with `HostInfo.host_woho_version`.
 
 - [ ] **Step 1: Write failing tests** in `tunnel.rs` using `TunnelService::test_pair` with a fake proxy that echoes envelopes: `proxy_envelope_roundtrip` (send a `proto::Ping` envelope, receive it back via `incoming_tx`), `version_mismatch_reports_both_versions`, `needs_code_prompts_delegate_and_retries` (a test delegate supplies the right code on the first prompt), `tunnel_reconnect_reuses_daemon` (drop the connection, call `start_proxy` with `reconnect = true`, assert the fake spawner saw `reconnect = true` and the fake daemon instance count is still 1).
 - [ ] **Step 2:** `cargo test -p remote tunnel` → FAIL.
@@ -287,7 +287,7 @@
 - Produces:
   - Host: `Purpose::Exec(request)` → interactive: `portable_pty::native_pty_system().openpty(PtySize { rows, cols, .. })`, spawn `program` (or the host's default shell when `None`) with `args`, `env`, `cwd`; QUIC recv → PTY writer, PTY reader → QUIC send; `ExecControl::Resize` on a client uni stream → `master.resize`; on exit send `ExecControl::Exit { code }` on a host uni stream. Non-interactive: plain pipes via `util::command::new_command`, stderr merged into the same send stream.
   - GUI relay: `pub fn start_exec_relay(cx: &mut App) -> Result<ExecRelayInfo>` listening on `net::async_net::UnixListener` at `state_dir(App)/exec.sock`; `pub struct ExecRelayInfo { pub socket_path: PathBuf, pub token: String /* 32 random bytes hex */ }`. A client sends `{ token, endpoint_id, request: ExecRequest }` as length-prefixed JSON; wrong token closes the socket. The relay calls `open_stream(endpoint_id, Purpose::Exec)` and splices bytes and control frames.
-  - `TunnelRemoteConnection::build_command` returns `CommandTemplate { program: <local remote_server binary>, args: ["tunnel-exec", "--endpoint", id, ("--cwd", dir)?, ("--env", "K=V")*, ("--interactive")?, "--", program?, args..], env: { "WU_TUNNEL_EXEC_SOCKET": path, "WU_TUNNEL_EXEC_TOKEN": token } }`; `port_forward: Some(..)` → the error from Task 8. The local binary is obtained with the delegate's `download_server_binary_locally` for the local platform and cached for the session.
+  - `TunnelRemoteConnection::build_command` returns `CommandTemplate { program: <local remote_server binary>, args: ["tunnel-exec", "--endpoint", id, ("--cwd", dir)?, ("--env", "K=V")*, ("--interactive")?, "--", program?, args..], env: { "WOHO_TUNNEL_EXEC_SOCKET": path, "WOHO_TUNNEL_EXEC_TOKEN": token } }`; `port_forward: Some(..)` → the error from Task 8. The local binary is obtained with the delegate's `download_server_binary_locally` for the local platform and cached for the session.
   - `tunnel-exec` (client side): connects to the socket, sends the request with the current `terminal_size` (default 80x24), puts the local terminal in raw mode when `--interactive` (`nix::sys::termios` on Unix; `SetConsoleMode` without line input/echo/processed input and with virtual terminal input on Windows; restore on exit, including on error), copies stdin/stdout, polls `terminal_size` every 200 ms and sends `Resize` on change, exits with the host's exit code.
 
 - [ ] **Step 1: Write failing tests** (host side via the test pair and the in-process relay, no real TTY): `exec_non_interactive_returns_output_and_exit_code` (run `["sh", "-c", "echo hi; exit 3"]` on Unix / `["cmd", "/C", "echo hi & exit 3"]` on Windows → output contains `hi`, exit code `3`), `exec_interactive_applies_resize` (start `stty size` on Unix after a `Resize { columns: 100, rows: 40 }` → output `40 100`; `#[cfg(unix)]`), `relay_rejects_wrong_token`, `build_command_shape` (args and env exactly as above for a sample request), `build_command_rejects_port_forward`.
@@ -310,7 +310,7 @@
 - Consumes: Tasks 6, 7.
 - Produces:
   - `Commands::Login`, `Commands::Logout`, `Commands::Tunnel { #[arg(long)] name: Option<String>, #[arg(long)] relay_url: Option<String>, #[arg(long)] no_authenticator: bool, #[arg(long)] reset_authenticator: bool }`, `Commands::Remove { name_or_id: String }`.
-  - `fn with_headless_tunnel<R>(config: TunnelConfig, run: impl FnOnce(Entity<TunnelService>, &mut AsyncApp) -> Task<Result<R>>) -> Result<R>`: builds `gpui_platform::headless()`, `gpui_tokio::init`, a `ReqwestClient` inside `Tokio::handle(cx).enter()` (pattern `server.rs:578-593`), `TunnelService::init` with `Profile::Server`, `SecretStore::File(state_dir(Server))`, `host_wu_version = VERSION.clone()`, `BinaryProxySpawner { binary: std::env::current_exe()? }`.
+  - `fn with_headless_tunnel<R>(config: TunnelConfig, run: impl FnOnce(Entity<TunnelService>, &mut AsyncApp) -> Task<Result<R>>) -> Result<R>`: builds `gpui_platform::headless()`, `gpui_tokio::init`, a `ReqwestClient` inside `Tokio::handle(cx).enter()` (pattern `server.rs:578-593`), `TunnelService::init` with `Profile::Server`, `SecretStore::File(state_dir(Server))`, `host_woho_version = VERSION.clone()`, `BinaryProxySpawner { binary: std::env::current_exe()? }`.
   - `login`: prints `Open {verification_uri} and enter the code {user_code}` and waits; prints `Signed in as {login}`.
   - `tunnel`: refuses to start when signed out (`Run 'remote_server login' first`); with the authenticator on and no secret yet (or `--reset-authenticator`), prints the QR text, the `otpauth://` URI and `Scan this with your authenticator app`; then hosts until Ctrl+C, setting `accepts_connections: false` on graceful exit.
   - `remove`: matches by exact name or endpoint ID prefix (error when ambiguous) and deletes that device file.
@@ -329,7 +329,7 @@
 - Modify: `crates/recent_projects/Cargo.toml` (`remote_tunnel`)
 - Modify: `crates/recent_projects/src/remote_servers.rs` (new `RemoteMatch` variants `MachinesHeader`, `SignIn`, `Machine { device: DeviceRecord, reachable: Option<bool> }`, `AllowRemoteAccess`; pushed first in `rebuild_matches` :665; rendered in `render_match` :1008; handled in `confirm` :904; new `Mode::GithubSignIn(GithubSignInState)` and `Mode::AuthenticatorSetup(AuthenticatorSetup)` following `Mode::CreateRemoteServer`; selecting a `Machine` calls `create_remote_project` with `RemoteConnectionOptions::Tunnel(..)`; a per-row "Remove this machine" action)
 - Modify: `crates/recent_projects/src/recent_projects.rs` (`actions!` additions: `SignInWithGithub`, `SignOutOfGithub`, `ToggleRemoteAccess`, `ShowAuthenticatorQrCode` in a `remote_tunnel` namespace, registered in `init`)
-- Modify: `crates/wu/src/main.rs` (after `gpui_tokio::init` at :475: `remote_tunnel::TunnelService::init` with `Profile::App`, `SecretStore::Keychain`, `cx.http_client()`, settings-derived config, `BinaryProxySpawner` using a `remote_server` binary for the local platform, obtained with the same function the `RemoteClientDelegate` impl in `crates/remote_connection/src/remote_connection.rs:440` uses for `download_server_binary_locally` (dev builds: the `build_remote_server_from_source` path in `crates/remote/src/transport.rs:241`), fetched lazily the first time hosting is enabled; start the exec relay; observe `SettingsStore` and call `set_config` / `set_hosting` when `remote_tunnel` settings change)
+- Modify: `crates/woho/src/main.rs` (after `gpui_tokio::init` at :475: `remote_tunnel::TunnelService::init` with `Profile::App`, `SecretStore::Keychain`, `cx.http_client()`, settings-derived config, `BinaryProxySpawner` using a `remote_server` binary for the local platform, obtained with the same function the `RemoteClientDelegate` impl in `crates/remote_connection/src/remote_connection.rs:440` uses for `download_server_binary_locally` (dev builds: the `build_remote_server_from_source` path in `crates/remote/src/transport.rs:241`), fetched lazily the first time hosting is enabled; start the exec relay; observe `SettingsStore` and call `set_config` / `set_hosting` when `remote_tunnel` settings change)
 
 **Interfaces:**
 - Consumes: Tasks 5, 6, 7, 8, 10.

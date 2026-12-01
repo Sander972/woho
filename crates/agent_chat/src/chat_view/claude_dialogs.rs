@@ -1968,7 +1968,7 @@ impl Render for LoginDialog {
         let status = match &self.state {
             LoginState::Starting => Label::new(t!("Opening the sign-in page…")).color(Color::Muted),
             LoginState::Waiting => Label::new(t!(
-                "Finish signing in in your browser. If the browser can't return to Wu, paste the code it shows."
+                "Finish signing in in your browser. If the browser can't return to Woho, paste the code it shows."
             ))
             .color(Color::Muted),
             LoginState::Checking => Label::new(t!("Signing in…")).color(Color::Muted),

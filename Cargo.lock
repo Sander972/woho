@@ -192,8 +192,8 @@ dependencies = [
  "usvg",
  "util",
  "uuid",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -939,8 +939,8 @@ dependencies = [
  "smol",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -1063,7 +1063,7 @@ dependencies = [
  "theme_settings",
  "ui",
  "util",
- "wu_actions",
+ "woho_actions",
 ]
 
 [[package]]
@@ -1396,8 +1396,8 @@ dependencies = [
  "tree-sitter-rust",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -1891,8 +1891,8 @@ dependencies = [
  "time",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -2904,7 +2904,7 @@ dependencies = [
  "tempfile",
  "util",
  "uuid",
- "wu_env_vars",
+ "woho_env_vars",
 ]
 
 [[package]]
@@ -2990,8 +2990,8 @@ dependencies = [
  "ui_input",
  "unindent",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
  "zlog",
 ]
 
@@ -3146,8 +3146,8 @@ dependencies = [
  "ui",
  "unindent",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
  "zlog",
 ]
 
@@ -3438,8 +3438,8 @@ dependencies = [
  "urlencoding",
  "util",
  "uuid",
+ "woho_actions",
  "workspace",
- "wu_actions",
  "zlog",
  "ztracing",
 ]
@@ -3943,8 +3943,8 @@ dependencies = [
  "theme_settings",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -4027,8 +4027,8 @@ dependencies = [
  "theme_settings",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
  "zlog",
 ]
 
@@ -4651,8 +4651,8 @@ dependencies = [
  "unindent",
  "util",
  "watch",
+ "woho_actions",
  "workspace",
- "wu_actions",
  "zlog",
  "ztracing",
 ]
@@ -4694,8 +4694,8 @@ dependencies = [
  "unindent",
  "util",
  "watch",
+ "woho_actions",
  "workspace",
- "wu_actions",
  "zeroize",
  "zlog",
  "ztracing",
@@ -5842,8 +5842,8 @@ dependencies = [
  "ui",
  "util",
  "util_macros",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -6176,8 +6176,8 @@ dependencies = [
  "ui",
  "ui_input",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -6438,8 +6438,8 @@ dependencies = [
  "tree-sitter",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
  "zlog",
 ]
 
@@ -7021,8 +7021,8 @@ dependencies = [
  "ui",
  "urlencoding",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -7589,8 +7589,8 @@ dependencies = [
  "time",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -8191,8 +8191,8 @@ dependencies = [
  "theme_settings",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
  "zlog",
 ]
 
@@ -8383,8 +8383,8 @@ dependencies = [
  "theme",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -8419,9 +8419,9 @@ dependencies = [
  "theme_settings",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
  "worktree",
- "wu_actions",
 ]
 
 [[package]]
@@ -9208,8 +9208,8 @@ dependencies = [
  "ui",
  "ui_input",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -9316,8 +9316,8 @@ dependencies = [
  "theme_settings",
  "ui",
  "windows 0.62.2",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -9737,9 +9737,9 @@ dependencies = [
  "ui",
  "util",
  "walkdir",
+ "woho_actions",
  "workspace",
  "worktree",
- "wu_actions",
 ]
 
 [[package]]
@@ -10393,9 +10393,9 @@ dependencies = [
  "ui",
  "util",
  "windows-registry 0.6.1",
+ "woho_actions",
  "workspace",
  "worktree",
- "wu_actions",
 ]
 
 [[package]]
@@ -11159,8 +11159,8 @@ dependencies = [
  "unindent",
  "util",
  "util_macros",
+ "woho_actions",
  "workspace",
- "wu_actions",
  "ztracing",
 ]
 
@@ -11469,8 +11469,8 @@ dependencies = [
  "theme",
  "theme_settings",
  "ui",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -11506,8 +11506,8 @@ dependencies = [
  "theme_settings",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -12134,8 +12134,8 @@ dependencies = [
  "language",
  "multi_buffer",
  "ui",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -12371,7 +12371,7 @@ dependencies = [
  "sha2 0.11.1",
  "shellexpand",
  "util",
- "wu_actions",
+ "woho_actions",
 ]
 
 [[package]]
@@ -12398,8 +12398,8 @@ dependencies = [
  "tree-sitter-typescript",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -12526,8 +12526,8 @@ dependencies = [
  "theme_settings",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -12624,8 +12624,8 @@ dependencies = [
  "theme_settings",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -12846,8 +12846,8 @@ dependencies = [
  "theme",
  "ui",
  "util",
+ "woho_actions",
  "workspace",
- "wu_actions",
 ]
 
 [[package]]
@@ -16030,128 +16030,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "workspace"
-version = "0.1.0"
-dependencies = [
- "any_vec",
- "anyhow",
- "async-recursion",
- "chrono",
- "client",
- "clock",
- "collections",
- "component",
- "db",
- "dirs 7.0.0",
- "fs",
- "futures",
- "futures-lite",
- "git",
- "gpui",
- "http_client",
- "i18n",
- "itertools 0.15.0",
- "language",
- "log",
- "markdown",
- "menu",
- "node_runtime",
- "parking_lot 0.13.0",
- "postage",
- "pretty_assertions",
- "project",
- "proptest",
- "proptest-derive",
- "release_channel",
- "remote",
- "schemars",
- "serde",
- "serde_json",
- "session",
- "settings",
- "smallvec",
- "sqlez",
- "strum",
- "task",
- "tempfile",
- "theme",
- "theme_settings",
- "ui",
- "ui_input",
- "url",
- "util",
- "uuid",
- "wu_actions",
- "zlog",
-]
-
-[[package]]
-name = "worktree"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "async-channel 2.5.0",
- "async-lock",
- "clock",
- "collections",
- "encoding_rs",
- "fs",
- "futures",
- "futures-lite",
- "fuzzy",
- "git",
- "gpui",
- "i18n",
- "ignore",
- "language",
- "log",
- "parking_lot 0.13.0",
- "paths",
- "postage",
- "pretty_assertions",
- "rand 0.9.5",
- "rpc",
- "serde_json",
- "settings",
- "smallvec",
- "sum_tree",
- "text",
- "tracing",
- "util",
- "worktree",
- "zlog",
- "ztracing",
-]
-
-[[package]]
-name = "worktree_benchmarks"
-version = "0.1.0"
-dependencies = [
- "fs",
- "gpui_platform",
- "settings",
- "worktree",
-]
-
-[[package]]
-name = "wprcontrol"
-version = "0.1.0"
-source = "git+https://github.com/zed-industries/wprcontrol?rev=cd811f7#cd811f7d744f65291e13131b1d907fda63ed91a1"
-dependencies = [
- "windows 0.61.3",
- "windows-bindgen",
- "windows-core 0.61.2",
- "windows-link 0.2.1",
-]
-
-[[package]]
-name = "writeable"
-version = "0.6.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
-
-[[package]]
-name = "wu"
+name = "woho"
 version = "1.5.0"
 dependencies = [
  "activity_indicator",
@@ -16284,9 +16163,9 @@ dependencies = [
  "watch",
  "windows 0.62.2",
  "windows_resources",
+ "woho_actions",
+ "woho_env_vars",
  "workspace",
- "wu_actions",
- "wu_env_vars",
  "zed-reqwest",
  "zlog",
  "zlog_settings",
@@ -16294,7 +16173,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "wu_actions"
+name = "woho_actions"
 version = "0.1.0"
 dependencies = [
  "gpui",
@@ -16304,11 +16183,132 @@ dependencies = [
 ]
 
 [[package]]
-name = "wu_env_vars"
+name = "woho_env_vars"
 version = "0.1.0"
 dependencies = [
  "env_var",
 ]
+
+[[package]]
+name = "workspace"
+version = "0.1.0"
+dependencies = [
+ "any_vec",
+ "anyhow",
+ "async-recursion",
+ "chrono",
+ "client",
+ "clock",
+ "collections",
+ "component",
+ "db",
+ "dirs 7.0.0",
+ "fs",
+ "futures",
+ "futures-lite",
+ "git",
+ "gpui",
+ "http_client",
+ "i18n",
+ "itertools 0.15.0",
+ "language",
+ "log",
+ "markdown",
+ "menu",
+ "node_runtime",
+ "parking_lot 0.13.0",
+ "postage",
+ "pretty_assertions",
+ "project",
+ "proptest",
+ "proptest-derive",
+ "release_channel",
+ "remote",
+ "schemars",
+ "serde",
+ "serde_json",
+ "session",
+ "settings",
+ "smallvec",
+ "sqlez",
+ "strum",
+ "task",
+ "tempfile",
+ "theme",
+ "theme_settings",
+ "ui",
+ "ui_input",
+ "url",
+ "util",
+ "uuid",
+ "woho_actions",
+ "zlog",
+]
+
+[[package]]
+name = "worktree"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-channel 2.5.0",
+ "async-lock",
+ "clock",
+ "collections",
+ "encoding_rs",
+ "fs",
+ "futures",
+ "futures-lite",
+ "fuzzy",
+ "git",
+ "gpui",
+ "i18n",
+ "ignore",
+ "language",
+ "log",
+ "parking_lot 0.13.0",
+ "paths",
+ "postage",
+ "pretty_assertions",
+ "rand 0.9.5",
+ "rpc",
+ "serde_json",
+ "settings",
+ "smallvec",
+ "sum_tree",
+ "text",
+ "tracing",
+ "util",
+ "worktree",
+ "zlog",
+ "ztracing",
+]
+
+[[package]]
+name = "worktree_benchmarks"
+version = "0.1.0"
+dependencies = [
+ "fs",
+ "gpui_platform",
+ "settings",
+ "worktree",
+]
+
+[[package]]
+name = "wprcontrol"
+version = "0.1.0"
+source = "git+https://github.com/zed-industries/wprcontrol?rev=cd811f7#cd811f7d744f65291e13131b1d907fda63ed91a1"
+dependencies = [
+ "windows 0.61.3",
+ "windows-bindgen",
+ "windows-core 0.61.2",
+ "windows-link 0.2.1",
+]
+
+[[package]]
+name = "writeable"
+version = "0.6.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "x11-clipboard"

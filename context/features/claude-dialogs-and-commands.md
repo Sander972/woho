@@ -7,7 +7,7 @@ tags: [claude, slash-commands, dialogs]
 
 # Claude dialogs and slash commands
 
-The slash commands that open settings-style screens in the Claude Code extension have native wu equivalents: modal dialogs plus a sectioned command menu. Code: `crates/agent_chat/src/chat_view/claude_dialogs.rs` (`ClaudeDialog`, `DialogSection`, `RowAction`, `LoginDialog`, `/export`), `crates/agent_chat/src/slash_commands.rs` (`AppCommand`, sections, `/wu:` renaming), `crates/agent_harness/src/claude.rs` (`HIDDEN_COMMANDS`).
+The slash commands that open settings-style screens in the Claude Code extension have native woho equivalents: modal dialogs plus a sectioned command menu. Code: `crates/agent_chat/src/chat_view/claude_dialogs.rs` (`ClaudeDialog`, `DialogSection`, `RowAction`, `LoginDialog`, `/export`), `crates/agent_chat/src/slash_commands.rs` (`AppCommand`, sections, `/woho:` renaming), `crates/agent_harness/src/claude.rs` (`HIDDEN_COMMANDS`).
 
 ## Commands
 
@@ -20,10 +20,10 @@ The slash commands that open settings-style screens in the Claude Code extension
 
 ## Decisions
 
-- `HIDDEN_COMMANDS` is inverted from what the plan said. It hides the CLI's built-in commands from the menu, and a visible CLI command with the same name as a native `AppCommand` would push wu's command to `/wu:<name>`. So every native command name must be IN `HIDDEN_COMMANDS` (kept alphabetical), enforced by the `claude_never_shadows_a_wu_command` test and `every_native_command_owns_its_name`. Hiding a name the CLI lacks is harmless, and user-defined commands still show.
+- `HIDDEN_COMMANDS` is inverted from what the plan said. It hides the CLI's built-in commands from the menu, and a visible CLI command with the same name as a native `AppCommand` would push woho's command to `/woho:<name>`. So every native command name must be IN `HIDDEN_COMMANDS` (kept alphabetical), enforced by the `claude_never_shadows_a_woho_command` test and `every_native_command_owns_its_name`. Hiding a name the CLI lacks is harmless, and user-defined commands still show.
 - The output style picker needs a live run (it applies `outputStyle` with `apply_flag_settings`), so without one it is disabled with a note instead of persisting through `--settings`.
 - MCP add and remove follow the extension's argv (`--scope s --transport t -- name target...`, stdio commands split on whitespace). Authenticate and Reconnect are offered only with a live run.
-- With Thinking on or unset wu forces `alwaysThinkingEnabled: true` in the flag settings, overriding a user's `~/.claude` value of false, so the picker's default is truthful.
+- With Thinking on or unset woho forces `alwaysThinkingEnabled: true` in the flag settings, overriding a user's `~/.claude` value of false, so the picker's default is truthful.
 
 ## Limits
 

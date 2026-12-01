@@ -17,9 +17,9 @@ The agent panel's chat list can archive, group and filter chats, and chat titles
 - Groups: multi-select with shift-click, "New group", rename, move chats between groups, up to 100 groups per project (`MAX_GROUPS_PER_PROJECT`). Selecting chats from several projects silently drops the other projects' chats.
 - Filters: an Active toggle plus a funnel menu with Needs input, Working, Completed, Open and Closed (OR-ed), and sort, compact and "all projects" options. "Mark as unread" keeps a chat unread until the user interacts with it. Tabs show a blue dot for a pending question and an orange one for a finished unseen chat.
 - Titles: renaming a chat writes a `custom-title` line to the CLI transcript, and the title is read back from `custom-title` or else `ai-title`, so `claude --resume` shows the same title. Shortcuts: `NewClaudeChat` (Ctrl+N, off by default via `enable_new_conversation_shortcut`), `ReopenClosedChat` (Ctrl+Shift+T), `FocusInput` (Ctrl+Escape, Ctrl+Alt+Escape) and `FocusLastMessage`.
-- `continue_after_reload` (default true): a Claude turn cut off by quitting wu continues when the chat is opened again within 10 minutes. wu starts the CLI with `CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1` and a max age, and the chat shows "Continuing…". Inherited `CLAUDE_CODE_RESUME_*` variables are stripped from normal launches.
+- `continue_after_reload` (default true): a Claude turn cut off by quitting woho continues when the chat is opened again within 10 minutes. woho starts the CLI with `CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1` and a max age, and the chat shows "Continuing…". Inherited `CLAUDE_CODE_RESUME_*` variables are stripped from normal launches.
 
 ## Limits
 
-- Confirm manually that no orphaned `claude.exe` survives wu exit on Windows (`kill_on_drop` only). Resume makes that matter more.
+- Confirm manually that no orphaned `claude.exe` survives woho exit on Windows (`kill_on_drop` only). Resume makes that matter more.
 - A 30 second no-turn fallback restarts with every stdout frame, so a slow CLI start is not killed.

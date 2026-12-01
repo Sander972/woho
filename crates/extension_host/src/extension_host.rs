@@ -303,7 +303,7 @@ pub struct ExtensionIndexLanguageEntry {
 }
 
 actions!(
-    wu,
+    woho,
     [
         /// Reloads all installed extensions.
         ReloadExtensions

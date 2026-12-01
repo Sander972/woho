@@ -115,8 +115,8 @@ pub(crate) enum AppCommand {
     RemoteControlStartup,
 }
 
-/// Where Wu opens its issue tracker for `/bug` and `/feedback`.
-pub(crate) const ISSUE_URL: &str = "https://github.com/dstrml/wu/issues/new";
+/// Where Woho opens its issue tracker for `/bug` and `/feedback`.
+pub(crate) const ISSUE_URL: &str = "https://github.com/Sander972/woho/issues/new";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CommandSection {
@@ -255,45 +255,45 @@ impl AppCommand {
 
     fn description(&self) -> SharedString {
         match self {
-            AppCommand::Model => t!("Wu: choose model and reasoning"),
-            AppCommand::New => t!("Wu: start a new chat"),
-            AppCommand::Resume => t!("Wu: open chat history"),
-            AppCommand::Settings => t!("Wu: open settings"),
-            AppCommand::Diff => t!("Wu: open changes"),
-            AppCommand::Files => t!("Wu: open project files"),
-            AppCommand::Terminal => t!("Wu: open a terminal"),
-            AppCommand::Stop => t!("Wu: stop the agent"),
-            AppCommand::Plan { .. } => t!("Wu: plan before making changes"),
-            AppCommand::Fork { .. } => t!("Wu: fork this chat"),
-            AppCommand::Rewind => t!("Wu: rewind code or fork from a message"),
-            AppCommand::Status => t!("Wu: show Claude Code status"),
-            AppCommand::Hooks => t!("Wu: list hooks"),
-            AppCommand::Memory => t!("Wu: open memory files"),
-            AppCommand::Skills => t!("Wu: list skills"),
-            AppCommand::Sandbox => t!("Wu: show sandbox settings"),
-            AppCommand::OutputStyle => t!("Wu: choose an output style"),
-            AppCommand::Mcp => t!("Wu: manage MCP servers"),
-            AppCommand::Permissions => t!("Wu: manage permission rules"),
-            AppCommand::Plugins => t!("Wu: manage plugins and marketplaces"),
-            AppCommand::Usage => t!("Wu: show plan usage and session cost"),
-            AppCommand::Export { .. } => t!("Wu: save the conversation to a file"),
-            AppCommand::Copy { .. } => t!("Wu: copy a reply to the clipboard"),
-            AppCommand::Btw { .. } => t!("Wu: ask a side question without interrupting the agent"),
-            AppCommand::Login => t!("Wu: sign in to Claude"),
-            AppCommand::Logout => t!("Wu: sign out of Claude"),
-            AppCommand::Bookmarks => t!("Wu: show saved messages"),
-            AppCommand::Bug => t!("Wu: report a problem"),
-            AppCommand::Config => t!("Wu: open agent chat settings"),
+            AppCommand::Model => t!("Woho: choose model and reasoning"),
+            AppCommand::New => t!("Woho: start a new chat"),
+            AppCommand::Resume => t!("Woho: open chat history"),
+            AppCommand::Settings => t!("Woho: open settings"),
+            AppCommand::Diff => t!("Woho: open changes"),
+            AppCommand::Files => t!("Woho: open project files"),
+            AppCommand::Terminal => t!("Woho: open a terminal"),
+            AppCommand::Stop => t!("Woho: stop the agent"),
+            AppCommand::Plan { .. } => t!("Woho: plan before making changes"),
+            AppCommand::Fork { .. } => t!("Woho: fork this chat"),
+            AppCommand::Rewind => t!("Woho: rewind code or fork from a message"),
+            AppCommand::Status => t!("Woho: show Claude Code status"),
+            AppCommand::Hooks => t!("Woho: list hooks"),
+            AppCommand::Memory => t!("Woho: open memory files"),
+            AppCommand::Skills => t!("Woho: list skills"),
+            AppCommand::Sandbox => t!("Woho: show sandbox settings"),
+            AppCommand::OutputStyle => t!("Woho: choose an output style"),
+            AppCommand::Mcp => t!("Woho: manage MCP servers"),
+            AppCommand::Permissions => t!("Woho: manage permission rules"),
+            AppCommand::Plugins => t!("Woho: manage plugins and marketplaces"),
+            AppCommand::Usage => t!("Woho: show plan usage and session cost"),
+            AppCommand::Export { .. } => t!("Woho: save the conversation to a file"),
+            AppCommand::Copy { .. } => t!("Woho: copy a reply to the clipboard"),
+            AppCommand::Btw { .. } => t!("Woho: ask a side question without interrupting the agent"),
+            AppCommand::Login => t!("Woho: sign in to Claude"),
+            AppCommand::Logout => t!("Woho: sign out of Claude"),
+            AppCommand::Bookmarks => t!("Woho: show saved messages"),
+            AppCommand::Bug => t!("Woho: report a problem"),
+            AppCommand::Config => t!("Woho: open agent chat settings"),
             AppCommand::FocusView => {
-                t!("Wu: hide tool calls and activity, showing only prompts and replies")
+                t!("Woho: hide tool calls and activity, showing only prompts and replies")
             }
-            AppCommand::Tasks => t!("Wu: show running background tasks"),
+            AppCommand::Tasks => t!("Woho: show running background tasks"),
             AppCommand::RemoteControl => {
-                t!("Wu: control this chat from claude.ai or the Claude app")
+                t!("Woho: control this chat from claude.ai or the Claude app")
             }
             AppCommand::RemoteControlStartup => {
                 t!(
-                    "Wu: turn Remote Control for all sessions on or off (a Claude Code setting that Claude Code applies itself; Wu shows its indicator only for chats started with /remote-control)"
+                    "Woho: turn Remote Control for all sessions on or off (a Claude Code setting that Claude Code applies itself; Woho shows its indicator only for chats started with /remote-control)"
                 )
             }
         }
@@ -302,7 +302,7 @@ impl AppCommand {
     /// Dispatched by name so this crate needn't depend on every panel crate.
     pub fn action_name(&self) -> Option<&'static str> {
         match self {
-            AppCommand::Settings => Some("wu::OpenSettings"),
+            AppCommand::Settings => Some("woho::OpenSettings"),
             AppCommand::Diff => Some("git_panel::ToggleFocus"),
             AppCommand::Files => Some("project_panel::ToggleFocus"),
             AppCommand::Terminal => Some("terminal_panel::ToggleFocus"),
@@ -339,7 +339,7 @@ impl AppCommand {
     }
 }
 
-/// The Wu command that stands in for a CLI built-in Wu handles natively or redirects.
+/// The Woho command that stands in for a CLI built-in Woho handles natively or redirects.
 pub(crate) fn hidden_command_target(name: &str) -> Option<AppCommand> {
     match name {
         "clear" => Some(AppCommand::New),
@@ -387,7 +387,7 @@ pub(crate) fn command_items(agent_commands: &[SlashCommand]) -> Vec<CommandItem>
     for command in AppCommand::ALL {
         let mut name = command.name().to_string();
         while items.iter().any(|item| item.name == name) {
-            name = format!("wu:{name}");
+            name = format!("woho:{name}");
         }
         items.push(CommandItem {
             name,
@@ -459,7 +459,7 @@ pub(crate) fn app_command_for_text(text: &str, items: &[CommandItem]) -> Option<
     })
 }
 
-/// What to tell the user when `text` names a Wu command but its arguments don't fit.
+/// What to tell the user when `text` names a Woho command but its arguments don't fit.
 pub(crate) fn argument_error(text: &str, items: &[CommandItem]) -> Option<SharedString> {
     let text = text.trim().strip_prefix('/')?;
     let (name, _) = text.split_once(char::is_whitespace)?;
@@ -536,13 +536,13 @@ mod tests {
     }
 
     #[test]
-    fn wu_commands_step_aside_for_agent_commands() {
+    fn woho_commands_step_aside_for_agent_commands() {
         let items = command_items(&[agent("review"), agent("model")]);
         let names: Vec<&str> = items.iter().map(|item| item.name.as_str()).collect();
         assert_eq!(&names[..2], ["review", "model"]);
-        assert!(names.contains(&"wu:model"));
+        assert!(names.contains(&"woho:model"));
         assert_eq!(
-            app_command_for_text(" /wu:model ", &items),
+            app_command_for_text(" /woho:model ", &items),
             Some(AppCommand::Model)
         );
         assert_eq!(app_command_for_text("/model", &items), None);
@@ -615,7 +615,7 @@ mod tests {
     }
 
     #[test]
-    fn claude_never_shadows_a_wu_command() {
+    fn claude_never_shadows_a_woho_command() {
         let shadowed: Vec<&str> = AppCommand::ALL
             .iter()
             .map(AppCommand::name)
@@ -676,7 +676,7 @@ mod tests {
     fn bug_and_feedback_open_the_issue_page() {
         assert_eq!(hidden_command_target("bug"), Some(AppCommand::Bug));
         assert_eq!(hidden_command_target("feedback"), Some(AppCommand::Bug));
-        assert_eq!(ISSUE_URL, "https://github.com/dstrml/wu/issues/new");
+        assert_eq!(ISSUE_URL, "https://github.com/Sander972/woho/issues/new");
         assert_eq!(hidden_command_target("chrome"), Some(AppCommand::Config));
         assert_eq!(hidden_command_target("bashes"), Some(AppCommand::Tasks));
         assert_eq!(hidden_command_target("vim"), None);
@@ -688,7 +688,7 @@ mod tests {
     }
 
     #[test]
-    fn extra_text_after_a_wu_command_gets_an_accurate_message() {
+    fn extra_text_after_a_woho_command_gets_an_accurate_message() {
         let items = command_items(&[agent("review")]);
         let message = |text| argument_error(text, &items).map(|message| message.to_string());
         assert_eq!(

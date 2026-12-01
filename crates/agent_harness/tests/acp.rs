@@ -21,7 +21,7 @@ static OLDER: AcpAgent = AcpAgent {
     name: "Older",
     program: "fake-acp-agent.sh",
     args: &["acp", "--legacy"],
-    executable_env: "WU_TEST_OLDER_ACP_AGENT",
+    executable_env: "WOHO_TEST_OLDER_ACP_AGENT",
     install_paths: Vec::new,
     searched: "nowhere",
     update_args: &[],

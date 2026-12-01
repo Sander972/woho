@@ -688,8 +688,8 @@ impl ProtoClient for Client {
     }
 }
 
-/// prefix for the wu:// url scheme
-pub const ZED_URL_SCHEME: &str = "wu";
+/// prefix for the woho:// url scheme
+pub const ZED_URL_SCHEME: &str = "woho";
 
 #[cfg(test)]
 mod tests {

@@ -12,7 +12,7 @@ Claude Code chats see what the user is looking at: the selected lines and open f
 ## Behavior
 
 - A footer chip shows "N lines selected" or the open file. The text is read only when sending, and dismissing the chip stops that selection from being resent. Settings: `attach_selection`, `attach_open_file` (both default true).
-- Ignored and private files (`private_files`, such as `.env`) are sent path only, never their selection text. This is wu's version of the extension's `respectGitIgnore`.
+- Ignored and private files (`private_files`, such as `.env`) are sent path only, never their selection text. This is woho's version of the extension's `respectGitIgnore`.
 - Alt+K (`agent::InsertMention`) inserts `@path#5-10` for the selection into the chat that had focus last, whether it is a tab or docked. With a terminal focused it goes to the connected terminal `claude` instead, see [[claude-ide-server]]. A path with whitespace or `:` is quoted, and one containing `"` or `#` gets no line suffix.
 - "Add to Chat" in the project panel and Git panel context menus mentions the selected files.
 - "Fix with Claude" is a code action on errors and warnings (`show_fix_actions`, default true, local projects only). It fills the composer with `Fix this problem in @file#L1-3 ` and sends nothing until Enter. The diagnostics block is attached only while that mention is still in the text.

@@ -234,7 +234,7 @@ pub(crate) struct SavedChatDelegate {
     chats: Vec<SavedChat>,
     web_chats: Vec<SavedChat>,
     tab: Tab,
-    /// False when Wu knows the sign-in has no cloud chats, which hides the Web tab.
+    /// False when Woho knows the sign-in has no cloud chats, which hides the Web tab.
     shows_web: bool,
     web_requested: bool,
     /// Why no cloud chats are listed: an error, or a sign-in or Claude Code that can't read them.

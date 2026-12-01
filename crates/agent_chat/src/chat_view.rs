@@ -98,7 +98,7 @@ async fn linked_worktree_name(fs: &dyn fs::Fs, cwd: &std::path::Path) -> Option<
         return None;
     }
     let folder = cwd.file_name()?;
-    // Wu lays worktrees out as `<worktree dir>/<name>/<repository folder>`, so the folder alone would always show the repository's name.
+    // Woho lays worktrees out as `<worktree dir>/<name>/<repository folder>`, so the folder alone would always show the repository's name.
     let repository_folder = worktrees_dir.parent()?.parent()?.file_name()?;
     let named_folder = if folder == repository_folder {
         cwd.parent()?.file_name()?
@@ -591,7 +591,7 @@ impl ChatView {
                         Button::new("agent-open-worktree", t!("Open worktree")).on_click(
                             move |_, window, cx| {
                                 window.dispatch_action(
-                                    Box::new(wu_actions::OpenWorktreeInNewWindow {
+                                    Box::new(woho_actions::OpenWorktreeInNewWindow {
                                         path: cwd.clone(),
                                     }),
                                     cx,
@@ -6725,7 +6725,7 @@ mod tests {
             "props": {},
             "rewritten": true,
             "hooked": true,
-            "drawn_by": ["wu-draw-test"],
+            "drawn_by": ["woho-draw-test"],
         });
 
         assert_eq!(render_tool_use(&view, "toolu_1", cx), None);
@@ -6744,7 +6744,7 @@ mod tests {
         cx.run_until_parked();
         assert_eq!(
             render_tool_use(&view, "toolu_1", cx),
-            Some(vec!["wu-draw-test".to_owned()])
+            Some(vec!["woho-draw-test".to_owned()])
         );
         assert!(
             receiver.try_recv().is_err(),
@@ -6775,7 +6775,7 @@ mod tests {
         );
         assert_eq!(
             render_tool_use(&view, "toolu_1", cx),
-            Some(vec!["wu-draw-test".to_owned()])
+            Some(vec!["woho-draw-test".to_owned()])
         );
     }
 
@@ -6936,7 +6936,7 @@ mod tests {
         assert!(cx.debug_bounds("plugin-ui-button-ping").is_some());
         assert!(
             painted_height(&view, cx) > before,
-            "the row keeps wu's line and adds the plugin's"
+            "the row keeps woho's line and adds the plugin's"
         );
     }
 
@@ -6993,7 +6993,7 @@ mod tests {
                 "subtype": "ui_press",
                 "surface": "vscode",
                 "client_id": client_id,
-                "plugin": "wu-draw-test",
+                "plugin": "woho-draw-test",
                 "handle": 976571764,
                 "key": "ping",
             })
@@ -7049,7 +7049,7 @@ mod tests {
         );
         assert!(
             drain_controls(&mut receiver).is_empty(),
-            "the value wu applied isn't sent back as typing"
+            "the value woho applied isn't sent back as typing"
         );
     }
 
@@ -7066,7 +7066,7 @@ mod tests {
         for href in [
             "file:///C:/Windows/System32/calc.exe",
             "javascript:alert(1)",
-            "wu://open?path=secret",
+            "woho://open?path=secret",
         ] {
             open(href, cx);
             assert_eq!(cx.opened_url(), None, "{href} must not open");
@@ -7111,7 +7111,7 @@ mod tests {
         assert!(cx.debug_bounds("plugin-ui-toast").is_none());
     }
 
-    const PANE: &str = "wu-draw-test-pane";
+    const PANE: &str = "woho-draw-test-pane";
 
     fn panes_fixture() -> serde_json::Value {
         let mut frame: serde_json::Value =
@@ -7162,7 +7162,7 @@ mod tests {
         let (view, _receiver, mut calls, cx) = plugin_pane_chat(cx).await;
         assert!(shows_plugin_panes(&view, cx));
         assert!(
-            cx.debug_bounds("plugin-ui-pane-tab-wu-draw-test-pane")
+            cx.debug_bounds("plugin-ui-pane-tab-woho-draw-test-pane")
                 .is_some()
         );
         let render = take_render(&mut calls, "Pane");
@@ -7190,7 +7190,7 @@ mod tests {
         draw_plugin_chat(cx);
         assert!(cx.debug_bounds("plugin-ui-caption").is_some());
         assert!(
-            cx.debug_bounds("plugin-ui-input-Pane:wu-draw-test-pane:wu-draw-test:name")
+            cx.debug_bounds("plugin-ui-input-Pane:woho-draw-test-pane:woho-draw-test:name")
                 .is_some()
         );
 
@@ -7201,7 +7201,7 @@ mod tests {
             .push(serde_json::json!({ "id": "second", "plugin": "other", "title": "Second" }));
         push_roster(&view, roster, cx);
         assert!(
-            cx.debug_bounds("plugin-ui-pane-tab-wu-draw-test-pane")
+            cx.debug_bounds("plugin-ui-pane-tab-woho-draw-test-pane")
                 .is_some()
         );
         assert!(cx.debug_bounds("plugin-ui-pane-tab-second").is_some());
@@ -7212,7 +7212,7 @@ mod tests {
             cx,
         );
         assert!(
-            cx.debug_bounds("plugin-ui-pane-tab-wu-draw-test-pane")
+            cx.debug_bounds("plugin-ui-pane-tab-woho-draw-test-pane")
                 .is_none()
         );
         assert!(!shows_plugin_panes(&view, cx));
@@ -7318,7 +7318,7 @@ mod tests {
                 "props": {},
                 "rewritten": false,
                 "hooked": true,
-                "drawn_by": ["wu-draw-test"],
+                "drawn_by": ["woho-draw-test"],
             })))
             .expect("the chat waits for the reply");
         draw_plugin_chat(cx);
@@ -7452,7 +7452,7 @@ mod tests {
         draw_plugin_chat(cx);
         assert!(!shows_plugin_panes(&view, cx));
         assert!(
-            cx.debug_bounds("plugin-ui-pane-tab-wu-draw-test-pane")
+            cx.debug_bounds("plugin-ui-pane-tab-woho-draw-test-pane")
                 .is_none()
         );
 
@@ -7478,7 +7478,7 @@ mod tests {
         assert!(view.read_with(cx, |view, _| view.plugin_ui.panes.is_empty()));
         assert!(!shows_plugin_panes(&view, cx));
         assert!(
-            cx.debug_bounds("plugin-ui-pane-tab-wu-draw-test-pane")
+            cx.debug_bounds("plugin-ui-pane-tab-woho-draw-test-pane")
                 .is_none()
         );
     }
@@ -7503,7 +7503,7 @@ mod tests {
                 cx,
             );
             let target = plugin_ui::Target {
-                plugin: "wu-draw-test".into(),
+                plugin: "woho-draw-test".into(),
                 handle: 1.into(),
                 key: Some("ping".into()),
             };
@@ -7795,7 +7795,7 @@ mod tests {
     }
 
     #[gpui::test]
-    async fn slash_menu_inserts_agent_commands_and_runs_wu_commands(cx: &mut TestAppContext) {
+    async fn slash_menu_inserts_agent_commands_and_runs_woho_commands(cx: &mut TestAppContext) {
         cx.update(|cx| {
             workspace::AppState::test(cx);
             editor::init(cx);
@@ -7854,7 +7854,7 @@ mod tests {
         cx.simulate_input("/");
         let names = matches(&view, cx);
         assert_eq!(names.iter().filter(|name| *name == "usage").count(), 1);
-        assert!(!names.contains(&"wu:usage".to_string()));
+        assert!(!names.contains(&"woho:usage".to_string()));
         assert_eq!(names.iter().filter(|name| *name == "model").count(), 1);
         cx.simulate_keystrokes("escape");
         cx.simulate_input("usage now");
@@ -7908,7 +7908,7 @@ mod tests {
             assert_eq!(composer_text(&view, cx), "");
             assert_eq!(
                 cx.opened_url().as_deref(),
-                Some("https://github.com/dstrml/wu/issues/new")
+                Some("https://github.com/Sander972/woho/issues/new")
             );
             session.read_with(cx, |session, _| assert!(session.entries().is_empty()));
         }

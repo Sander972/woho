@@ -11949,7 +11949,7 @@ async fn test_context_menu_adds_marked_files_to_chat_when_agent_chat_is_enabled(
             menu.menu.read(cx).entry_actions().find_map(|action| {
                 action
                     .as_any()
-                    .downcast_ref::<wu_actions::agent::AddToChat>()
+                    .downcast_ref::<woho_actions::agent::AddToChat>()
                     .map(|add_to_chat| add_to_chat.paths.clone())
             })
         })

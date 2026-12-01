@@ -587,7 +587,7 @@ case "$first" in
     ;;
   esac
   case "$init_line" in
-  *'"hookCallbackIds":["wu-presave"]'*) ;;
+  *'"hookCallbackIds":["woho-presave"]'*) ;;
   *)
     emit '{"type":"result","subtype":"error_during_execution","errors":["initialize had no save hook"],"usage":{"input_tokens":1,"output_tokens":1},"session_id":"sess-hook"}'
     exit 0
@@ -596,7 +596,7 @@ case "$first" in
   hook_path=/x/a.rs
   if [ -f .hook-path ]; then hook_path=$(cat .hook-path); fi
   # Shape mirrors 2.1.331's hook_callback for a PreToolUse hook.
-  emit "{\"type\":\"control_request\",\"request_id\":\"hk-1\",\"request\":{\"subtype\":\"hook_callback\",\"callback_id\":\"wu-presave\",\"input\":{\"session_id\":\"sess-hook\",\"hook_event_name\":\"PreToolUse\",\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"$hook_path\"}},\"tool_use_id\":\"tu-1\"}}"
+  emit "{\"type\":\"control_request\",\"request_id\":\"hk-1\",\"request\":{\"subtype\":\"hook_callback\",\"callback_id\":\"woho-presave\",\"input\":{\"session_id\":\"sess-hook\",\"hook_event_name\":\"PreToolUse\",\"tool_name\":\"Read\",\"tool_input\":{\"file_path\":\"$hook_path\"}},\"tool_use_id\":\"tu-1\"}}"
   read_reply hook_reply || exit 1
   case "$hook_reply" in
   *'"request_id":"hk-1"'*'"continue":true'* | *'"continue":true'*'"request_id":"hk-1"'*)
@@ -610,7 +610,7 @@ case "$first" in
 
 *scenario:ui-host*)
   emit '{"type":"system","subtype":"init","model":"claude-fable-5","tools":[],"cwd":"/tmp","session_id":"sess-ui","capabilities":["ui_surface_v1"]}'
-  emit '{"type":"system","subtype":"ui_status","plugin":"wu-draw-test","text":"wu-draw-test status","uuid":"ui-1","session_id":"sess-ui"}'
+  emit '{"type":"system","subtype":"ui_status","plugin":"woho-draw-test","text":"woho-draw-test status","uuid":"ui-1","session_id":"sess-ui"}'
   emit '{"type":"control_request","request_id":"ui-copy","request":{"subtype":"ui_copy","text":"copied text"}}'
   read_reply copy_reply || exit 1
   printf '%s\n' "$copy_reply" > .ui-replies

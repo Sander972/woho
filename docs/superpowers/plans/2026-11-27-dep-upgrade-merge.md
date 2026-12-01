@@ -1,6 +1,6 @@
 # Dependency Upgrade Merge Plan
 
-**Goal:** Merge branch `dep-upgrade` (33 commits of dependency bumps, worktree `E:\Ale\wu-dep-upgrade`) into `main` (106 commits since the merge base `faf1774`, mostly the Claude parity work), so that `main` builds, lints and tests as cleanly as before the merge.
+**Goal:** Merge branch `dep-upgrade` (33 commits of dependency bumps, worktree `E:\Ale\woho-dep-upgrade`) into `main` (106 commits since the merge base `faf1774`, mostly the Claude parity work), so that `main` builds, lints and tests as cleanly as before the merge.
 
 **Background:** The upgrade's own notes are in `docs/dep-upgrade_hand-off.md` (arrives with the merge). It lists every bump, the code changes each one needed, the known risks and the manual test checklist.
 
@@ -29,7 +29,7 @@
 ## Constraints
 
 - Merge in the main checkout on `main` with `git merge --no-ff`. No rebase, no amend, never `git push`.
-- Build with `CARGO_TARGET_DIR=E:\Ale\wu-dep-upgrade\target`: its third-party dependencies are already compiled at the new versions, and E: has only ~73 GB free.
+- Build with `CARGO_TARGET_DIR=E:\Ale\woho-dep-upgrade\target`: its third-party dependencies are already compiled at the new versions, and E: has only ~73 GB free.
 - Any new failure is first compared against `main` before the merge (the commit before the merge), and only fixed if the merge caused it.
 - Subagents, if any, run on Sonnet.
 
@@ -37,14 +37,14 @@
 
 ### Task 1: Prepare
 
-- [x] **Step 1:** Confirm `E:\Ale\wu-dep-upgrade` has no uncommitted changes and `dep-upgrade` is at `97359c6`.
+- [x] **Step 1:** Confirm `E:\Ale\woho-dep-upgrade` has no uncommitted changes and `dep-upgrade` is at `97359c6`.
 - [x] **Step 2:** Clear the two metadata-only "modified" files on `main` (`git update-index --refresh`); keep `claude-parity_session-report.md` untracked and untouched.
 
 ### Task 2: Merge and resolve the manifest conflicts
 
 - [x] **Step 1:** `git merge --no-ff --no-commit dep-upgrade`.
 - [x] **Step 2:** Take `dep-upgrade`'s `Cargo.toml` (`git checkout --theirs Cargo.toml`).
-- [x] **Step 3:** Take `dep-upgrade`'s `Cargo.lock`, then run `cargo metadata` (or the first `cargo check`) so cargo adds the dependency edges `main`'s `agent_chat` gained (`async-tungstenite`, `lsp`, `smol`, `sysinfo`, `terminal`, `wu_actions`).
+- [x] **Step 3:** Take `dep-upgrade`'s `Cargo.lock`, then run `cargo metadata` (or the first `cargo check`) so cargo adds the dependency edges `main`'s `agent_chat` gained (`async-tungstenite`, `lsp`, `smol`, `sysinfo`, `terminal`, `woho_actions`).
 - [x] **Step 4:** Verify the `Cargo.lock` diff against `dep-upgrade` only adds those edges: no package versions change.
 
 ### Task 3: Fix the semantic conflicts
@@ -68,13 +68,13 @@
 
 ### Task 6: Manual smoke test (user)
 
-- [ ] **Step 1:** `cargo run -p wu -- --user-data-dir <copy of real data>` (see `docs/dep-upgrade_hand-off.md`, "Manual testing").
+- [ ] **Step 1:** `cargo run -p woho -- --user-data-dir <copy of real data>` (see `docs/dep-upgrade_hand-off.md`, "Manual testing").
 - [ ] **Step 2:** Check: the Claude chat (IDE server, model picker, accounts), the terminal (extra env), restored workspaces and databases (SQLite bump), SVG icons and Mermaid diagrams (resvg 0.50), editor hover, dictation and microphone selection, extensions.
 
 ### Task 7: Clean up (only with the user's OK)
 
-- [ ] **Step 1:** `git worktree remove ../wu-dep-upgrade` and delete its `target/` (~215 GB).
-- [ ] **Step 2:** `cargo trim` on `E:\Ale\wu\target` (~105 GB, mostly stale old-dependency builds).
+- [ ] **Step 1:** `git worktree remove ../woho-dep-upgrade` and delete its `target/` (~215 GB).
+- [ ] **Step 2:** `cargo trim` on `E:\Ale\woho\target` (~105 GB, mostly stale old-dependency builds).
 - [ ] **Step 3:** Decide whether to delete the local `dep-upgrade` branch (`origin/dep-upgrade` is behind it, at `528d7cb`).
 
 ## Not covered

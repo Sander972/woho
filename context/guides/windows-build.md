@@ -16,20 +16,20 @@ Ways to verify build/installer changes without a full `build-stable.ps1` run (~3
 ## Debug build to preview UI changes
 
 ```sh
-cargo build -p wu
-./target/debug/wu.exe .
+cargo build -p woho
+./target/debug/woho.exe .
 ```
 
 - ~11 min from a mostly empty cache (e.g. right after `cargo trim`).
-- The debug process shows as lowercase `wu.exe` in `tasklist`, the installed app as `Wu.exe`.
-- `cargo run -p wu` works too (~3-4 min incremental). `Error: could not find zed-cli from any of: bin/wu.exe, ./cli.exe` is harmless in debug builds (fatal only with `ZED_BUNDLE`). The dev window can open behind the installed app.
+- The debug process shows as lowercase `woho.exe` in `tasklist`, the installed app as `Woho.exe`.
+- `cargo run -p woho` works too (~3-4 min incremental). `Error: could not find zed-cli from any of: bin/woho.exe, ./cli.exe` is harmless in debug builds (fatal only with `ZED_BUNDLE`). The dev window can open behind the installed app.
 - The debug exe is locked while it runs: close the dev window before rebuilding.
 
 ## Release channel
 
-- `script/bundle-windows.ps1 -Channel dev|stable` (`-c`); without it the channel comes from `crates/wu/RELEASE_CHANNEL`.
-- The parameter has `[ValidateSet('dev', 'stable')]` and is lowercased: `ValidateSet` ignores case, but `ReleaseChannel::from_str` only accepts lowercase, and a capitalized value builds a `wu.exe` that panics at startup.
-- `remote_server` (`target/wu-remote-server-windows-<arch>.gz`) is built only with `-RemoteServer` (`-r`); `build-dev.ps1`/`build-stable.ps1` forward it. Same opt-in on `script/bundle-linux --remote-server` ([[linux-build]]) and `script/bundle-mac -r`; `release.yml` passes them.
+- `script/bundle-windows.ps1 -Channel dev|stable` (`-c`); without it the channel comes from `crates/woho/RELEASE_CHANNEL`.
+- The parameter has `[ValidateSet('dev', 'stable')]` and is lowercased: `ValidateSet` ignores case, but `ReleaseChannel::from_str` only accepts lowercase, and a capitalized value builds a `woho.exe` that panics at startup.
+- `remote_server` (`target/woho-remote-server-windows-<arch>.gz`) is built only with `-RemoteServer` (`-r`); `build-dev.ps1`/`build-stable.ps1` forward it. Same opt-in on `script/bundle-linux --remote-server` ([[linux-build]]) and `script/bundle-mac -r`; `release.yml` passes them.
 
 ## Syntax-check bundle scripts without building
 
@@ -45,7 +45,7 @@ The pwsh one prints the parse error count (`0` = OK); `$t`/`$e` must be initiali
 Same flags as `script/bundle-windows.ps1`, so the existing `target/x86_64-pc-windows-msvc/release` cache is reused:
 
 ```sh
-cargo --config .cargo/bundle-config.toml build --release --package wu --target x86_64-pc-windows-msvc
+cargo --config .cargo/bundle-config.toml build --release --package woho --target x86_64-pc-windows-msvc
 cargo --config .cargo/bundle-config.toml build --release --features stable --no-default-features --package explorer_command_injector --target x86_64-pc-windows-msvc
 cargo --config .cargo/bundle-config.toml build --release --package remote_server --target x86_64-pc-windows-msvc
 ```
@@ -55,14 +55,14 @@ cargo --config .cargo/bundle-config.toml build --release --package remote_server
 Reuses the staged `inno/x86_64/` from a previous bundle. Copy the edited `zed.iss` / `messages/*.isl` there first. From Git Bash, `MSYS_NO_PATHCONV=1` is required or the `/d...` args get mangled ("You may not specify more than one script filename"):
 
 ```sh
-cp crates/wu/resources/windows/zed.iss inno/x86_64/zed.iss
-cp crates/wu/resources/windows/messages/*.isl inno/x86_64/messages/
-MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" 'E:\Ale\wu\inno\x86_64\zed.iss' \
-  '/dAppId={{9BDBDF5C-B3B7-4F80-B831-98CFF7361C8A}' /dAppIconName=app-icon '/dShellNameShort=W&u' \
-  "/dOutputDir=$(cygpath -w "$TEMP/isccout")" /dAppxFullName=Farshed.Wu_1.0.0.0_neutral__japxn1gcva8rg \
-  /dAppDisplayName=Wu /dAppExeName=Wu /dAppName=Wu /dAppUserId=Farshed.Wu /dAppSetupName=Wu-x86_64 \
-  /dAppMutex=Wu-Editor-Stable-Instance-Mutex '/dSourceDir=E:\Ale\wu' /dRegValueName=Wu \
-  /dOldAppId=2DB0DA96-CA55-49BB-AF4F-64AF36A86712 '/dResourcesDir=E:\Ale\wu\inno\x86_64' /dVersion=1.5.0
+cp crates/woho/resources/windows/zed.iss inno/x86_64/zed.iss
+cp crates/woho/resources/windows/messages/*.isl inno/x86_64/messages/
+MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" 'E:\Ale\woho\inno\x86_64\zed.iss' \
+  '/dAppId={{269920DB-A670-4CA7-A202-9D843E33F67E}' /dAppIconName=app-icon '/dShellNameShort=&Woho' \
+  "/dOutputDir=$(cygpath -w "$TEMP/isccout")" /dAppxFullName=Sander972.Woho_1.0.0.0_neutral__zv396bnrnyk7p \
+  /dAppDisplayName=Woho /dAppExeName=Woho /dAppName=Woho /dAppUserId=Sander972.Woho /dAppSetupName=Woho-x86_64 \
+  /dAppMutex=Woho-Editor-Stable-Instance-Mutex '/dSourceDir=E:\Ale\woho' /dRegValueName=Woho \
+  /dOldAppId=2DB0DA96-CA55-49BB-AF4F-64AF36A86712 '/dResourcesDir=E:\Ale\woho\inno\x86_64' /dVersion=1.5.0
 ```
 
-Write to a temp `OutputDir` so the real `target/Wu-x86_64.exe` is not overwritten.
+Write to a temp `OutputDir` so the real `target/Woho-x86_64.exe` is not overwritten.

@@ -6,7 +6,7 @@ Status on 2026-11-27. Plan: `docs/superpowers/plans/2026-11-25-claude-vscode-par
 
 - **All 50 tasks are implemented, reviewed and committed on `main`**, plus a phase-end check after every phase and a final whole-branch review with one fix wave. Nothing is pushed.
 - The only open plan items are Task 50 Steps 2-3: the side-by-side walkthrough of the Parity Matrix in the dev app against VS Code, and adding follow-ups for any row that fails. These need a human at the GUI.
-- Final verification at `391bba0`: non-test `cargo check` of all touched crates is clean; `agent_chat` 399/399; `agent_harness` lib 298 and `claude` 40; wu `open_listener` 30; project_panel 137; git_ui 178; terminal 109; i18n, settings and settings_ui pass; `check-keymaps` passes; clippy shows only the two pre-existing warnings below.
+- Final verification at `391bba0`: non-test `cargo check` of all touched crates is clean; `agent_chat` 399/399; `agent_harness` lib 298 and `claude` 40; woho `open_listener` 30; project_panel 137; git_ui 178; terminal 109; i18n, settings and settings_ui pass; `check-keymaps` passes; clippy shows only the two pre-existing warnings below.
 - Feature notes for every new area are in `context/features/claude-*.md`.
 
 ## What was built (by phase)
@@ -21,15 +21,15 @@ Status on 2026-11-27. Plan: `docs/superpowers/plans/2026-11-25-claude-vscode-par
 | 5 IDE tools | 21-23 | in-process `getDiagnostics` MCP; WebSocket IDE server and lock file for terminal `claude`; `openDiff`, selection notifications, `CLAUDE_CODE_SSE_PORT` |
 | 6 Dialogs and commands | 24-32 | `/status`, `/hooks`, `/memory`, `/skills`, `/sandbox`, output styles, `/mcp`, `/permissions`, `/plugins`, `/usage`, context breakdown, `/export`, `/copy`, `/login`, `/logout`, `/btw`, thinking switch and Ctrl+O, sectioned command menu |
 | 7 Session list | 33-37 | archive and auto-archive, custom groups and multi-select, filters, mark unread, tab status dot, titles synced with the CLI, reopen closed chat, chat shortcuts, continue an interrupted turn after restart |
-| 8 Composer and transcript | 38-43 | prompt suggestions, per-task Stop / run in background / live output, Focus view and the settings batch (Escape stops, env vars, process wrapper, bypass switch, ...), `wu://agent/...` links, worktree chats, transcript polish (NotebookEdit, SendUserFile, invisible-character stripping, cache clock, `use_terminal`) |
+| 8 Composer and transcript | 38-43 | prompt suggestions, per-task Stop / run in background / live output, Focus view and the settings batch (Escape stops, env vars, process wrapper, bypass switch, ...), `woho://agent/...` links, worktree chats, transcript polish (NotebookEdit, SendUserFile, invisible-character stripping, cache clock, `use_terminal`) |
 | 9 Remote | 44-45 | Remote Control, cloud sessions in Continue Saved Chat (Web tab) |
 | 10 Plugin drawing | 46-49 | recorded protocol fixtures, tree model and attach lifecycle, plugin-drawn rows, plugin panes in the side pane |
 
 ## Before you push
 
-- Behavior change: wu chats force thinking on (`alwaysThinkingEnabled: true` via flag settings) when the Thinking option is On or unset, which overrides `alwaysThinkingEnabled: false` in your `~/.claude/settings.json`. Pick Off in the model picker to disable it.
+- Behavior change: woho chats force thinking on (`alwaysThinkingEnabled: true` via flag settings) when the Thinking option is On or unset, which overrides `alwaysThinkingEnabled: false` in your `~/.claude/settings.json`. Pick Off in the model picker to disable it.
 - Behavior change: Deny on a Claude permission card stops the turn (`interrupt: true`), as the extension does.
-- Plugin drawing announces wu as `surface: "vscode"` (your decision, temporary): the CLI only accepts `desktop`, `mobile` or `vscode`. It is one constant, `SURFACE` in `crates/agent_chat/src/chat_view/plugin_ui.rs`. Nothing else identifies wu as VS Code.
+- Plugin drawing announces woho as `surface: "vscode"` (your decision, temporary): the CLI only accepts `desktop`, `mobile` or `vscode`. It is one constant, `SURFACE` in `crates/agent_chat/src/chat_view/plugin_ui.rs`. Nothing else identifies woho as VS Code.
 - Security: the `origin` remote URL contains a plaintext GitHub token. Rotate it and switch to a credential helper.
 - `crates/agent_chat/src/chat_view/dictation.rs` and `diff_view.rs` show as modified with line-ending-only differences (content equal to HEAD). Restore them with `git checkout -- <file>` (my attempt was blocked by the auto-mode safety check).
 - `~/.claude/dev-mods/1d05f56d-…/` is an empty folder the CLI created during the Task 46 probe; safe to delete.
@@ -38,7 +38,7 @@ Status on 2026-11-27. Plan: `docs/superpowers/plans/2026-11-25-claude-vscode-par
 
 Recorded in the plan's Progress section and in the ledger.
 
-- `HIDDEN_COMMANDS` must contain every native `AppCommand` name (the plan said to remove them). Enforced by `claude_never_shadows_a_wu_command`.
+- `HIDDEN_COMMANDS` must contain every native `AppCommand` name (the plan said to remove them). Enforced by `claude_never_shadows_a_woho_command`.
 - Task 14: forks keep the existing `"<title> (2)"` naming.
 - Task 24: the output-style picker needs a live run.
 - Task 25: `claude mcp add/remove` use the extension's argument order (`--scope S --transport T -- name target...`).
@@ -59,11 +59,11 @@ Recorded in the plan's Progress section and in the ledger.
 
 - The autosave pre-tool hook (Task 11), Remote Control enable/disable (Task 44) and the cloud Web tab (Task 45): the probes could not or must not run against your account. Check them by hand.
 - Whether a one-off `control_once --resume` (export, `/mcp`, context card, `/btw`, rewind on an idle chat) appends anything to the chat's real transcript.
-- Orphaned `claude.exe` processes after wu exits on Windows.
+- Orphaned `claude.exe` processes after woho exits on Windows.
 
 ## Manual GUI checks still to run
 
-Run in the dev app (`cargo run -p wu`). Automated tests cover the logic; these confirm the UI.
+Run in the dev app (`cargo run -p woho`). Automated tests cover the logic; these confirm the UI.
 
 - Task 4: Ask mode, ask Claude to run `git status`, pick "Always allow for this project (just you)": `.claude/settings.local.json` gains the rule and a second `git status` is not asked.
 - Task 6: Plan mode, "add a --version flag to script/clippy": no file changes, the plan card appears; "keep planning" with feedback makes Claude revise; "Yes, and auto-accept edits" switches to Accept Edits and Claude edits.
@@ -80,7 +80,7 @@ Run in the dev app (`cargo run -p wu`). Automated tests cover the logic; these c
 - Task 19: a conflicting merge in a scratch repo, Resolve Merge Conflicts: the prompt lists exactly the conflicted files.
 - Task 20: `cargo --version` in a terminal titled "build", ask "what version is in @terminal:build?": the version is quoted.
 - Task 21: with a compile error, ask Claude to use the ide diagnostics tool: an `ide / getDiagnostics` call names the error.
-- Task 23: in a wu terminal `echo $CLAUDE_CODE_SSE_PORT` prints a port; `claude` then `/ide` reports Wu; an edit opens a visible wu diff tab; Accept writes the file; selecting text shows "N lines selected" in the CLI.
+- Task 23: in a woho terminal `echo $CLAUDE_CODE_SSE_PORT` prints a port; `claude` then `/ide` reports Woho; an edit opens a visible woho diff tab; Accept writes the file; selecting text shows "N lines selected" in the CLI.
 - Task 24: `/memory` lists memory files and opens one; `/hooks` lists hooks; `/status` shows version and account.
 - Task 25: `/mcp`: disable a server, Claude cannot use it, enable it again; add and remove a server; Authenticate a needs-auth HTTP server.
 - Task 26: `/permissions`: add `Bash(git status)` for "just you", it lands in `.claude/settings.local.json` and shows after reopening; remove it.
@@ -90,18 +90,18 @@ Run in the dev app (`cargo run -p wu`). Automated tests cover the logic; these c
 - Task 30: during a long turn, `/btw what file are you editing?`: an answer appears in the side pane and the turn continues.
 - Task 31: toggle Thinking off and on mid-chat; Ctrl+O expands and collapses all thought rows.
 - Task 32: type `/`: sections render; `/bug` opens the issue page, `/bookmarks` shows Saved Messages, `/tasks` opens the card.
-- Task 33: archive a chat, restart wu: it stays under Archived; unarchive it.
-- Task 34: select three chats with Shift-click, "New group…", name it; restart wu: the group persists.
+- Task 33: archive a chat, restart woho: it stays under Archived; unarchive it.
+- Task 34: select three chats with Shift-click, "New group…", name it; restart woho: the group persists.
 - Task 35: the header Active toggle and funnel menu filter the list; row "Mark as unread" sticks; tab dots are blue for a pending question and orange for a finished unseen chat.
-- Task 36: rename a chat in wu, run `claude --resume` in a terminal: the picker shows the new title; Ctrl+Shift+T reopens a closed chat; Ctrl+Esc (Windows: Ctrl+Alt+Esc) toggles focus.
-- Task 37: start a long task, quit wu, reopen within 10 min: the chat shows "Continuing…" and finishes; reopening again does not resume twice.
+- Task 36: rename a chat in woho, run `claude --resume` in a terminal: the picker shows the new title; Ctrl+Shift+T reopens a closed chat; Ctrl+Esc (Windows: Ctrl+Alt+Esc) toggles focus.
+- Task 37: start a long task, quit woho, reopen within 10 min: the chat shows "Continuing…" and finishes; reopening again does not resume twice.
 - Task 38: after a turn ends a grey suggestion appears in the empty composer; Tab fills it (not sent); typing clears it.
 - Task 39: ask Claude to run `sleep 120` in the background, open the tasks card, Stop it: the row shows Canceled and the main turn continues; "Run in background" on a running Bash row.
 - Task 40: Ctrl+Alt+F and `/focus` toggle Focus view; Escape in the composer stops a working turn; with `allow_bypass_permissions` off Full Access is gone; a wrapper script that execs its first argument still runs a chat.
-- Task 41: `Start-Process "wu://agent/open?prompt=review%20my%20changes"` opens a new chat with the text in the composer, not sent; a bad session id opens nothing.
+- Task 41: `Start-Process "woho://agent/open?prompt=review%20my%20changes"` opens a new chat with the text in the composer, not sent; a bad session id opens nothing.
 - Task 42: "New Claude chat in a new worktree" (also in the command palette), ask it to edit a file: the change lands in the worktree; the banner shows only there.
 - Task 43: paste text with zero-width characters: they are stripped with one notice; NotebookEdit renders as an edit; a SendUserFile row opens the file; the footer cache clock counts down; `use_terminal` opens new Claude chats in a terminal tab.
-- Task 44: `/remote-control` in a running chat, open the link on a phone, send a message there: it appears in wu; clicking the chip turns it off.
+- Task 44: `/remote-control` in a running chat, open the link on a phone, send a message there: it appears in woho; clicking the chip turns it off.
 - Task 45: a claude.ai/code session for this repo appears under the Web tab and opens with its full history as a local copy.
 - Task 48: with a test plugin that decorates ToolUse, ask Claude to run `ls`: the row shows the plugin's drawing with "From the … plugin"; its button works; disabling the plugin restores the row.
 - Task 49: a plugin pane appears as a side-pane tab with working inputs; Escape closes only `close_on_escape` panes; reopening the chat tab re-attaches and the pane returns.

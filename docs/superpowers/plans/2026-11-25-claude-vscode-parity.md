@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Bring wu's Claude agent chat to feature parity with the official Claude Code extension for VS Code (v2.1.331), with a verification for every feature.
+**Goal:** Bring woho's Claude agent chat to feature parity with the official Claude Code extension for VS Code (v2.1.331), with a verification for every feature.
 
-**Architecture:** wu already drives the `claude` CLI over the stream-json SDK control protocol, the same channel the extension uses. Almost every missing feature is either (a) a control request wu does not send yet, (b) a richer answer to `can_use_tool`, or (c) editor-side context wu does not collect. So the plan adds two foundations first (a generic request/response control channel and a typed permission decision), then builds each feature as a thin layer on top. Nothing is copied from the extension; only its wire shapes are matched so the same CLI behaves the same.
+**Architecture:** woho already drives the `claude` CLI over the stream-json SDK control protocol, the same channel the extension uses. Almost every missing feature is either (a) a control request woho does not send yet, (b) a richer answer to `can_use_tool`, or (c) editor-side context woho does not collect. So the plan adds two foundations first (a generic request/response control channel and a typed permission decision), then builds each feature as a thin layer on top. Nothing is copied from the extension; only its wire shapes are matched so the same CLI behaves the same.
 
 **Tech Stack:** Rust, GPUI, tokio (harness), `async-tungstenite` (already a workspace dependency), the user's installed `claude` CLI (2.1.332 at `C:\Users\Utente\.local\bin\claude.exe`).
 
@@ -16,10 +16,10 @@
 - Additional rulings since Task 32: Task 33's first auto-archive pass waits 60 s after launch; Task 48 plugin links open without a confirm prompt (like reply links); Phase 10 uses `surface: "vscode"` by the user's decision (temporary, one `SURFACE` constant); every commit also passes a non-test `cargo check`.
 - The executor's ledger (git-ignored) is `.superpowers/sdd/2026-11-25-claude-vscode-parity/progress.md`: it holds every ruling, deferred minor finding and the list of manual GUI checks still to run.
 - Rulings that change this plan's text:
-  - `HIDDEN_COMMANDS` hides the CLI's built-in commands, and a visible CLI command with the same name pushes wu's native command to `/wu:<name>`. Wherever a task says "remove `<name>` from `HIDDEN_COMMANDS`", do the opposite: every native `AppCommand` name must be in the list (enforced by the test `claude_never_shadows_a_wu_command`). Task 32's `no_native_command_is_hidden` test is replaced by that test.
+  - `HIDDEN_COMMANDS` hides the CLI's built-in commands, and a visible CLI command with the same name pushes woho's native command to `/woho:<name>`. Wherever a task says "remove `<name>` from `HIDDEN_COMMANDS`", do the opposite: every native `AppCommand` name must be in the list (enforced by the test `claude_never_shadows_a_woho_command`). Task 32's `no_native_command_is_hidden` test is replaced by that test.
   - Task 25: `claude mcp add/remove` use the extension's argument order (`--scope S --transport T -- name target...`, stdio commands split on whitespace).
   - Task 26: permission rules are edited with `claude edit-permission-rules --json` on stdin, because `update_settings` rejects the `permissions` key.
-  - Task 14: forks keep wu's existing title scheme `"<title> (2)"`.
+  - Task 14: forks keep woho's existing title scheme `"<title> (2)"`.
 - Carry-overs: Task 40 adds "Focus view" to the command menu's Settings section; Task 44 replaces the `/remote-control` toast.
 - Known pre-existing issues, not from this plan: clippy `redundant_clone` at `crates/agent_harness/src/usage.rs:171`, a clippy warning at `crates/workspace/src/status_bar.rs:220`, and the flaky `agent_chat` test `send_now_shows_the_message_and_queue_order_survives_idle` (fails under full-suite load, passes alone).
 
@@ -34,9 +34,9 @@
 - **Settings recipe** (referenced by tasks as "add setting `x`"): (1) `Option<T>` field with `///` doc and `Default:` line in `AgentChatSettingsContent` (`crates/settings_content/src/settings_content.rs:1086-1180`), (2) field in `AgentChatSettings` and `from_settings` (`crates/agent_chat/src/agent_chat_settings.rs`), (3) `assets/settings/default.json` `"agent_chat"` block, (4) a `SettingItem` in `agent_chat_page()` (`crates/settings_ui/src/page_data.rs:7762`) and bump that section's array length, (5) the three zh-CN files.
 - New keybindings go in all three `assets/keymaps/default-*.json`; `cmd-` only in the macOS file (`script/check-keymaps`).
 - Other agents (Codex, Opencode, Antigravity) must keep working: every new `Harness` trait method has a default body, every new struct field is `#[serde(default)]`.
-- Do not set `CLAUDE_CODE_ENTRYPOINT=claude-vscode` or otherwise identify wu as the VS Code extension.
+- Do not set `CLAUDE_CODE_ENTRYPOINT=claude-vscode` or otherwise identify woho as the VS Code extension.
 - Drive E: fills up during builds. If a build fails on disk space, run `cargo trim` and rebuild.
-- **Task routine.** Every task runs in this order: write the listed tests, run them and see them fail, implement, run them and see them pass, run the task's manual check in the dev app (`cargo run -p wu`) when one is listed, `rustfmt` touched files, commit. The steps below list only what is specific to the task.
+- **Task routine.** Every task runs in this order: write the listed tests, run them and see them fail, implement, run them and see them pass, run the task's manual check in the dev app (`cargo run -p woho`) when one is listed, `rustfmt` touched files, commit. The steps below list only what is specific to the task.
 - **Narrow per-task testing.** Within a task, run only the tests for the code it touched (`cargo test -p <crate> <filter>`), plus `cargo test -p i18n`, `cargo test -p settings --lib` and `cargo test -p settings_ui --lib` only when the task touched strings or settings. Do not run a whole crate suite or clippy per task. A "Verify" step that names a whole crate means the focused filter for that task.
 - **Phase-end check.** After the last task of each phase, run once: `cargo test -p agent_harness`, `cargo test -p agent_chat`, the suites of any other crate the phase touched, `cargo test -p i18n`, `cargo test -p settings --lib`, `cargo test -p settings_ui --lib`, `./script/clippy -p agent_harness`, `./script/clippy -p agent_chat` and `script/check-keymaps`. Fix every failure in its own commit before the next phase starts.
 - **Model choice.** Implement with the faster model (Sonnet) by default. Use the most capable model (Opus) for tasks that carry a Review Focus item, touch concurrency, the IDE server, or the plugin-drawing protocol (Tasks 46-49), and for any fix round a Sonnet implementer could not close.
@@ -45,16 +45,16 @@
 ## Review Focus
 
 1. **A permission prompt whose UI disappears** (chat closed, window closed, app quitting, run interrupted): the tool must be denied, never allowed. Pinned in Task 3 (`dropped_permission_prompt_denies`).
-2. **A file changed on disk between the proposed edit and Accept**: the accepted edit must not overwrite the newer content silently; wu re-reads, and if the original no longer matches it denies with a message telling Claude to re-read the file. Pinned in Task 8 (`stale_original_denies_instead_of_overwriting`).
+2. **A file changed on disk between the proposed edit and Accept**: the accepted edit must not overwrite the newer content silently; woho re-reads, and if the original no longer matches it denies with a message telling Claude to re-read the file. Pinned in Task 8 (`stale_original_denies_instead_of_overwriting`).
 3. **Rewind on a message with no checkpoint, or while a turn is running**: nothing on disk changes and the user sees why. Pinned in Task 13 (`rewind_refused_when_cannot_rewind`).
-4. **An IDE-server connection with a missing or wrong token, and a lock file left by a crashed wu**: the socket closes with 1008 and stale locks are removed at startup. Pinned in Task 22 (`rejects_wrong_token`, `removes_stale_lock_files`).
+4. **An IDE-server connection with a missing or wrong token, and a lock file left by a crashed woho**: the socket closes with 1008 and stale locks are removed at startup. Pinned in Task 22 (`rejects_wrong_token`, `removes_stale_lock_files`).
 5. **An older CLI that answers a control request with an error, or never answers**: the dialog shows the error and closes cleanly instead of hanging. Pinned in Task 2 (`control_error_and_timeout_surface`).
 6. **A hostile deep link** (`session` containing `..` or a path separator, a `prompt` that tries to auto-run): rejected or only prefilled, never sent. Pinned in Task 41 (`open_link_validates_session_and_never_sends`).
 7. **A plugin that sends a malformed, huge or unknown tree, or a link to a non-web address**: the chat keeps rendering, unknown parts show as plain text, and nothing but `http`/`https` is opened. Pinned in Task 47 (`unknown_node_kinds_become_text_not_errors`, `oversized_and_deeply_nested_trees_are_capped`) and Task 48 (`non_http_hrefs_are_not_opened`).
 
 ## Protocol Reference (shapes the tasks rely on)
 
-All control requests wu sends use `{"type":"control_request","request_id":"wu-ctl-<uuid>","request":{"subtype":…}}` and are answered by `{"type":"control_response","response":{"subtype":"success"|"error","request_id":…,"response":{…}|"error":"…"}}`.
+All control requests woho sends use `{"type":"control_request","request_id":"woho-ctl-<uuid>","request":{"subtype":…}}` and are answered by `{"type":"control_response","response":{"subtype":"success"|"error","request_id":…,"response":{…}|"error":"…"}}`.
 
 | subtype | request fields | response fields |
 |---|---|---|
@@ -106,7 +106,7 @@ Editor context blocks (first in the content array, user text last):
 
 Mentions: `@rel/path`, `@rel/path#5`, `@rel/path#5-10` (1-based, `/` separators); a path with whitespace or `:` is quoted with the suffix inside (`@"my file.ts#5-10"`); a path containing `"` or `#` gets no line suffix.
 
-IDE server: lock file `<CLAUDE_CONFIG_DIR or ~/.claude>/ide/<port>.lock` = `{"pid":…,"workspaceFolders":[…],"ideName":"Wu","transport":"ws","runningInWindows":bool,"authToken":"<uuid>"}`; WebSocket on `127.0.0.1:<random 10000-65535>`; header `x-claude-code-ide-authorization`; terminals get `CLAUDE_CODE_SSE_PORT=<port>`. Tools: `openDiff{old_file_path,new_file_path,new_file_contents,tab_name}` returning two text blocks (`FILE_SAVED` + final contents, or `DIFF_REJECTED` + tab name), `getDiagnostics{uri?}` returning `[{uri,linesInFile,diagnostics:[{message,severity,range{start{line,character},end{…}},source,code}]}]`, `close_tab{tab_name}` returning `TAB_CLOSED`, `closeAllDiffTabs{}` returning `CLOSED_<n>_DIFF_TABS`. Notifications: `selection_changed{text,filePath,fileUrl,selection{start,end,isEmpty}}` (0-based, 300 ms debounce), `at_mentioned{filePath,lineStart?,lineEnd?}` (0-based).
+IDE server: lock file `<CLAUDE_CONFIG_DIR or ~/.claude>/ide/<port>.lock` = `{"pid":…,"workspaceFolders":[…],"ideName":"Woho","transport":"ws","runningInWindows":bool,"authToken":"<uuid>"}`; WebSocket on `127.0.0.1:<random 10000-65535>`; header `x-claude-code-ide-authorization`; terminals get `CLAUDE_CODE_SSE_PORT=<port>`. Tools: `openDiff{old_file_path,new_file_path,new_file_contents,tab_name}` returning two text blocks (`FILE_SAVED` + final contents, or `DIFF_REJECTED` + tab name), `getDiagnostics{uri?}` returning `[{uri,linesInFile,diagnostics:[{message,severity,range{start{line,character},end{…}},source,code}]}]`, `close_tab{tab_name}` returning `TAB_CLOSED`, `closeAllDiffTabs{}` returning `CLOSED_<n>_DIFF_TABS`. Notifications: `selection_changed{text,filePath,fileUrl,selection{start,end,isEmpty}}` (0-based, 300 ms debounce), `at_mentioned{filePath,lineStart?,lineEnd?}` (0-based).
 
 In-process MCP: CLI sends control request `{subtype:"mcp_message",server_name,message:<JSON-RPC>}`; reply `{mcp_response:<JSON-RPC reply>}`, or `{mcp_response:{jsonrpc:"2.0",result:{},id:0}}` for notifications.
 
@@ -133,8 +133,8 @@ Other frames: `{type:"prompt_suggestion",suggestion}`; system subtypes `session_
 | `crates/agent_chat/src/agent_panel.rs` | archive, groups, filters | 33-35 |
 | `crates/editor/src/editor.rs` | `add_code_action_provider` | 18 |
 | `crates/project_panel/src/project_panel.rs`, `crates/git_ui/src/git_panel.rs` | "Add to Chat", "Resolve Merge Conflicts" entries | 17, 19 |
-| `crates/wu_actions/src/lib.rs` | cross-crate actions `agent::AddToChat`, `agent::InsertMention` | 16, 17 |
-| `crates/wu/src/wu/open_listener.rs`, `crates/wu/src/main.rs` | `wu://agent/...` links | 41 |
+| `crates/woho_actions/src/lib.rs` | cross-crate actions `agent::AddToChat`, `agent::InsertMention` | 16, 17 |
+| `crates/woho/src/woho/open_listener.rs`, `crates/woho/src/main.rs` | `woho://agent/...` links | 41 |
 | `crates/terminal/src/terminal.rs:660` | `CLAUDE_CODE_SSE_PORT` env | 23 |
 
 ---
@@ -176,12 +176,12 @@ async fn control_once(&self, cwd: &Path, resume: Option<&str>, request: serde_js
 pub(crate) fn control_request_line(request_id: &str, request: &Value) -> String;
 pub(crate) fn control_reply(line: &str, request_id_prefix: &str) -> Option<(String, Result<Value, String>)>;
 // claude.rs
-const CONTROL_REQUEST_PREFIX: &str = "wu-ctl-";
+const CONTROL_REQUEST_PREFIX: &str = "woho-ctl-";
 // session.rs: uses the live run when there is one, else harness.control_once(cwd, native_session_id); times out after 30 s
 pub fn control(&mut self, request: serde_json::Value, cx: &mut Context<Self>) -> Task<anyhow::Result<serde_json::Value>>;
 ```
 
-- [ ] **Step 1: Tests.** `wire.rs`: `control_request_line_shape` (`v["type"]=="control_request"`, `v["request_id"]=="wu-ctl-1"`, `v["request"]["subtype"]=="get_plan"`); `control_reply_matches_prefix_only` (success yields `Ok(json!({"exists":true}))`, error yields `Err("nope")`, a reply to `wu-set-mode-1` yields `None`). `tests/claude.rs`: `control_call_round_trips` (scenario `control`: send `Steer::Control` with `{"subtype":"get_plan"}` after the first turn, assert the reply is `Ok` with `["exists"] == true`) and `control_error_and_timeout_surface` (scenario replies with `subtype:error` for `mcp_status`, assert `Err` containing the CLI's text; a `ControlCall` whose run ends before an answer resolves with `Err`, not a hang). `session.rs`: `control_without_a_run_uses_control_once` using the fake CLI.
+- [ ] **Step 1: Tests.** `wire.rs`: `control_request_line_shape` (`v["type"]=="control_request"`, `v["request_id"]=="woho-ctl-1"`, `v["request"]["subtype"]=="get_plan"`); `control_reply_matches_prefix_only` (success yields `Ok(json!({"exists":true}))`, error yields `Err("nope")`, a reply to `woho-set-mode-1` yields `None`). `tests/claude.rs`: `control_call_round_trips` (scenario `control`: send `Steer::Control` with `{"subtype":"get_plan"}` after the first turn, assert the reply is `Ok` with `["exists"] == true`) and `control_error_and_timeout_surface` (scenario replies with `subtype:error` for `mcp_status`, assert `Err` containing the CLI's text; a `ControlCall` whose run ends before an answer resolves with `Err`, not a hang). `session.rs`: `control_without_a_run_uses_control_once` using the fake CLI.
 - [ ] **Step 2: Implement.** Run loop keeps `pending_controls: HashMap<String, oneshot::Sender<Result<Value, String>>>`; on `Steer::Control` write the line and store the sender; in the stdout arm resolve via `wire::control_reply` before normal frame handling; on loop exit drop the map so receivers get an error. `ClaudeHarness::control_once` spawns with `build_command` flags plus `--no-session-persistence` when `resume` is `None`, sends `initialize` then the request, returns the matched response, closes stdin. Other harnesses reply `Err("unsupported")` to `Steer::Control`.
 - [ ] **Step 3: Verify.** `cargo test -p agent_harness control` and `cargo test -p agent_chat control_without_a_run`. Expected: PASS.
 - [ ] **Step 4:** Commit `feat(agent-harness): add a request/response control channel`.
@@ -211,7 +211,7 @@ pub fn decide_permission(&mut self, id: &str, decision: PermissionDecision, cx: 
 
 - [ ] **Step 1: Tests.** `wire.rs`: `allow_reply_always_carries_input_and_tool_use_id` (`Allow{None,[]}` with original `{"command":"ls"}` and id `t1` yields `{"behavior":"allow","updatedInput":{"command":"ls"},"updatedPermissions":[],"toolUseID":"t1"}`); `deny_reply_carries_interrupt` (`{"behavior":"deny","message":"m","interrupt":true,"toolUseID":"t1"}`). `claude.rs` unit test via `answer_to`: `permission_prompt_carries_suggestions` (a `can_use_tool` with one `addRules` suggestion yields `question.permission.suggestions.len()==1` and `allows_always`); `dropped_permission_prompt_denies` (drop the sender; the written reply has `behavior == "deny"`). `session.rs`: `decide_permission_resolves_the_pending_question`.
 - [ ] **Step 2: Implement.** Extend `ControlRequestBody` reads through `other`; build `PermissionPrompt` in `permission_question`; in `handle_control_request` prefer `answer.decision`, fall back to the Allow/Deny label.
-- [ ] **Step 3: Verify.** `cargo test -p agent_harness permission` and `cargo test -p agent_chat permission`; then `cargo build -p wu` to prove every struct literal was updated.
+- [ ] **Step 3: Verify.** `cargo test -p agent_harness permission` and `cargo test -p agent_chat permission`; then `cargo build -p woho` to prove every struct literal was updated.
 - [ ] **Step 4:** Commit `feat(agent-harness): carry typed permission prompts and decisions`.
 
 ---
@@ -336,10 +336,10 @@ pub(crate) fn review_decision(tool_name: &str, input: &serde_json::Value, origin
 - Modify: `crates/agent_harness/src/claude/wire.rs:390` (`initialize_request_line` gains hooks), `crates/agent_harness/src/claude.rs:1374-1384` (`hook_callback` arm), `crates/agent_harness/src/proto.rs` (`AgentEvent::FileAccess`), `crates/agent_chat/src/session.rs` (`apply_event`), settings
 
 **Interfaces:**
-- Produces: `initialize` carries `"hooks":{"PreToolUse":[{"matcher":"Edit|Write|MultiEdit|Read","hookCallbackIds":["wu-presave"]}]}`; `RunControls` gains `pub before_file_tool: Arc<dyn Fn(String) -> oneshot::Receiver<()> + Send + Sync>` (argument = absolute file path); the harness answers `hook_callback` with `{}` after the receiver resolves or after 2 s. Setting `autosave` (bool, default true).
+- Produces: `initialize` carries `"hooks":{"PreToolUse":[{"matcher":"Edit|Write|MultiEdit|Read","hookCallbackIds":["woho-presave"]}]}`; `RunControls` gains `pub before_file_tool: Arc<dyn Fn(String) -> oneshot::Receiver<()> + Send + Sync>` (argument = absolute file path); the harness answers `hook_callback` with `{}` after the receiver resolves or after 2 s. Setting `autosave` (bool, default true).
 
 - [ ] **Step 1: Probe.** `grep -o '.\{200\}hook_callback.\{400\}' ~/.vscode/extensions/anthropic.claude-code-2.1.331-win32-x64/extension.js | head -3` and confirm the success reply shape for a hook callback (expected: the hook output object, `{}` meaning continue). Write the confirmed shape in a comment above the arm.
-- [ ] **Step 2: Tests.** `tests/claude.rs` scenario `hook`: the fake CLI sends `hook_callback` with `callback_id:"wu-presave"` and `input.tool_input.file_path:"/x/a.rs"`; assert `before_file_tool` was called with `/x/a.rs` and a success reply was written. `session.rs`: `dirty_buffer_is_saved_before_the_tool_runs` with `FakeFs`.
+- [ ] **Step 2: Tests.** `tests/claude.rs` scenario `hook`: the fake CLI sends `hook_callback` with `callback_id:"woho-presave"` and `input.tool_input.file_path:"/x/a.rs"`; assert `before_file_tool` was called with `/x/a.rs` and a success reply was written. `session.rs`: `dirty_buffer_is_saved_before_the_tool_runs` with `FakeFs`.
 - [ ] **Step 3: Implement.** The session saves the open dirty buffer for that path through the project, then resolves. When `autosave` is false it resolves at once.
 - [ ] **Step 4: Manual check.** Type in a file without saving, ask Claude "what is on line 1 of <file>". Expected: the answer reflects the unsaved text and the tab is no longer dirty.
 - [ ] **Step 5:** Commit `feat(agent-chat): save dirty buffers before Claude reads or edits them`.
@@ -358,7 +358,7 @@ pub(crate) fn review_decision(tool_name: &str, input: &serde_json::Value, origin
 
 - [ ] **Step 1: Tests.** `claude.rs`: `build_command_enables_file_checkpointing` (inspect `cmd.as_std().get_envs()`). `session.rs`: `recorded_prompt_ids_attach_to_user_entries_in_order` (two user entries, two `PromptRecorded`, each entry gets its own id) and `old_transcripts_load_without_prompt_ids`.
 - [ ] **Step 2: Implement**, then `cargo test -p agent_chat prompt_id` and `cargo test -p agent_harness checkpointing`.
-- [ ] **Step 3: Probe with the real CLI.** In the dev app send one prompt that edits a file, then run `control({"subtype":"rewind_files","user_message_id":<that id>,"dry_run":true})` from a temporary debug action. Expected: `canRewind: true` and the edited file in `filesChanged`. If `canRewind` is false, the id wu records is not the checkpoint id: compare against the `uuid` of the `type:"user"` line in `~/.claude/projects/<project>/<session>.jsonl` and fix the mapping before continuing. Remove the debug action.
+- [ ] **Step 3: Probe with the real CLI.** In the dev app send one prompt that edits a file, then run `control({"subtype":"rewind_files","user_message_id":<that id>,"dry_run":true})` from a temporary debug action. Expected: `canRewind: true` and the edited file in `filesChanged`. If `canRewind` is false, the id woho records is not the checkpoint id: compare against the `uuid` of the `type:"user"` line in `~/.claude/projects/<project>/<session>.jsonl` and fix the mapping before continuing. Remove the debug action.
 - [ ] **Step 4:** Commit `feat(agent-chat): enable Claude file checkpoints and track prompt ids`.
 
 ### Task 13: Rewind code to a message
@@ -423,10 +423,10 @@ pub(crate) fn context_block(context: &EditorContext) -> String;
 ### Task 16: `@file#5-10` mentions and "Insert @-Mention Reference" (Alt+K)
 
 **Files:**
-- Modify: `crates/agent_chat/src/chat_view/editor_context.rs`, `crates/agent_chat/src/chat_view/completion.rs:103-110` and `:568`, `crates/wu_actions/src/lib.rs`, `crates/agent_chat/src/agent_chat.rs` (workspace action handler), keymaps (context `Editor`: `alt-k`, macOS also `alt-k`)
+- Modify: `crates/agent_chat/src/chat_view/editor_context.rs`, `crates/agent_chat/src/chat_view/completion.rs:103-110` and `:568`, `crates/woho_actions/src/lib.rs`, `crates/agent_chat/src/agent_chat.rs` (workspace action handler), keymaps (context `Editor`: `alt-k`, macOS also `alt-k`)
 
 **Interfaces:**
-- Produces: `pub(crate) fn mention_text_with_lines(relative_path: &str, lines: Option<(u32, u32)>) -> String`; action `wu_actions::agent::InsertMention`; `ChatView::insert_text_at_cursor(&mut self, text: &str, window, cx)`.
+- Produces: `pub(crate) fn mention_text_with_lines(relative_path: &str, lines: Option<(u32, u32)>) -> String`; action `woho_actions::agent::InsertMention`; `ChatView::insert_text_at_cursor(&mut self, text: &str, window, cx)`.
 
 - [ ] **Step 1: Tests.** Table test `mention_formats`: `("src/a.rs", Some((5,10)))` gives `@src/a.rs#5-10`; `Some((5,5))` gives `@src/a.rs#5`; `None` gives `@src/a.rs`; `"my file.ts"` with `(5,10)` gives `@"my file.ts#5-10"`; `"C:/x/a.rs"` with `None` gives `@"C:/x/a.rs"`; `"a#b.rs"` with `(1,2)` gives `@a#b.rs` (no suffix). `agent_chat.rs`: `insert_mention_targets_the_last_focused_chat_and_opens_the_panel_when_none`.
 - [ ] **Step 2: Implement**; the completion menu keeps accepting `#5-10` typed after a picked file (the badge fold must include the suffix).
@@ -436,7 +436,7 @@ pub(crate) fn context_block(context: &EditorContext) -> String;
 ### Task 17: "Add to Chat" in the project panel and the git panel
 
 **Files:**
-- Modify: `crates/wu_actions/src/lib.rs` (`agent::AddToChat { paths: Vec<PathBuf> }`), `crates/project_panel/src/project_panel.rs:1212-1343`, `crates/git_ui/src/git_panel.rs` (entry context menu), `crates/agent_chat/src/agent_chat.rs`
+- Modify: `crates/woho_actions/src/lib.rs` (`agent::AddToChat { paths: Vec<PathBuf> }`), `crates/project_panel/src/project_panel.rs:1212-1343`, `crates/git_ui/src/git_panel.rs` (entry context menu), `crates/agent_chat/src/agent_chat.rs`
 
 **Interfaces:**
 - Consumes: `ChatView::insert_mentions(paths, window, cx)` (`completion.rs:568`).
@@ -463,7 +463,7 @@ pub(crate) fn context_block(context: &EditorContext) -> String;
 ### Task 19: "Resolve Merge Conflicts"
 
 **Files:**
-- Modify: `crates/git_ui/src/git_panel.rs` (button on the conflicts section header and entry context menu), `crates/wu_actions/src/lib.rs` (`agent::ResolveMergeConflicts { paths }`), `crates/agent_chat/src/agent_chat.rs`
+- Modify: `crates/git_ui/src/git_panel.rs` (button on the conflicts section header and entry context menu), `crates/woho_actions/src/lib.rs` (`agent::ResolveMergeConflicts { paths }`), `crates/agent_chat/src/agent_chat.rs`
 
 - [ ] **Step 1: Test.** `resolve_conflicts_prefills_mentions`: paths `a.ts`, `dir/b.ts` give composer text `Resolve the merge conflicts in @a.ts @dir/b.ts ` and nothing is sent.
 - [ ] **Step 2: Implement.**
@@ -521,9 +521,9 @@ impl IdeServer { pub fn start(workspace_folders: Vec<PathBuf>, tools: Arc<dyn Id
 pub(crate) fn lock_file_json(pid: u32, folders: &[PathBuf], auth_token: &str) -> serde_json::Value;
 pub(crate) fn remove_stale_lock_files(directory: &Path, is_alive: impl Fn(u32) -> bool) -> std::io::Result<usize>;
 ```
-- One server per wu process; `workspaceFolders` is rewritten when worktrees change; the lock file is deleted on drop. `pid` is wu's own process id (the terminal's `claude` is its descendant). Lock directory is created with owner-only permissions on Unix.
+- One server per woho process; `workspaceFolders` is rewritten when worktrees change; the lock file is deleted on drop. `pid` is woho's own process id (the terminal's `claude` is its descendant). Lock directory is created with owner-only permissions on Unix.
 
-- [ ] **Step 1: Tests.** `lock_file_has_the_expected_fields` (`transport == "ws"`, `ideName == "Wu"`, `runningInWindows == cfg!(windows)`); `removes_stale_lock_files` (two lock files, one with a dead pid: 1 removed, the live one kept, a non-JSON file left alone); `rejects_wrong_token` (connect with a tungstenite client without the header and with a wrong one: both closed with code 1008); `tools_call_over_websocket` (correct header, `tools/list` returns the tools); `second_connection_replaces_the_first`.
+- [ ] **Step 1: Tests.** `lock_file_has_the_expected_fields` (`transport == "ws"`, `ideName == "Woho"`, `runningInWindows == cfg!(windows)`); `removes_stale_lock_files` (two lock files, one with a dead pid: 1 removed, the live one kept, a non-JSON file left alone); `rejects_wrong_token` (connect with a tungstenite client without the header and with a wrong one: both closed with code 1008); `tools_call_over_websocket` (correct header, `tools/list` returns the tools); `second_connection_replaces_the_first`.
 - [ ] **Step 2: Implement** using `handle_mcp_message` from Task 21.
 - [ ] **Step 3: Verify.** `cargo test -p agent_chat ide_server`. Expected: PASS.
 - [ ] **Step 4:** Commit `feat(agent-chat): serve IDE tools to terminal Claude sessions`.
@@ -535,11 +535,11 @@ pub(crate) fn remove_stale_lock_files(directory: &Path, is_alive: impl Fn(u32) -
 
 **Interfaces:**
 - Produces: terminal-server tools `openDiff`, `getDiagnostics`, `close_tab`, `closeAllDiffTabs` with the result strings in the Protocol Reference; `selection_changed` (300 ms debounce, resent 500 ms after a client connects) and `at_mentioned` (sent by `InsertMention` when the focused item is a terminal running `claude`, instead of touching the chat composer); a global `terminal::set_extra_env(fn() -> Vec<(String, String)>)`-style hook so `agent_chat` can add `CLAUDE_CODE_SSE_PORT` without `terminal` depending on it.
-- `executeCode` is not offered: wu has no notebook support (see Deferred).
+- `executeCode` is not offered: woho has no notebook support (see Deferred).
 
 - [ ] **Step 1: Tests.** `open_diff_accept_returns_file_saved_and_contents` (two text blocks: `FILE_SAVED`, final text); `open_diff_reject_and_tab_close_return_diff_rejected` (`DIFF_REJECTED`, tab name); `close_all_diff_tabs_reports_count` (`CLOSED_2_DIFF_TABS`); `selection_changed_is_debounced_and_zero_based`; terminal test `extra_env_is_applied_to_new_terminals`.
 - [ ] **Step 2: Implement.**
-- [ ] **Step 3: Manual check.** Open a terminal in wu, run `echo $CLAUDE_CODE_SSE_PORT` (a port prints), run `claude`, then `/ide`. Expected: it reports being connected to Wu; ask it to edit a file in default mode and a wu diff tab opens; accepting it writes the file; selecting text in an editor shows "N lines selected" in the CLI's footer.
+- [ ] **Step 3: Manual check.** Open a terminal in woho, run `echo $CLAUDE_CODE_SSE_PORT` (a port prints), run `claude`, then `/ide`. Expected: it reports being connected to Woho; ask it to edit a file in default mode and a woho diff tab opens; accepting it writes the file; selecting text in an editor shows "N lines selected" in the CLI's footer.
 - [ ] **Step 4:** Commit `feat(agent-chat): connect terminal Claude sessions to the editor`.
 
 ---
@@ -669,7 +669,7 @@ pub(crate) fn sandbox_sections(response: &Value) -> Vec<DialogSection>;
 - Modify: `crates/agent_harness/src/claude.rs:318-383`, `crates/agent_chat/src/chat_view/completion.rs`, `crates/agent_chat/src/slash_commands.rs`
 
 - [ ] **Step 1: Test.** `no_native_command_is_hidden`: every `AppCommand` name is absent from `HIDDEN_COMMANDS`. `menu_groups_commands_into_sections`: sections in order Customize (MCP servers, Slash commands and skills, Output styles, Hooks, Permissions, Memory, Instructions, Status, Sandbox, Plugins), Context (Export conversation, Bookmarks), Settings (Focus view, Sign out, Report a problem, General config), Model (Switch model, Thinking). `bug_and_feedback_open_the_issue_page`.
-- [ ] **Step 2: Implement.** `/bug` and `/feedback` open wu's issue tracker URL (the same one the Help menu uses); "General config" opens the agent chat settings page; `/bookmarks` toggles Saved Messages; `/tasks` opens the tasks card; `/usage`, `/chrome`, `/remote-control` map to their tasks. Commands that stay terminal-only (`/config`, `/ide`, `/vim`, `/terminal-setup`, …) keep the toast.
+- [ ] **Step 2: Implement.** `/bug` and `/feedback` open woho's issue tracker URL (the same one the Help menu uses); "General config" opens the agent chat settings page; `/bookmarks` toggles Saved Messages; `/tasks` opens the tasks card; `/usage`, `/chrome`, `/remote-control` map to their tasks. Commands that stay terminal-only (`/config`, `/ide`, `/vim`, `/terminal-setup`, …) keep the toast.
 - [ ] **Step 3: Manual check.** Type `/` in the composer: sections render, each entry opens its dialog.
 - [ ] **Step 4:** Commit `feat(agent-chat): organize the command menu and route native commands`.
 
@@ -687,7 +687,7 @@ pub(crate) fn sandbox_sections(response: &Value) -> Vec<DialogSection>;
 
 - [ ] **Step 1: Tests.** Table test `auto_archive_rules` (older than 14 days archives; open, unseen, pinned, grouped and days 0 do not; a session unarchived yesterday does not). `archived_sessions_move_to_their_own_section_and_back`. `legacy_archived_flag_still_loads` keeps the existing tolerance for old files.
 - [ ] **Step 2: Implement.** Row hover action and menu entry "Archive"; a collapsed "Archived" section with per-row "Unarchive" and a header "Unarchive all".
-- [ ] **Step 3: Manual check.** Archive a chat, restart wu, it is still under Archived; unarchive it.
+- [ ] **Step 3: Manual check.** Archive a chat, restart woho, it is still under Archived; unarchive it.
 - [ ] **Step 4:** Commit `feat(agent-chat): archive chats`.
 
 ### Task 34: Custom groups and multi-select
@@ -700,7 +700,7 @@ pub(crate) fn sandbox_sections(response: &Value) -> Vec<DialogSection>;
 
 - [ ] **Step 1: Tests.** `moving_a_chat_between_groups_removes_it_from_the_old_one`; `deleting_a_group_keeps_its_chats`; `group_limit_is_100`; `shift_click_selects_a_range_and_ctrl_click_toggles`; `deleted_chats_are_dropped_from_groups`.
 - [ ] **Step 2: Implement.** Row menu: "Move to group" (existing groups, "New group…", "Remove from group"); group header menu: Rename, Delete; drag is not required. Menu actions apply to the whole selection.
-- [ ] **Step 3: Manual check.** Select three chats with Shift-click, "New group…", name it; restart wu; the group persists.
+- [ ] **Step 3: Manual check.** Select three chats with Shift-click, "New group…", name it; restart woho; the group persists.
 - [ ] **Step 4:** Commit `feat(agent-chat): group chats in the list`.
 
 ### Task 35: Filters, mark as unread, tab status dot
@@ -725,20 +725,20 @@ pub(crate) fn sandbox_sections(response: &Value) -> Vec<DialogSection>;
 
 - [ ] **Step 1: Tests.** `history.rs`: `custom_title_line_is_appended_and_read_back` (the existing reader returns the new title). `session.rs`: `rename_updates_the_cli_transcript`; `reopen_closed_chat_restores_the_last_closed_tab`; `focus_input_toggles_between_editor_and_composer`. Keymap: `script/check-keymaps` passes.
 - [ ] **Step 2: Implement.** On Windows `ctrl-escape` is taken by the Start menu, so also bind `ctrl-alt-escape` there and say so in the action's doc comment.
-- [ ] **Step 3: Manual check.** Rename a chat in wu, run `claude --resume` in a terminal: the picker shows the new title.
+- [ ] **Step 3: Manual check.** Rename a chat in woho, run `claude --resume` in a terminal: the picker shows the new title.
 - [ ] **Step 4:** Commit `feat(agent-chat): sync chat titles with Claude Code and add chat shortcuts`.
 
 ### Task 37: Continue an interrupted turn after restart
 
 **Files:**
-- Modify: `crates/agent_chat/src/session.rs` (persist `interrupted_at: Option<i64>` in metadata when wu quits mid-turn), `crates/agent_harness/src/proto.rs` (`RunRequest.resume_interrupted: bool`), `crates/agent_harness/src/claude.rs:157-224`, settings
+- Modify: `crates/agent_chat/src/session.rs` (persist `interrupted_at: Option<i64>` in metadata when woho quits mid-turn), `crates/agent_harness/src/proto.rs` (`RunRequest.resume_interrupted: bool`), `crates/agent_harness/src/claude.rs:157-224`, settings
 
 **Interfaces:**
-- Produces: setting `continue_after_reload` (default true). When a chat that was working at quit is reopened within 10 minutes, wu starts a run with `resume` set, an empty prompt suppressed, and env `CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1`.
+- Produces: setting `continue_after_reload` (default true). When a chat that was working at quit is reopened within 10 minutes, woho starts a run with `resume` set, an empty prompt suppressed, and env `CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1`.
 
 - [ ] **Step 1: Probe.** `grep -o '.\{300\}CLAUDE_CODE_RESUME_INTERRUPTED_TURN.\{300\}' …/extension.js | head -3` to confirm how the extension starts that run (what, if anything, it writes to stdin) and the max-age variable's unit; mirror it.
 - [ ] **Step 2: Tests.** `interrupted_chat_resumes_once_within_the_window`; `older_interruptions_are_left_alone`; `setting_off_never_resumes`.
-- [ ] **Step 3: Implement**; manual check: start a long task, quit wu, reopen: the chat shows "Continuing…" and finishes.
+- [ ] **Step 3: Implement**; manual check: start a long task, quit woho, reopen: the chat shows "Continuing…" and finishes.
 - [ ] **Step 4:** Commit `feat(agent-chat): continue an interrupted turn after restart`.
 
 ---
@@ -776,8 +776,8 @@ pub(crate) fn sandbox_sections(response: &Value) -> Vec<DialogSection>;
 - Modify: `crates/agent_chat/src/agent_chat.rs`, keymaps (`AgentChat`: `ctrl-alt-f`), `crates/agent_chat/src/chat_view.rs`, `composer.rs`, `crates/agent_harness/src/claude.rs:157-224`, settings
 
 **Interfaces:**
-- Produces: action `agent_chat::ToggleFocusView` (flips `compact_transcript` in user settings and sends `apply_flag_settings{settings:{viewMode:"focus"|null}}` to live runs). New settings: `escape_stops` (true; Escape in the composer stops the running turn), `scroll_to_bottom_on_send` (true), `show_message_timestamps` (true), `context_usage_threshold` (50; the context chip is hidden below this percent), `spinner_verbs` (`{"mode":"append","verbs":[]}`; `mode` is `append` or `replace`), `environment_variables` (`[]` of `{name, value}`; added to the child env after wu's own), `process_wrapper` (unset; when set the wrapper is spawned with the `claude` path as its first argument), `allow_bypass_permissions` (**true**, see note).
-- Note: the extension hides Bypass unless `allowDangerouslySkipPermissions` is on. wu offers it today, so the wu default stays true to avoid removing a feature; turning it off hides `FullAccess` from the picker and from `default_permission`.
+- Produces: action `agent_chat::ToggleFocusView` (flips `compact_transcript` in user settings and sends `apply_flag_settings{settings:{viewMode:"focus"|null}}` to live runs). New settings: `escape_stops` (true; Escape in the composer stops the running turn), `scroll_to_bottom_on_send` (true), `show_message_timestamps` (true), `context_usage_threshold` (50; the context chip is hidden below this percent), `spinner_verbs` (`{"mode":"append","verbs":[]}`; `mode` is `append` or `replace`), `environment_variables` (`[]` of `{name, value}`; added to the child env after woho's own), `process_wrapper` (unset; when set the wrapper is spawned with the `claude` path as its first argument), `allow_bypass_permissions` (**true**, see note).
+- Note: the extension hides Bypass unless `allowDangerouslySkipPermissions` is on. woho offers it today, so the woho default stays true to avoid removing a feature; turning it off hides `FullAccess` from the picker and from `default_permission`.
 
 - [ ] **Step 1: Tests.** `toggle_focus_view_writes_the_setting_and_notifies_runs`; `escape_stops_only_when_enabled_and_working`; `context_chip_respects_the_threshold`; `claude.rs`: `user_environment_variables_are_applied_last`, `process_wrapper_receives_the_executable_first`; `bypass_is_hidden_when_not_allowed`; `spinner_verbs_append_and_replace`.
 - [ ] **Step 2: Implement** each with the Settings recipe; run the three translation tests.
@@ -786,15 +786,15 @@ pub(crate) fn sandbox_sections(response: &Value) -> Vec<DialogSection>;
 ### Task 41: Deep links
 
 **Files:**
-- Modify: `crates/wu/src/wu/open_listener.rs:45-171`, `crates/wu/src/main.rs:864-1014`, `crates/agent_chat/src/agent_chat.rs`
+- Modify: `crates/woho/src/woho/open_listener.rs:45-171`, `crates/woho/src/main.rs:864-1014`, `crates/agent_chat/src/agent_chat.rs`
 
 **Interfaces:**
-- Produces: `OpenRequestKind::AgentOpen { session: Option<String>, prompt: Option<String> }` for `wu://agent/open?session=<id>&prompt=<text>` and `OpenRequestKind::AgentInstallPlugin { plugin: String, marketplace: Option<String> }` for `wu://agent/install-plugin?plugin=…&marketplace=…`; `pub fn open_chat_from_link(session: Option<String>, prompt: Option<String>, window, cx)` in `agent_chat`.
+- Produces: `OpenRequestKind::AgentOpen { session: Option<String>, prompt: Option<String> }` for `woho://agent/open?session=<id>&prompt=<text>` and `OpenRequestKind::AgentInstallPlugin { plugin: String, marketplace: Option<String> }` for `woho://agent/install-plugin?plugin=…&marketplace=…`; `pub fn open_chat_from_link(session: Option<String>, prompt: Option<String>, window, cx)` in `agent_chat`.
 - Rules: `session` longer than 200 characters or containing `/`, `\`, `..` or NUL is rejected with a log line and nothing opens; `prompt` is percent-decoded and placed in the composer, never sent; install-plugin opens the Plugins dialog's install form prefilled and waits for the user to confirm.
 
 - [ ] **Step 1: Tests** (next to the parser tests at `open_listener.rs` ~1411): `parses_agent_open_with_both_parameters`; `open_link_validates_session_and_never_sends` (the four bad session forms are rejected; a valid link leaves the session idle with the draft set); `install_plugin_link_requires_confirmation`. Add the `Debug` arms.
-- [ ] **Step 2: Implement**; manual check from PowerShell: `Start-Process "wu://agent/open?prompt=review%20my%20changes"`: a new chat opens with the text waiting in the composer.
-- [ ] **Step 3:** Commit `feat(wu): open agent chats from wu:// links`.
+- [ ] **Step 2: Implement**; manual check from PowerShell: `Start-Process "woho://agent/open?prompt=review%20my%20changes"`: a new chat opens with the text waiting in the composer.
+- [ ] **Step 3:** Commit `feat(woho): open agent chats from woho:// links`.
 
 ### Task 42: Worktrees
 
@@ -835,7 +835,7 @@ pub(crate) fn sandbox_sections(response: &Value) -> Vec<DialogSection>;
 
 - [ ] **Step 1: Tests.** `remote_control_enable_shows_the_session_url` (fixture response with `session_url`); `remote_control_disable_clears_the_indicator`; `startup_toggle_applies_the_flag_setting` (`apply_flag_settings{settings:{remoteControlAtStartup:true}}`).
 - [ ] **Step 2: Implement**: `/remote-control` sends `remote_control{enabled:true,name:<chat title>}` and shows a small dialog with the URL (copy, open in browser) and a footer indicator; clicking it disables. The command menu's Settings section gets "Enable Remote Control for all sessions". Shown only when `initialize.remote_control_available`.
-- [ ] **Step 3: Manual check.** Enable it, open the URL on a phone, send a message there: it appears in the wu chat.
+- [ ] **Step 3: Manual check.** Enable it, open the URL on a phone, send a message there: it appears in the woho chat.
 - [ ] **Step 4:** Commit `feat(agent-chat): add Remote Control`.
 
 ### Task 45: Cloud sessions in "Continue Saved Chat"
@@ -861,26 +861,26 @@ Claude Code plugins ("mods") can draw into the host's UI: they replace or decora
 
 | Direction | subtype | fields | response |
 |---|---|---|---|
-| wu to CLI | `ui_attach` | `surface`, `client_id`, `viewport{columns,rows,isFullscreen}`, `answers:["ui_copy","ui_prompt_read","ui_prompt_fill","ui_prompt_suggest"]` | `surfaces[]` |
-| wu to CLI | `ui_detach` | `client_id` | `detached` |
-| wu to CLI | `ui_render` | `surface`, `client_id`, `component`, `instance_id`, `props`, `viewport?`, `content_rows?`, `keyed?` | `tree`, `props`, `rewritten`, `hooked`, `drawn_by[]` (keep at most 20) |
-| wu to CLI | `ui_press` | `surface`, `client_id`, `plugin`, `handle`, `key?`, `href?` | `handled`, `element?` |
-| wu to CLI | `ui_input` / `ui_select` | `surface`, `client_id`, `plugin`, `handle`, `value`, `kind?` (input only), `key?`, `component?`, `instance_id?` | `handled`, `element?`, `value?` |
-| wu to CLI | `ui_scroll` | `surface`, `client_id`, `component`, `instance_id`, `offset`, `by`, `body_rows`, `content_rows`, `pointer?`, `keyed?` | `moved`, `offset`, `deny?`, `follow_end?` |
-| wu to CLI | `ui_focus` | `surface`, `client_id`, `component`, `instance_id`, `is_held`, `element?`, `by?` | `moved`, `element{plugin,key}` |
-| wu to CLI | `ui_panes` | `client_id` | `panes[{id,plugin,title,close_on_escape?,hold_toasts?,background_color?,rows?,columns?}]`, `shown_id`, `focused_id`, `focus_requested_id` |
-| wu to CLI | `ui_pane_show` / `ui_pane_focus` | `id`, `surface`, `client_id` | `shown_id` / `focused_id` |
-| wu to CLI | `ui_close` | `id`, `client_id` | `closed` |
-| CLI to wu (control request) | `ui_copy` | `text` | `{copied}` |
-| CLI to wu (control request) | `ui_prompt_read` | none | `{text,cursor}` (text at most 1,000,000 chars) |
-| CLI to wu (control request) | `ui_prompt_fill` | `text`, `mode` | `{filled}` |
-| CLI to wu (control request) | `ui_prompt_suggest` | `text` | `{shown}` |
-| CLI to wu (system frame) | `ui_toast` | `plugin`, `text`, `timeout_ms` | - |
-| CLI to wu (system frame) | `ui_status` | `plugin`, `text` or null (null clears) | - |
-| CLI to wu (system frame) | `ui_log` | `plugin`, `text` | - |
-| CLI to wu (system frame) | `ui_invalidate` | `instances[{surface,component,instance_id}]` (absent = everything) | - |
-| CLI to wu (system frame) | `ui_panes` | the roster above | - |
-| CLI to wu (system frame) | `ui_scroll`, `ui_focus`, `ui_placed` | `client_id`, `component`, `instance_id`, `offset`, `follow_end?` (scroll) | - |
+| woho to CLI | `ui_attach` | `surface`, `client_id`, `viewport{columns,rows,isFullscreen}`, `answers:["ui_copy","ui_prompt_read","ui_prompt_fill","ui_prompt_suggest"]` | `surfaces[]` |
+| woho to CLI | `ui_detach` | `client_id` | `detached` |
+| woho to CLI | `ui_render` | `surface`, `client_id`, `component`, `instance_id`, `props`, `viewport?`, `content_rows?`, `keyed?` | `tree`, `props`, `rewritten`, `hooked`, `drawn_by[]` (keep at most 20) |
+| woho to CLI | `ui_press` | `surface`, `client_id`, `plugin`, `handle`, `key?`, `href?` | `handled`, `element?` |
+| woho to CLI | `ui_input` / `ui_select` | `surface`, `client_id`, `plugin`, `handle`, `value`, `kind?` (input only), `key?`, `component?`, `instance_id?` | `handled`, `element?`, `value?` |
+| woho to CLI | `ui_scroll` | `surface`, `client_id`, `component`, `instance_id`, `offset`, `by`, `body_rows`, `content_rows`, `pointer?`, `keyed?` | `moved`, `offset`, `deny?`, `follow_end?` |
+| woho to CLI | `ui_focus` | `surface`, `client_id`, `component`, `instance_id`, `is_held`, `element?`, `by?` | `moved`, `element{plugin,key}` |
+| woho to CLI | `ui_panes` | `client_id` | `panes[{id,plugin,title,close_on_escape?,hold_toasts?,background_color?,rows?,columns?}]`, `shown_id`, `focused_id`, `focus_requested_id` |
+| woho to CLI | `ui_pane_show` / `ui_pane_focus` | `id`, `surface`, `client_id` | `shown_id` / `focused_id` |
+| woho to CLI | `ui_close` | `id`, `client_id` | `closed` |
+| CLI to woho (control request) | `ui_copy` | `text` | `{copied}` |
+| CLI to woho (control request) | `ui_prompt_read` | none | `{text,cursor}` (text at most 1,000,000 chars) |
+| CLI to woho (control request) | `ui_prompt_fill` | `text`, `mode` | `{filled}` |
+| CLI to woho (control request) | `ui_prompt_suggest` | `text` | `{shown}` |
+| CLI to woho (system frame) | `ui_toast` | `plugin`, `text`, `timeout_ms` | - |
+| CLI to woho (system frame) | `ui_status` | `plugin`, `text` or null (null clears) | - |
+| CLI to woho (system frame) | `ui_log` | `plugin`, `text` | - |
+| CLI to woho (system frame) | `ui_invalidate` | `instances[{surface,component,instance_id}]` (absent = everything) | - |
+| CLI to woho (system frame) | `ui_panes` | the roster above | - |
+| CLI to woho (system frame) | `ui_scroll`, `ui_focus`, `ui_placed` | `client_id`, `component`, `instance_id`, `offset`, `follow_end?` (scroll) | - |
 
 Component names the extension asks for: `AbovePrompt`, `AgentRow`, `AskUserQuestion`, `AssistantMessage`, `CommandOutput`, `Pane`, `Spinner`, `ToolGroup`, `ToolResult`, `ToolUse`, `UserMessage`. Drawing is offered only when the `system init` frame's `capabilities` say so. Request timeout 30 s; a prompt read or fill that takes over 4.5 s answers with an empty result.
 
@@ -893,9 +893,9 @@ Two things could not be read from the minified code and must be recorded before 
 - Modify: none in product code (a temporary debug action is added and removed inside this task)
 
 - [ ] **Step 1: Probe the code.** `grep -o 'noteCapabilities(e){.\{500\}' ~/.vscode/extensions/anthropic.claude-code-2.1.331-win32-x64/extension.js` and write the capability string that turns drawing on into the README. Then read `claude plugin init --help` and the installed `plugin-authoring` skill (`claude plugin list` shows where skills live) for the documented element kinds.
-- [ ] **Step 2: Make a test plugin.** `claude plugin init wu-draw-test` and give it the smallest mod that (a) decorates `ToolUse` with one text line and one button, (b) opens one pane with a text, an input and a select, (c) sets a status and fires a toast. Keep it under `~/.claude/skills/wu-draw-test/`; it is test equipment, not part of the repo.
-- [ ] **Step 3: Record.** From a temporary debug action in the dev app, on a live Claude chat send `ui_attach` with `surface: "wu"`, then `ui_render` for `ToolUse` and `Pane`, then `ui_panes`; save each raw response as a fixture and save the `system init` frame's `capabilities`.
-- [ ] **Step 4: Decision gate.** If `ui_attach` with `surface: "wu"` is refused or returns no surfaces, **stop and ask the user**: the only other route is announcing wu as `"vscode"`, which the Global Constraints forbid without their say-so. Record the answer in the README.
+- [ ] **Step 2: Make a test plugin.** `claude plugin init woho-draw-test` and give it the smallest mod that (a) decorates `ToolUse` with one text line and one button, (b) opens one pane with a text, an input and a select, (c) sets a status and fires a toast. Keep it under `~/.claude/skills/woho-draw-test/`; it is test equipment, not part of the repo.
+- [ ] **Step 3: Record.** From a temporary debug action in the dev app, on a live Claude chat send `ui_attach` with `surface: "woho"`, then `ui_render` for `ToolUse` and `Pane`, then `ui_panes`; save each raw response as a fixture and save the `system init` frame's `capabilities`.
+- [ ] **Step 4: Decision gate.** If `ui_attach` with `surface: "woho"` is refused or returns no surfaces, **stop and ask the user**: the only other route is announcing woho as `"vscode"`, which the Global Constraints forbid without their say-so. Record the answer in the README.
 - [ ] **Step 5:** Write, in the README, the tree grammar actually observed (node kinds, their fields, where `plugin`, `handle`, `key` and `href` appear) and remove the debug action. Commit `test(agent-chat): record Claude plugin drawing fixtures`.
 
 ### Task 47: Tree model, attach lifecycle and events
@@ -908,7 +908,7 @@ Two things could not be read from the minified code and must be recorded before 
 - Consumes: `AgentSession::control` (Task 2), fixtures (Task 46).
 - Produces:
 ```rust
-pub(crate) const SURFACE: &str = "wu"; // or the value settled in Task 46
+pub(crate) const SURFACE: &str = "woho"; // or the value settled in Task 46
 pub(crate) enum UiNode { Text { text: SharedString, style: TextStyleHint }, Button { label: SharedString, target: Target }, Link { label: SharedString, href: String, target: Target }, Input { value: String, kind: Option<String>, target: Target }, Select { value: String, options: Vec<SharedString>, target: Target }, Image { source: String }, Progress { fraction: Option<f32> }, Scroll { children: Vec<UiNode>, offset: u32 }, Group { children: Vec<UiNode>, horizontal: bool }, Unknown { kind: String, text: String } }
 pub(crate) struct Target { pub plugin: String, pub handle: String, pub key: Option<String> }
 pub(crate) fn parse_tree(tree: &serde_json::Value) -> UiNode; // never fails: unknown kinds become Unknown with their text content; depth capped at 64, node count at 5,000
@@ -926,7 +926,7 @@ impl PluginUi {
 - The exact `UiNode` variants follow the grammar recorded in Task 46; adjust the enum to it and keep `Unknown` as the catch-all.
 - `ui_invalidate` drops the listed cache entries (all when `instances` is absent); `ui_status` with null text removes that plugin's status; toasts keep the newest 5 and expire after `timeout_ms`.
 
-- [ ] **Step 1: Tests.** `parse_tree_reads_the_recorded_fixtures` (the `render-tool-use.json` tree yields one `Text` and one `Button` whose `target.plugin == "wu-draw-test"`); `unknown_node_kinds_become_text_not_errors`; `oversized_and_deeply_nested_trees_are_capped` (a 10,000-node tree parses to at most 5,000 nodes, depth 200 stops at 64, no panic, no stack overflow); `not_available_without_the_capability`; `invalidate_drops_only_listed_instances`; `status_null_clears_and_toasts_expire`; `normalize.rs`: `ui_frames_become_plugin_ui_events`; `tests/claude.rs` scenario `ui-host`: `ui_copy` is answered `{"copied":true}` and `ui_prompt_read` returns the composer text with a cursor inside its length; a slow host answers `{}` after 4.5 s.
+- [ ] **Step 1: Tests.** `parse_tree_reads_the_recorded_fixtures` (the `render-tool-use.json` tree yields one `Text` and one `Button` whose `target.plugin == "woho-draw-test"`); `unknown_node_kinds_become_text_not_errors`; `oversized_and_deeply_nested_trees_are_capped` (a 10,000-node tree parses to at most 5,000 nodes, depth 200 stops at 64, no panic, no stack overflow); `not_available_without_the_capability`; `invalidate_drops_only_listed_instances`; `status_null_clears_and_toasts_expire`; `normalize.rs`: `ui_frames_become_plugin_ui_events`; `tests/claude.rs` scenario `ui-host`: `ui_copy` is answered `{"copied":true}` and `ui_prompt_read` returns the composer text with a cursor inside its length; a slow host answers `{}` after 4.5 s.
 - [ ] **Step 2: Implement.** `ChatView` attaches when it becomes visible on a session whose capabilities allow it and detaches when hidden or dropped; nothing is sent to sessions without the capability or to other agents.
 - [ ] **Step 3: Verify.** `cargo test -p agent_chat plugin_ui` and `cargo test -p agent_harness ui_`. Expected: PASS.
 - [ ] **Step 4:** Commit `feat(agent-chat): attach to Claude plugin drawing and model its trees`.
@@ -939,12 +939,12 @@ impl PluginUi {
 **Interfaces:**
 - Consumes: `PluginUi::render`, `UiNode`, `Target`.
 - Produces: `pub(crate) fn render_node(node: &UiNode, on_action: Rc<dyn Fn(UiAction, &mut Window, &mut App)>, cx: &App) -> AnyElement`; `pub(crate) enum UiAction { Press { target: Target, href: Option<String> }, Input { target: Target, value: String, kind: Option<String> }, Select { target: Target, value: String } }` mapped to `ui_press`, `ui_input`, `ui_select`.
-- Components wired, with their `instance_id`: `ToolUse` and `ToolResult` (tool id), `ToolGroup` (first tool id of a folded group), `UserMessage` and `AssistantMessage` (entry index as string), `CommandOutput` (entry index), `Spinner` (`"spinner"`), `AgentRow` (task id), `AskUserQuestion` (question id), `AbovePrompt` (`"above-prompt"`). `props` carries what wu already shows for that row (tool name and input, text, status).
-- Rule: when `hooked` is false the row renders exactly as today and no label is shown. When a plugin drew or rewrote it, the row shows the tree and a muted caption "From the {plugin} plugin" (several: "From the {a} and {b} plugins"). Plugin text is rendered as plain text, never as markdown or links unless the node is a `Link`; a `Link` or a press with `href` opens only `http`/`https` URLs, after the same confirmation wu uses for links in replies.
+- Components wired, with their `instance_id`: `ToolUse` and `ToolResult` (tool id), `ToolGroup` (first tool id of a folded group), `UserMessage` and `AssistantMessage` (entry index as string), `CommandOutput` (entry index), `Spinner` (`"spinner"`), `AgentRow` (task id), `AskUserQuestion` (question id), `AbovePrompt` (`"above-prompt"`). `props` carries what woho already shows for that row (tool name and input, text, status).
+- Rule: when `hooked` is false the row renders exactly as today and no label is shown. When a plugin drew or rewrote it, the row shows the tree and a muted caption "From the {plugin} plugin" (several: "From the {a} and {b} plugins"). Plugin text is rendered as plain text, never as markdown or links unless the node is a `Link`; a `Link` or a press with `href` opens only `http`/`https` URLs, after the same confirmation woho uses for links in replies.
 
-- [ ] **Step 1: Tests.** `unhooked_rows_render_unchanged` (snapshot of `summarize` output equal with and without `PluginUi`); `hooked_tool_row_shows_the_tree_and_the_plugin_caption`; `pressing_a_button_sends_ui_press_with_its_target`; `typing_in_an_input_sends_ui_input_and_applies_the_returned_value`; `non_http_hrefs_are_not_opened` (`file:`, `javascript:`, `wu:` are ignored); `status_text_shows_in_the_footer_and_clears_on_null`; `toast_shows_then_expires`.
+- [ ] **Step 1: Tests.** `unhooked_rows_render_unchanged` (snapshot of `summarize` output equal with and without `PluginUi`); `hooked_tool_row_shows_the_tree_and_the_plugin_caption`; `pressing_a_button_sends_ui_press_with_its_target`; `typing_in_an_input_sends_ui_input_and_applies_the_returned_value`; `non_http_hrefs_are_not_opened` (`file:`, `javascript:`, `woho:` are ignored); `status_text_shows_in_the_footer_and_clears_on_null`; `toast_shows_then_expires`.
 - [ ] **Step 2: Implement.** Render requests are made only for rows in view; a pending render shows the normal row, then swaps in place (no height jump: reserve the previous height until the tree arrives).
-- [ ] **Step 3: Manual check.** With `wu-draw-test` enabled, ask Claude to run `ls`. Expected: the Bash row shows the plugin's line and button with "From the wu-draw-test plugin"; clicking the button triggers the plugin's handler (visible as its toast); disabling the plugin in `/plugins` returns the row to normal after the reload.
+- [ ] **Step 3: Manual check.** With `woho-draw-test` enabled, ask Claude to run `ls`. Expected: the Bash row shows the plugin's line and button with "From the woho-draw-test plugin"; clicking the button triggers the plugin's handler (visible as its toast); disabling the plugin in `/plugins` returns the row to normal after the reload.
 - [ ] **Step 4:** Commit `feat(agent-chat): render plugin-drawn rows`.
 
 ### Task 49: Plugin panes
@@ -968,7 +968,7 @@ impl PluginUi {
 ### Task 50: Parity walkthrough
 
 - [ ] **Step 1:** Run the whole suite: `cargo test -p agent_harness`, `cargo test -p agent_chat`, `cargo test -p i18n`, `cargo test -p settings --lib`, `cargo test -p settings_ui --lib`, `./script/clippy -p agent_harness`, `./script/clippy -p agent_chat`, `script/check-keymaps`. Expected: all pass.
-- [ ] **Step 2:** Build and run the dev app (`cargo run -p wu`). Walk the Parity Matrix top to bottom with VS Code open beside it on the same project, performing each row in both. Mark each row Pass or Fail in a copy of the matrix in the commit message body.
+- [ ] **Step 2:** Build and run the dev app (`cargo run -p woho`). Walk the Parity Matrix top to bottom with VS Code open beside it on the same project, performing each row in both. Mark each row Pass or Fail in a copy of the matrix in the commit message body.
 - [ ] **Step 3:** For each Fail, open a follow-up task in this file under a new "Follow-ups" heading with the observed difference. Do not mark the plan complete while a row fails without a follow-up.
 - [ ] **Step 4:** Update `context/features/` with one short note per new area (permissions and plans, edit review, checkpoints, editor context, IDE server, dialogs) following the existing frontmatter convention, and remove the resolved "Open" item from `context/features/background-tasks.md`. Commit `docs(context): describe Claude parity features`.
 
@@ -976,7 +976,7 @@ impl PluginUi {
 
 ## Parity Matrix
 
-| Extension feature | wu before | Task |
+| Extension feature | woho before | Task |
 |---|---|---|
 | Permission modes Manual / Edit automatically / Auto / Bypass | present | - |
 | Plan mode, plan review, comments, `/plan`, `/plan open` | absent | 5, 6, 7 |
@@ -1027,9 +1027,9 @@ impl PluginUi {
 | Extension feature | Why it is not planned here |
 |---|---|
 | LaTeX math rendering | GPUI has no math layout; needs a new typesetting dependency. That is a dependency decision for the user, then its own plan. |
-| "Add Cell to Chat", `executeCode`, notebook autosave rules | wu has no notebook editor. Only the `NotebookEdit` row display is covered (Task 43). |
-| Agent chats in remote (SSH) projects | Needs the CLI to run on the remote host through wu's remote server; a separate architecture change. |
+| "Add Cell to Chat", `executeCode`, notebook autosave rules | woho has no notebook editor. Only the `NotebookEdit` row display is covered (Task 43). |
+| Agent chats in remote (SSH) projects | Needs the CLI to run on the remote host through woho's remote server; a separate architecture change. |
 | Screen reader announcements | GPUI exposes no accessibility tree on Windows today. "Focus last message" is covered (Task 36). |
 | Onboarding checklist and walkthrough, `hideOnboarding` | Content and product decisions, not protocol work. |
-| `lockEditorGroups`, `preferredLocation`, `usePythonEnvironment`, Open VSX / dev container notes, `disableLoginPrompt`, cloud gateway sign-in | VS Code specific, or already covered by wu's own docking settings (`dock`, `chat_panel_dock`). |
+| `lockEditorGroups`, `preferredLocation`, `usePythonEnvironment`, Open VSX / dev container notes, `disableLoginPrompt`, cloud gateway sign-in | VS Code specific, or already covered by woho's own docking settings (`dock`, `chat_panel_dock`). |
 | `/workflows`, "Let Claude wait for a subagent" | Not dissected; add after Task 39 if the walkthrough in Task 50 shows a gap. |
