@@ -10,7 +10,7 @@
 
 ---
 
-Wu 是一款用 Rust 编写的快速原生代码编辑器，界面简洁现代，并内置了编程智能体。名字来自[无为](https://zh.wikipedia.org/wiki/无为)：不费力的行动。Wu 是 [Zed](https://github.com/zed-industries/zed) 的分支，但已经和它有了很大的不同。
+Wu 是一款用 Rust 编写的快速原生代码编辑器，界面简洁现代，并内置了编程智能体。名字来自[无为](https://zh.wikipedia.org/wiki/无为)：不费力的行动。Wu 是 [dstrml/wu](https://github.com/dstrml/wu) 的硬分支（后者本身是 [Zed](https://github.com/zed-industries/zed) 的分支），现在由 [Sander972](https://github.com/Sander972) 独立开发。
 
 ## 功能
 
@@ -58,6 +58,14 @@ Wu 的构建方式和 Zed 一样。请看 [Zed 开发文档](https://zed.dev/doc
 
 Wu 采用 GPL-3.0-or-later 许可证，标注的部分采用 Apache-2.0。请看 [LICENSE-GPL](./LICENSE-GPL) 和 [LICENSE-APACHE](./LICENSE-APACHE)。
 
+- 版权所有 © Zed Industries, Inc.（Zed 原始代码）
+- 版权所有 © Farshed / [dstrml](https://github.com/dstrml)（Wu 原始代码）
+- 版权所有 © 2026 Sander972（本分支中的修改和新增内容）
+
+本分支中的所有修改和新增内容都采用与其所属代码相同的许可证发布：GPL-3.0-or-later，标注的组件采用 Apache-2.0。谁改了什么，完整记录都在 git 历史中。
+
 ## 致谢
 
-感谢 Zed 团队打造了这样出色的编辑器，并把它开源。没有他们的工作，就不会有 Wu。
+非常感谢 [dstrml](https://github.com/dstrml) 创造了 Wu，并为它付出了大量心血。本分支正是建立在这些工作之上。
+
+也感谢 Zed 团队打造了这样出色的编辑器，并把它开源。没有他们的工作，就不会有 Wu。

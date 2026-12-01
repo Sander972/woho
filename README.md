@@ -10,7 +10,7 @@
 
 ---
 
-Wu is a fast, native code editor written in Rust, with a clean, modern design and coding agents built in. The name comes from [wu wei](https://en.wikipedia.org/wiki/Wu_wei): effortless action. Wu is a fork of [Zed](https://github.com/zed-industries/zed) but diverges heavily from it.
+Wu is a fast, native code editor written in Rust, with a clean, modern design and coding agents built in. The name comes from [wu wei](https://en.wikipedia.org/wiki/Wu_wei): effortless action. Wu is a hard fork of [dstrml/wu](https://github.com/dstrml/wu), itself a fork of [Zed](https://github.com/zed-industries/zed), and is now developed independently by [Sander972](https://github.com/Sander972).
 
 ## Features
 
@@ -58,6 +58,14 @@ Wu builds the same way Zed does. See the [Zed development docs](https://zed.dev/
 
 Wu is licensed under GPL-3.0-or-later with Apache-2.0 components where marked. See [LICENSE-GPL](./LICENSE-GPL) and [LICENSE-APACHE](./LICENSE-APACHE).
 
+- Copyright © Zed Industries, Inc. (original Zed code)
+- Copyright © Farshed / [dstrml](https://github.com/dstrml) (original Wu code)
+- Copyright © 2026 Sander972 (modifications and additions in this fork)
+
+All modifications and additions made in this fork are released under the same licenses as the code they belong to: GPL-3.0-or-later, or Apache-2.0 for components marked as such. The full history of who changed what is in the git log.
+
 ## Acknowledgements
 
-Thanks to the Zed team for building an excellent editor and releasing it as open source. Wu would not exist without their work.
+A big thank you to [dstrml](https://github.com/dstrml) for creating Wu and for all the hard work that went into it. This fork builds directly on that work.
+
+Thanks also to the Zed team for building an excellent editor and releasing it as open source. Wu would not exist without their work.

@@ -2,7 +2,7 @@
 AppId={#AppId}
 AppName={#AppName}
 AppVerName={#AppDisplayName}
-AppPublisher=Farshed
+AppPublisher=Sander972
 AppPublisherURL=https://github.com/dstrml/wu
 AppSupportURL=https://github.com/dstrml/wu/issues
 AppUpdatesURL=https://github.com/dstrml/wu/releases
