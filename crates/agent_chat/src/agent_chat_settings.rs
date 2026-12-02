@@ -162,7 +162,7 @@ impl Settings for AgentChatSettings {
             continue_after_reload: content.continue_after_reload.unwrap_or(true),
             prevent_idle_sleep: content.prevent_idle_sleep.unwrap_or(true),
             claude_in_chrome: content.claude_in_chrome.unwrap_or(true),
-            prompt_suggestions: content.prompt_suggestions.unwrap_or(true),
+            prompt_suggestions: content.prompt_suggestions.unwrap_or(false),
             autosave: content.autosave.unwrap_or(true),
             attach_selection: content.attach_selection.unwrap_or(true),
             attach_open_file: content.attach_open_file.unwrap_or(true),

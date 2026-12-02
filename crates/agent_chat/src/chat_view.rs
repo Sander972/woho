@@ -6360,6 +6360,11 @@ mod tests {
         cx.update(|cx| {
             workspace::AppState::test(cx);
             editor::init(cx);
+            <settings::SettingsStore as gpui::UpdateGlobal>::update_global(cx, |store, cx| {
+                store.update_user_settings(cx, |content| {
+                    content.agent_chat.get_or_insert_default().prompt_suggestions = Some(true);
+                })
+            });
         });
         bind_composer_keys(cx);
         let directory = tempfile::tempdir().expect("temporary directory");

@@ -1189,7 +1189,7 @@ pub struct AgentChatSettingsContent {
     pub claude_in_chrome: Option<bool>,
     /// Show the next prompt Claude Code suggests in the empty message box after each turn; Tab accepts it.
     ///
-    /// Default: true
+    /// Default: false
     pub prompt_suggestions: Option<bool>,
     /// Save unsaved changes in an open file before Claude Code reads or edits it.
     ///
