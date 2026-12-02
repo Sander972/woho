@@ -3487,7 +3487,7 @@ fn window_and_layout_page() -> SettingsPage {
         ]
     }
 
-    fn status_bar_section() -> [SettingsPageItem; 14] {
+    fn status_bar_section() -> [SettingsPageItem; 15] {
         [
             SettingsPageItem::SectionHeader(n!("Bottom Bar (Status Bar)")),
             SettingsPageItem::SettingItem(SettingItem {
@@ -3668,6 +3668,24 @@ fn window_and_layout_page() -> SettingsPage {
                     pick: |settings_content| settings_content.debugger.as_ref()?.button.as_ref(),
                     write: |settings_content, value, _| {
                         settings_content.debugger.get_or_insert_default().button = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: n!("Language Server Button"),
+                description: n!("Show the language server button in the status bar."),
+                field: Box::new(SettingField {
+                    json_path: Some("global_lsp_settings.button"),
+                    pick: |settings_content| {
+                        settings_content.global_lsp_settings.as_ref()?.button.as_ref()
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content
+                            .global_lsp_settings
+                            .get_or_insert_default()
+                            .button = value;
                     },
                 }),
                 metadata: None,
