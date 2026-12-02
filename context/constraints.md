@@ -14,6 +14,7 @@ Rules that tests or the user enforce. Pitfalls and workarounds are in [[known-is
 - Settings schema doc comments (the `///` on `*SettingsContent` fields, including the `Default:` line) go in `assets/locales/zh-CN/schema/settings.json`, keyed by the exact rendered description. Enforced by `test_schema_descriptions_are_translated_to_simplified_chinese` (`cargo test -p settings --lib`), which also fails on stale keys.
 - `t!(...)` strings go in the calling crate's file, `assets/locales/zh-CN/strings/<crate>.json` (for example `woho.json` for `crates/woho`). Each crate needs `use i18n::t;`.
 - The files are key-sorted. Insert new keys in sorted position.
+- The `Default:` line is part of the key: changing a setting's default (e.g. `/// Default: true` → `false`) means updating the zh-CN key and its `默认值：` text too.
 - `strings/*.json` also fail on stale keys: `simplified_chinese_strings_are_complete_and_consistent` (`cargo test -p i18n`) reports every key no `t!`/`n!` call uses. When renaming a string (e.g. "Status Bar" → "Bottom Bar (Status Bar)"), delete the old key. Contextual `tc!("setting value", "X")` keys are stored as `"setting value|X"`, separate from plain `"X"`.
 
 ## Format only the files you touched
@@ -24,6 +25,15 @@ Rules that tests or the user enforce. Pitfalls and workarounds are in [[known-is
 ## `release.yml` needs the remote-server artifacts
 
 - The `bundle_mac`, `bundle_linux` and `bundle_windows` jobs upload `target/woho-remote-server-<os>-<arch>.gz` with `if-no-files-found: error`. Since the bundle scripts build `remote_server` only on request, CI must keep passing `-r` / `--remote-server` / `-RemoteServer`. Details: [[linux-build]], [[windows-build]].
+
+## Keep the upstream copyright and credit
+
+- Woho is a GPL hard fork ([[ADR-001-woho-hard-fork]]): the README credit to dstrml and Zed, the `Copyright © Zed Industries` / `Farshed` lines, and the `LegalCopyright` in `crates/windows_resources/src/windows_resources.rs` must stay. Add Sander972 next to them, never in place of them.
+- Don't rewrite git history to change authors.
+
+## Release asset names must match the auto-updater
+
+- `crates/auto_update/src/auto_update.rs` downloads `Woho-<arch>.dmg`, `woho-linux-<arch>.tar.gz`, `Woho-<arch>.exe` and `woho-remote-server-<os>-<arch>.gz` from `v<version>` releases on Sander972/woho. Files from the local `build-*` wrappers carry `-stable`/`-dev` (and on Windows the version) suffixes: rename them back before attaching them to a GitHub release.
 
 ## Workflow preference
 

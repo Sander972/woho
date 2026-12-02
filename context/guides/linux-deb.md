@@ -28,7 +28,8 @@ script/bundle-deb --channel stable    # 'woho' package
 - Output: `target/release/<package>_<version>_<distro>_<arch>.deb` (e.g. `woho-dev_1.5.0~dev.20261125103000.g53764b7-1_ubuntu26.04_amd64.deb`). `<distro>` is `ID` + `VERSION_ID` from the build system's `/etc/os-release`: the oldest release the package installs on. It is only in the file name, not in the package version.
 - Runs a full release build (`bundle-linux`), so the first run is long.
 - `--skip-build` repackages the existing `target/release/woho-linux-<arch>.tar.gz` without recompiling. Only use it when that tarball was built by `bundle-deb` (see auto-update below).
-- `--revision <n>` bumps the Debian revision; `--maintainer "Name <mail>"` overrides the default taken from `git config`.
+- `--revision <n>` bumps the Debian revision; `--maintainer "Name <mail>"` overrides the default taken from `git config`. In a fresh WSL clone ([[linux-build]]) git has no name/email, so the default becomes `Woho builder <woho@localhost>`: pass `--maintainer`.
+- First stable package, 2026-12-01: `woho_1.5.1-1_ubuntu26.04_amd64.deb` (43.5 MB), built in WSL Ubuntu 26.04, so it needs `libc6 (>= 2.43)`.
 
 ## Channel, package name and version
 

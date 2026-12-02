@@ -8,6 +8,8 @@ tags: [windows, build, inno-setup]
 
 Ways to verify build/installer changes without a full `build-stable.ps1` run (~35 min). Pitfalls: [[known-issues]].
 
+`build-stable.ps1` writes `target/Woho-x86_64-stable-<version>.exe` (version read from `crates/woho/Cargo.toml`), e.g. `Woho-x86_64-stable-1.5.1.exe`. Run it with pwsh 7: `"$LOCALAPPDATA/Microsoft/WindowsApps/pwsh.exe" -NoProfile -ExecutionPolicy Bypass -File build-stable.ps1`.
+
 ## Linker flags go in `build.rs`, not `.cargo/config.toml`
 
 - Changing `rustflags` invalidates every crate (full ~18 min rebuild). A `cargo:rustc-link-arg=...` in the binary's `build.rs` only re-runs that build script and relinks.
@@ -62,7 +64,7 @@ MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" 'C:\path\to\wo
   "/dOutputDir=$(cygpath -w "$TEMP/isccout")" /dAppxFullName=Sander972.Woho_1.0.0.0_neutral__zv396bnrnyk7p \
   /dAppDisplayName=Woho /dAppExeName=Woho /dAppName=Woho /dAppUserId=Sander972.Woho /dAppSetupName=Woho-x86_64 \
   /dAppMutex=Woho-Editor-Stable-Instance-Mutex '/dSourceDir=C:\path\to\woho' /dRegValueName=Woho \
-  /dOldAppId=2DB0DA96-CA55-49BB-AF4F-64AF36A86712 '/dResourcesDir=C:\path\to\woho\inno\x86_64' /dVersion=1.5.0
+  /dOldAppId=2DB0DA96-CA55-49BB-AF4F-64AF36A86712 '/dResourcesDir=C:\path\to\woho\inno\x86_64' /dVersion=1.5.1
 ```
 
 Write to a temp `OutputDir` so the real `target/Woho-x86_64.exe` is not overwritten.

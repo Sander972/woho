@@ -23,7 +23,11 @@ The slash commands that open settings-style screens in the Claude Code extension
 - `HIDDEN_COMMANDS` is inverted from what the plan said. It hides the CLI's built-in commands from the menu, and a visible CLI command with the same name as a native `AppCommand` would push woho's command to `/woho:<name>`. So every native command name must be IN `HIDDEN_COMMANDS` (kept alphabetical), enforced by the `claude_never_shadows_a_woho_command` test and `every_native_command_owns_its_name`. Hiding a name the CLI lacks is harmless, and user-defined commands still show.
 - The output style picker needs a live run (it applies `outputStyle` with `apply_flag_settings`), so without one it is disabled with a note instead of persisting through `--settings`.
 - MCP add and remove follow the extension's argv (`--scope s --transport t -- name target...`, stdio commands split on whitespace). Authenticate and Reconnect are offered only with a live run.
-- With Thinking on or unset woho forces `alwaysThinkingEnabled: true` in the flag settings, overriding a user's `~/.claude` value of false, so the picker's default is truthful.
+- Thinking (changed 2026-12-01; before, an unset picker forced `alwaysThinkingEnabled: true` and overrode a user's `false`):
+  - Unset picker: woho sends no thinking flag, so the CLI applies its own settings layers. `thinking_choice` in `crates/agent_harness/src/claude.rs` returns `None`.
+  - Picked On/Off: wins over the user's settings, through `alwaysThinkingEnabled: true` in `--settings` or `--thinking=disabled`, and mid-chat through `set_max_thinking_tokens`.
+  - The picker's default display follows `alwaysThinkingEnabled` in `<CLAUDE_CONFIG_DIR or ~/.claude>/settings.json` (`user_thinks_by_default` in `claude/catalog.rs`). Shortcut: project and managed settings are ignored for the display.
+  - Why: the user's `~/.claude/settings.json` has `alwaysThinkingEnabled: false`, and woho silently turned thinking back on, adding token usage. See [[claude-token-usage]].
 
 ## Limits
 

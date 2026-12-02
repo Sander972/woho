@@ -29,6 +29,7 @@ The bottom bar's item order can be configured with `status_bar.left_items` / `st
 
 - Sections, in order: "Side Bar (Activity Bar)", "Top Bar (Title Bar)", "Bottom Bar (Status Bar)". The user wants the user-facing name first and the settings.json name in parentheses.
 - "Project Panel Button" lives in the Side Bar section: with the activity bar on, left/right dock buttons render there (`dock.rs` returns an empty bar for non-bottom docks). Terminal and Debugger buttons stay under Bottom Bar because those panels dock at the bottom by default.
+- The Bottom Bar section also lists buttons whose setting lives under another key: `terminal.button`, `diagnostics.button`, `debugger.button`, and `global_lsp_settings.button` ("Language Server Button", added 2026-12-02).
 - The order lists use `.unimplemented()`, which shows an "Edit in settings.json" button. A drag-to-reorder UI was deliberately skipped.
 
 ## Rendering rules
@@ -39,6 +40,8 @@ The bottom bar's item order can be configured with `status_bar.left_items` / `st
 ## Pitfalls when adding a status bar setting
 
 - Add the field to `StatusBarSettingsContent`, `StatusBarSettings` (`workspace_settings.rs`), `assets/settings/default.json`, **and** the struct initializer in `crates/settings/src/vscode_import.rs` (otherwise E0063).
+- First check whether a `<feature>.button` setting already exists (the LSP button already had `global_lsp_settings.button`, honored by `lsp_button.rs` and its "Hide Button" menu); if so, only add the settings UI item.
+- Settings UI: add a `SettingItem` in `status_bar_section()` (`crates/settings_ui/src/page_data.rs`) and bump the `[SettingsPageItem; N]` return array size.
 - Add zh-CN translations, see [[constraints]].
 
 ## Edge cases
