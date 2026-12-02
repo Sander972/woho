@@ -1,3 +1,12 @@
+---
+type: state
+status: archived
+tags:
+  - archive
+---
+
+> Archived 2026-12-02. Historical record; durable facts moved to [[current-state]], [[known-issues]], [[dependency-upgrades]] and `context/features/`. The `dep-upgrade` worktree and the `origin`/`upstream` remotes no longer exist.
+
 # Claude VS Code parity: hand-off
 
 Status on 2026-11-27. Plan: `docs/superpowers/plans/2026-11-25-claude-vscode-parity.md` (50 tasks). Executor ledger (git-ignored, the detailed record of every review, ruling and deferred finding): `.superpowers/sdd/2026-11-25-claude-vscode-parity/progress.md`.

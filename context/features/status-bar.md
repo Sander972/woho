@@ -7,7 +7,7 @@ tags: [status-bar, settings, settings-ui]
 
 # Status bar: item order and Git Graph button
 
-The bottom bar's item order can be configured with `status_bar.left_items` / `status_bar.right_items`, and there's a Git Graph button. Added 2026-11-24, not committed yet at time of writing. Code: `crates/workspace/src/status_bar.rs` (`arranged_items`), `crates/settings_content/src/workspace.rs` (`StatusBarItem` enum).
+The bottom bar's item order can be configured with `status_bar.left_items` / `status_bar.right_items`, and there's a Git Graph button. Added 2026-11-24 (`0759d34f`). Code: `crates/workspace/src/status_bar.rs` (`arranged_items`), `crates/settings_content/src/workspace.rs` (`StatusBarItem` enum).
 
 ## Ordering behavior
 

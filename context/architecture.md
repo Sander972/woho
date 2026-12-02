@@ -1,0 +1,47 @@
+---
+type: architecture
+status: active
+area: repo
+tags:
+  - context
+---
+
+# Architecture
+
+Zed's editor core (GPUI, workspace, project, LSP, extensions) plus Woho additions, mainly Agent Chat. Only Woho-specific parts are described here; Zed internals: upstream code and `crates/gpui/docs/`.
+
+## High-level flow (Agent Chat)
+
+1. `agent_chat` UI (panel or tab) collects the prompt, mentions, attachments and editor context.
+2. `agent_harness` spawns the user's agent CLI and speaks its protocol.
+3. Claude: `claude --print --input-format stream-json --output-format stream-json` (`build_command` in `crates/agent_harness/src/claude.rs`). No added system prompt, no `--setting-sources` restriction ([[ADR-003-claude-via-user-cli]]).
+4. CLI output is normalized (`claude/normalize.rs`) into transcript rows rendered by `chat_view`.
+5. Control requests (permissions, settings, MCP, plugins, rewind) travel over the same stream ([[claude-dialogs-and-commands]], [[claude-permissions-and-plans]]).
+
+## Major modules
+
+- `crates/agent_harness/src/`: one module per agent (`claude.rs` + `claude/`, `codex.rs`, `opencode.rs`, `antigravity.rs`, `acp.rs`); shared `proto.rs` (prompts, decisions), `process.rs`, `catalog.rs` (models), `usage.rs`, `model_context.rs`.
+  - `claude/wire.rs`: stream-json frames, incl. `ui_*` plugin-drawing frames and the presave callback.
+  - `claude/catalog.rs`, `history.rs` (titles shared with the CLI), `cloud.rs` (claude.ai/code sessions), `discovery.rs`.
+- `crates/agent_chat/src/`: `session.rs` (run state, queue, rewind, fork, archive, remote control), `chat_view.rs` + `chat_view/` (transcript, composer, dialogs, edit review, plugin UI, side pane), `agent_panel.rs` (chat list), `slash_commands.rs`, `ide_server.rs`, `saved_chats.rs`, `agent_chat_settings.rs`.
+- `crates/woho/`: app entry, `woho://` open listener (`src/woho/open_listener.rs`).
+- `crates/auto_update`, `crates/release_channel`: updater and compile-time channel ([[linux-build]]).
+- `crates/remote_server`: remote/WSL server, built only on request ([[deployment]]).
+
+## Runtime boundaries
+
+- One foreground (UI) thread for entities and rendering; background work via `cx.background_spawn` ([[gpui]]).
+- Agent CLIs are child processes. Woho reads the user's `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR`), e.g. for the thinking default; permission rules are written through the CLI ([[claude-dialogs-and-commands]]).
+- IDE server: local WebSocket + lock file so a `claude` in a Woho terminal connects back (`CLAUDE_CODE_SSE_PORT`) ([[claude-ide-server]]).
+- Remote/WSL: `remote_server` installed on the host under `~/.woho_server` / `~/.woho_wsl_server`.
+
+## Important tradeoffs
+
+- Reuse the user's CLI instead of API calls: no keys, same hooks/plugins/CLAUDE.md as the terminal; Woho depends on the CLI's protocol and accepted values (e.g. plugin `surface`, [[ADR-004-plugin-surface-vscode]]).
+- Native dialogs replace CLI TUI screens ([[claude-dialogs-and-commands]]).
+- Hard fork: free to diverge, upstream fixes cost manual merges ([[upstream-sync]]).
+
+## Related decisions
+
+- [[ADR-001-woho-hard-fork]], [[ADR-002-claude-token-defaults]], [[ADR-003-claude-via-user-cli]], [[ADR-004-plugin-surface-vscode]].
+- TODO: Codex/OpenCode/Antigravity integrations have no notes yet.

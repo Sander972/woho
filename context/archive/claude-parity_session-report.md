@@ -1,3 +1,12 @@
+---
+type: state
+status: archived
+tags:
+  - archive
+---
+
+> Archived 2026-12-02. Historical record; durable facts moved to [[current-state]], [[known-issues]], [[dependency-upgrades]] and `context/features/`. The `dep-upgrade` worktree and the `origin`/`upstream` remotes no longer exist.
+
 # Claude VS Code parity: session report
 
 This is the full record of the session that carried out `docs/superpowers/plans/2026-11-25-claude-vscode-parity.md`, from the first task on 25 November 2026 to the last commit on 27 November 2026. The hand-off for whoever picks this up next is `claude-parity_hand-off.md`. The working ledger with every review, ruling and deferred finding is `.superpowers/sdd/2026-11-25-claude-vscode-parity/progress.md` (git-ignored).

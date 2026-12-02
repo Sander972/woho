@@ -19,7 +19,7 @@ Claude Code plugins ("mods") can draw into the chat: decorated tool rows, a band
 
 ## Decision
 
-- `SURFACE` in `plugin_ui.rs` is `"vscode"`: the CLI accepts only the `desktop`, `mobile` and `vscode` surfaces, and the user approved this temporarily (2026-11-26). It is kept in that one constant. `CLAUDE_CODE_ENTRYPOINT` is not set and woho does not otherwise present itself as the VS Code extension. Revisit when the CLI accepts a woho surface.
+- Woho announces `surface: "vscode"` (`SURFACE` in `plugin_ui.rs`), temporary: [[ADR-004-plugin-surface-vscode]].
 
 ## Limits
 

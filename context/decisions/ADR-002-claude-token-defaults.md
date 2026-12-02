@@ -18,4 +18,4 @@ Decided 2026-12-01, after the user saw higher Claude usage in Woho than in the C
 ## Consequences
 
 - The picker's default display reads only the user settings file, so a project-level `alwaysThinkingEnabled` can make the picker show the wrong state. The launch is still correct.
-- Not committed yet as of writing. TODO: a commit or release note.
+- Committed in `f9f56f9f` (prompt suggestions) and `0b4bdd71` (thinking); user-facing notes in `release-notes-next.md` and `docs/claude-token-usage.md`.

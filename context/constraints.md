@@ -1,5 +1,6 @@
 ---
-type: constraints
+type: constraint
+status: active
 area: repo
 tags: [i18n, formatting, workflow]
 ---
@@ -34,7 +35,3 @@ Rules that tests or the user enforce. Pitfalls and workarounds are in [[known-is
 ## Release asset names must match the auto-updater
 
 - `crates/auto_update/src/auto_update.rs` downloads `Woho-<arch>.dmg`, `woho-linux-<arch>.tar.gz`, `Woho-<arch>.exe` and `woho-remote-server-<os>-<arch>.gz` from `v<version>` releases on Sander972/woho. Files from the local `build-*` wrappers carry `-stable`/`-dev` (and on Windows the version) suffixes: rename them back before attaching them to a GitHub release.
-
-## Workflow preference
-
-- After UI changes, the user wants to see them in the running debug app ("run the dev app"). Procedure: [[windows-build]].

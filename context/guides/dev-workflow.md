@@ -1,0 +1,58 @@
+---
+type: guide
+status: active
+area: repo
+tags:
+  - context
+  - workflow
+---
+
+# Dev workflow
+
+How changes are made, checked and committed in this repo. Hard rules: [[constraints]]. Build details: [[windows-build]], [[linux-build]].
+
+## Commands
+
+Core commands (check, test, clippy, rustfmt, run, trim) are in `CLAUDE.md`. Extra:
+
+```sh
+cargo run -p woho -- --user-data-dir <dir>  # dev app next to an installed Woho
+```
+
+## Standard workflow
+
+1. Work on `main`.
+2. Run focused tests for touched code ([[testing]]).
+3. Run a non-test `cargo check` of touched crates: test builds enable test-only features, so a passing test run can hide a broken normal build (happened in parity Task 40).
+4. After UI changes, run the dev app so the user can see them.
+5. Commit locally by explicit pathspec when other uncommitted work is in the tree: `git commit -m "<subject>" -- <paths>`. Never push, amend or rebase.
+
+## Dev app next to the installed Woho
+
+- Without `--user-data-dir`, the dev build hands off to the running installed Woho and exits (single-instance mutex per data dir).
+- To test on real data: seed `<dir>` with a copy of `%LOCALAPPDATA%\Woho` and `%APPDATA%\Woho` as `<dir>\config`; copy `db\0-stable` over `db\0-dev` to test migrations.
+
+## Pull requests (when an agent opens one)
+
+- Title: imperative, capitalized, no `fix:`/`feat:` prefix, no trailing period; optional crate prefix (`git_ui: Add history view`).
+- Body ends with:
+
+```
+Release Notes:
+
+- N/A
+```
+
+  Use `- Added ...` / `- Fixed ...` / `- Improved ...` for user-facing changes.
+- Non-obvious patterns found during a session go under a "Suggested rules additions" heading in the PR, not into rules files directly.
+
+## Rules hygiene
+
+- New rules must be non-obvious, repeatedly encountered and actionable. Rules are traps to avoid, not maps; architecture goes in `context/`, not `CLAUDE.md`.
+- Rules come from validated patterns in a dedicated commit with the why.
+
+## Common pitfalls
+
+- `cargo fmt -p` rewrites unrelated files ([[constraints]]).
+- Disk full on E: ([[known-issues]]).
+- Debug exe locked while running: close the dev window before rebuilding ([[windows-build]]).

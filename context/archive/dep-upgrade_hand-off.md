@@ -1,3 +1,12 @@
+---
+type: state
+status: archived
+tags:
+  - archive
+---
+
+> Archived 2026-12-02. Historical record; durable facts moved to [[current-state]], [[known-issues]], [[dependency-upgrades]] and `context/features/`. The `dep-upgrade` worktree and the `origin`/`upstream` remotes no longer exist.
+
 # Woho dependency upgrade: session hand-off
 
 Nov 25, 2026

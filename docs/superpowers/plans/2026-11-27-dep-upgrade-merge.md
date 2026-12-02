@@ -2,7 +2,7 @@
 
 **Goal:** Merge branch `dep-upgrade` (33 commits of dependency bumps, worktree `C:\path\to\woho-dep-upgrade`) into `main` (106 commits since the merge base `faf1774`, mostly the Claude parity work), so that `main` builds, lints and tests as cleanly as before the merge.
 
-**Background:** The upgrade's own notes are in `docs/dep-upgrade_hand-off.md` (arrives with the merge). It lists every bump, the code changes each one needed, the known risks and the manual test checklist.
+**Background:** The upgrade's own notes are in `context/archive/dep-upgrade_hand-off.md` (arrived with the merge; archived 2026-12-02). It lists every bump, the code changes each one needed, the known risks and the manual test checklist.
 
 ## Progress (2026-11-27)
 
