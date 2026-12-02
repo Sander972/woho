@@ -30,7 +30,6 @@ Status on 2026-11-27. Plan: `docs/superpowers/plans/2026-11-25-claude-vscode-par
 - Behavior change: woho chats force thinking on (`alwaysThinkingEnabled: true` via flag settings) when the Thinking option is On or unset, which overrides `alwaysThinkingEnabled: false` in your `~/.claude/settings.json`. Pick Off in the model picker to disable it.
 - Behavior change: Deny on a Claude permission card stops the turn (`interrupt: true`), as the extension does.
 - Plugin drawing announces woho as `surface: "vscode"` (your decision, temporary): the CLI only accepts `desktop`, `mobile` or `vscode`. It is one constant, `SURFACE` in `crates/agent_chat/src/chat_view/plugin_ui.rs`. Nothing else identifies woho as VS Code.
-- Security: the `origin` remote URL contains a plaintext GitHub token. Rotate it and switch to a credential helper.
 - `crates/agent_chat/src/chat_view/dictation.rs` and `diff_view.rs` show as modified with line-ending-only differences (content equal to HEAD). Restore them with `git checkout -- <file>` (my attempt was blocked by the auto-mode safety check).
 - `~/.claude/dev-mods/1d05f56d-…/` is an empty folder the CLI created during the Task 46 probe; safe to delete.
 

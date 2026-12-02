@@ -57,12 +57,12 @@ Reuses the staged `inno/x86_64/` from a previous bundle. Copy the edited `zed.is
 ```sh
 cp crates/woho/resources/windows/zed.iss inno/x86_64/zed.iss
 cp crates/woho/resources/windows/messages/*.isl inno/x86_64/messages/
-MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" 'E:\Ale\woho\inno\x86_64\zed.iss' \
+MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" 'C:\path\to\woho\inno\x86_64\zed.iss' \
   '/dAppId={{269920DB-A670-4CA7-A202-9D843E33F67E}' /dAppIconName=app-icon '/dShellNameShort=&Woho' \
   "/dOutputDir=$(cygpath -w "$TEMP/isccout")" /dAppxFullName=Sander972.Woho_1.0.0.0_neutral__zv396bnrnyk7p \
   /dAppDisplayName=Woho /dAppExeName=Woho /dAppName=Woho /dAppUserId=Sander972.Woho /dAppSetupName=Woho-x86_64 \
-  /dAppMutex=Woho-Editor-Stable-Instance-Mutex '/dSourceDir=E:\Ale\woho' /dRegValueName=Woho \
-  /dOldAppId=2DB0DA96-CA55-49BB-AF4F-64AF36A86712 '/dResourcesDir=E:\Ale\woho\inno\x86_64' /dVersion=1.5.0
+  /dAppMutex=Woho-Editor-Stable-Instance-Mutex '/dSourceDir=C:\path\to\woho' /dRegValueName=Woho \
+  /dOldAppId=2DB0DA96-CA55-49BB-AF4F-64AF36A86712 '/dResourcesDir=C:\path\to\woho\inno\x86_64' /dVersion=1.5.0
 ```
 
 Write to a temp `OutputDir` so the real `target/Woho-x86_64.exe` is not overwritten.

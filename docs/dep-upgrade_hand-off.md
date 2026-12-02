@@ -1,12 +1,12 @@
 # Woho dependency upgrade: session hand-off
 
-Nov 25, 2026 · @Ale
+Nov 25, 2026
 
 ## Goal and status
 
-**Status (Nov 26, 2026): done.** Every planned bump is committed on branch `dep-upgrade` (worktree `E:\Ale\woho-dep-upgrade`, 33 commits on top of `main`, not pushed). The only crates left out are the ones pinned on purpose and the ones blocked on forks. See "Session notes (Nov 25–26)" at the end. The sections below are the original session-1 hand-off, kept for history; their checklist is ticked off under "Next steps".
+**Status (Nov 26, 2026): done.** Every planned bump is committed on branch `dep-upgrade` (worktree `C:\path\to\woho-dep-upgrade`, 33 commits on top of `main`, not pushed). The only crates left out are the ones pinned on purpose and the ones blocked on forks. See "Session notes (Nov 25–26)" at the end. The sections below are the original session-1 hand-off, kept for history; their checklist is ticked off under "Next steps".
 
-Session 1 stopped partway through, at the user's request. At that point nothing was committed, and the only files it had touched were `Cargo.toml` and `Cargo.lock` in `E:\Ale\woho` (branch `main`).
+Session 1 stopped partway through, at the user's request. At that point nothing was committed, and the only files it had touched were `Cargo.toml` and `Cargo.lock` in `C:\path\to\woho` (branch `main`).
 
 The user asked for two things: first, "update all the packages that don't have breaking changes and don't need code changes"; second, "make a full list of all the packages that need code changes and why". The user said STOP while the per-crate trial script was running (27 of 36 trials done), and the script was killed.
 
@@ -121,7 +121,7 @@ Not covered at all: the 31 git-pinned deps in `Cargo.toml` (compared against the
 
 Session 3 (Nov 26): all code-change bumps are done on `dep-upgrade` (32 commits after `528d7cb`, one per bump or move-together group). The only things left out are the deliberate pins (taffy, ort, parakeet-rs, rubato, cocoa, zed\_extension\_api, wit-bindgen) and the fork-blocked crates (core-graphics/core-text, x11rb). The full workspace check and clippy (`--release --all-targets --all-features`) are clean on Windows. The macOS/Linux-only bumps were verified with zig cross-target `cargo check` only. Remaining open items: `etw_tracing` stays on windows 0.61 because the `wprcontrol` git dep is tied to it; `extension_cli` still pulls wasmtime 48 through tree-sitter's `wasm` feature; oo7 0.7 adds duplicate ashpd and zbus versions on Linux (a possible fix is ashpd 0.14); two `gpui_wgpu` GPU tests crash in the Intel UHD 630 Vulkan driver on wgpu 30.
 
-Done in session 2 (Nov 25), in worktree `E:\Ale\woho-dep-upgrade`, branch `dep-upgrade`, commit `528d7cb`: async-tungstenite 0.35 verified and kept; criterion reverted to 0.5 (needs code changes, see above); `cargo check --workspace --all-targets` and clippy (release, all targets, all features, `--deny warnings`) both clean. Clippy on `main` already fails on two lints that predate this work: `clippy::borrowed_box` at `crates/workspace/src/status_bar.rs:220` (from `d724df2`) and `clippy::redundant_clone` at `crates/agent_harness/src/usage.rs:172` (from `440c28a`; the clone is only needed on macOS). The clean run allowed those two lints. `cargo shear` isn't installed, so it didn't run. The main checkout still has the old uncommitted `Cargo.toml`/`Cargo.lock` edits (with criterion 0.8); discard them once `dep-upgrade` is merged.
+Done in session 2 (Nov 25), in worktree `C:\path\to\woho-dep-upgrade`, branch `dep-upgrade`, commit `528d7cb`: async-tungstenite 0.35 verified and kept; criterion reverted to 0.5 (needs code changes, see above); `cargo check --workspace --all-targets` and clippy (release, all targets, all features, `--deny warnings`) both clean. Clippy on `main` already fails on two lints that predate this work: `clippy::borrowed_box` at `crates/workspace/src/status_bar.rs:220` (from `d724df2`) and `clippy::redundant_clone` at `crates/agent_harness/src/usage.rs:172` (from `440c28a`; the clone is only needed on macOS). The clean run allowed those two lints. `cargo shear` isn't installed, so it didn't run. The main checkout still has the old uncommitted `Cargo.toml`/`Cargo.lock` edits (with criterion 0.8); discard them once `dep-upgrade` is merged.
 - [x] Verify the unverified `async-tungstenite = "0.35"`: verified by a full workspace check and clippy, then kept (`528d7cb`)
 - [x] Check that no `cargo` process from the killed trial is still running: none were
 - [x] Run `cargo check --workspace --all-targets` and `./script/clippy` before committing: both clean (criterion 0.8 was pulled out of the first commit because of its `black_box` deprecation, then bumped with code changes in `5d5d057`)
@@ -130,11 +130,11 @@ Done in session 2 (Nov 25), in worktree `E:\Ale\woho-dep-upgrade`, branch `dep-u
 - [x] Bump nix, mach2 and xkbcommon: committed after zig cross-target `cargo check` (`7cf4b11`, `98cd152`, `6e05fe6`); still needs a real macOS/Linux CI run
 - [x] Do the code-change bumps one at a time: one commit per bump or per group that has to move together; full list below
 
-The trial harness is at `C:\Users\Utente\AppData\Local\Temp\woho-bumps\try_bumps.py`, outside the repo, and its results are in `bump_results.jsonl` next to it. Each trial edits one `Cargo.toml` line and runs `cargo check --all-targets -p <users>` (plus `cargo test` for listed crates). It keeps the change on success, and on failure restores the `Cargo.toml` and `Cargo.lock` bytes. Run it with `python try_bumps.py "<trial name>"` to repeat single trials; the remaining entries start at `toml_edit 0.25`.
+The trial harness is at `%USERPROFILE%\AppData\Local\Temp\woho-bumps\try_bumps.py`, outside the repo, and its results are in `bump_results.jsonl` next to it. Each trial edits one `Cargo.toml` line and runs `cargo check --all-targets -p <users>` (plus `cargo test` for listed crates). It keeps the change on success, and on failure restores the `Cargo.toml` and `Cargo.lock` bytes. Run it with `python try_bumps.py "<trial name>"` to repeat single trials; the remaining entries start at `toml_edit 0.25`.
 
 ## Session notes (Nov 25–26)
 
-The work ran in a separate git worktree (`E:\Ale\woho-dep-upgrade`, branch `dep-upgrade`) so it wouldn't clash with another session in `E:\Ale\woho`. Sonnet subagents did the bumps in five sequential batches, because all of them share one target directory. Each bump was verified on its user crates with `cargo check --all-targets`, with clippy (`--release --all-targets --all-features --deny warnings`), and with tests where they existed. A final full `cargo check --workspace --all-targets` and a workspace clippy run were both clean.
+The work ran in a separate git worktree (`C:\path\to\woho-dep-upgrade`, branch `dep-upgrade`) so it wouldn't clash with another session in `C:\path\to\woho`. Sonnet subagents did the bumps in five sequential batches, because all of them share one target directory. Each bump was verified on its user crates with `cargo check --all-targets`, with clippy (`--release --all-targets --all-features --deny warnings`), and with tests where they existed. A final full `cargo check --workspace --all-targets` and a workspace clippy run were both clean.
 
 ### Commits
 
@@ -203,5 +203,5 @@ The work ran in a separate git worktree (`E:\Ale\woho-dep-upgrade`, branch `dep-
 
 ### Before merging
 
-- Discard the old uncommitted `Cargo.toml` and `Cargo.lock` edits in `E:\Ale\woho`; this branch replaces them.
+- Discard the old uncommitted `Cargo.toml` and `Cargo.lock` edits in `C:\path\to\woho`; this branch replaces them.
 - After merging, remove the worktree (`git worktree remove ../woho-dep-upgrade`). Its `target/` holds tens of GB.

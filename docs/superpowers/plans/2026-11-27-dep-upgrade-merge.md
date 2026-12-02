@@ -1,6 +1,6 @@
 # Dependency Upgrade Merge Plan
 
-**Goal:** Merge branch `dep-upgrade` (33 commits of dependency bumps, worktree `E:\Ale\woho-dep-upgrade`) into `main` (106 commits since the merge base `faf1774`, mostly the Claude parity work), so that `main` builds, lints and tests as cleanly as before the merge.
+**Goal:** Merge branch `dep-upgrade` (33 commits of dependency bumps, worktree `C:\path\to\woho-dep-upgrade`) into `main` (106 commits since the merge base `faf1774`, mostly the Claude parity work), so that `main` builds, lints and tests as cleanly as before the merge.
 
 **Background:** The upgrade's own notes are in `docs/dep-upgrade_hand-off.md` (arrives with the merge). It lists every bump, the code changes each one needed, the known risks and the manual test checklist.
 
@@ -29,7 +29,7 @@
 ## Constraints
 
 - Merge in the main checkout on `main` with `git merge --no-ff`. No rebase, no amend, never `git push`.
-- Build with `CARGO_TARGET_DIR=E:\Ale\woho-dep-upgrade\target`: its third-party dependencies are already compiled at the new versions, and E: has only ~73 GB free.
+- Build with `CARGO_TARGET_DIR=C:\path\to\woho-dep-upgrade\target`: its third-party dependencies are already compiled at the new versions, and E: has only ~73 GB free.
 - Any new failure is first compared against `main` before the merge (the commit before the merge), and only fixed if the merge caused it.
 - Subagents, if any, run on Sonnet.
 
@@ -37,7 +37,7 @@
 
 ### Task 1: Prepare
 
-- [x] **Step 1:** Confirm `E:\Ale\woho-dep-upgrade` has no uncommitted changes and `dep-upgrade` is at `97359c6`.
+- [x] **Step 1:** Confirm `C:\path\to\woho-dep-upgrade` has no uncommitted changes and `dep-upgrade` is at `97359c6`.
 - [x] **Step 2:** Clear the two metadata-only "modified" files on `main` (`git update-index --refresh`); keep `claude-parity_session-report.md` untracked and untouched.
 
 ### Task 2: Merge and resolve the manifest conflicts
@@ -74,7 +74,7 @@
 ### Task 7: Clean up (only with the user's OK)
 
 - [ ] **Step 1:** `git worktree remove ../woho-dep-upgrade` and delete its `target/` (~215 GB).
-- [ ] **Step 2:** `cargo trim` on `E:\Ale\woho\target` (~105 GB, mostly stale old-dependency builds).
+- [ ] **Step 2:** `cargo trim` on `C:\path\to\woho\target` (~105 GB, mostly stale old-dependency builds).
 - [ ] **Step 3:** Decide whether to delete the local `dep-upgrade` branch (`origin/dep-upgrade` is behind it, at `528d7cb`).
 
 ## Not covered

@@ -6,7 +6,7 @@
 
 **Architecture:** woho already drives the `claude` CLI over the stream-json SDK control protocol, the same channel the extension uses. Almost every missing feature is either (a) a control request woho does not send yet, (b) a richer answer to `can_use_tool`, or (c) editor-side context woho does not collect. So the plan adds two foundations first (a generic request/response control channel and a typed permission decision), then builds each feature as a thin layer on top. Nothing is copied from the extension; only its wire shapes are matched so the same CLI behaves the same.
 
-**Tech Stack:** Rust, GPUI, tokio (harness), `async-tungstenite` (already a workspace dependency), the user's installed `claude` CLI (2.1.332 at `C:\Users\Utente\.local\bin\claude.exe`).
+**Tech Stack:** Rust, GPUI, tokio (harness), `async-tungstenite` (already a workspace dependency), the user's installed `claude` CLI (2.1.332 at `%USERPROFILE%\.local\bin\claude.exe`).
 
 **Spec:** There is no separate design doc: the user asked for the plan directly. The spec is the **Parity Matrix** at the end of this file plus the **Protocol Reference** section. Sources: `https://code.claude.com/docs/en/vs-code`, the installed extension at `~/.vscode/extensions/anthropic.claude-code-2.1.331-win32-x64/` (`package.json`, `extension.js`, `webview/index.js`), and `claude --help`.
 
