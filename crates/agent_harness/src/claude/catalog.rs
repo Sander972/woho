@@ -64,9 +64,37 @@ pub(crate) const THINKING_OPTION: &str = "thinking";
 
 fn thinking_toggle() -> ModelOption {
     ModelOption {
-        default_choice: "on".into(),
+        default_choice: if user_thinks_by_default() { "on" } else { "off" }.into(),
         ..toggle(THINKING_OPTION, &i18n::tc!("model option", "Thinking"))
     }
+}
+
+/// Claude Code thinks unless the user's `alwaysThinkingEnabled` is false, so the untouched picker shows what the CLI will do.
+// shortcut: reads only the user settings file, not project or managed settings; upgrade if the picker must reflect those too.
+fn user_thinks_by_default() -> bool {
+    thinks_by_default(&super::claude_config_dir().join("settings.json"))
+}
+
+fn thinks_by_default(path: &std::path::Path) -> bool {
+    std::fs::read(path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        .and_then(|settings| settings.get("alwaysThinkingEnabled")?.as_bool())
+        != Some(false)
+}
+
+#[cfg(test)]
+#[test]
+fn thinking_default_follows_always_thinking_enabled() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    assert!(thinks_by_default(&path));
+    std::fs::write(&path, r#"{"alwaysThinkingEnabled":false}"#).unwrap();
+    assert!(!thinks_by_default(&path));
+    std::fs::write(&path, r#"{"alwaysThinkingEnabled":true}"#).unwrap();
+    assert!(thinks_by_default(&path));
+    std::fs::write(&path, "invalid").unwrap();
+    assert!(thinks_by_default(&path));
 }
 
 pub(crate) fn context_window() -> ModelOption {

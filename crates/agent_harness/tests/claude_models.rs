@@ -3,6 +3,13 @@ use agent_harness::{ClaudeHarness, Harness};
 use serde_json::json;
 
 fn fixture(response: serde_json::Value) -> (tempfile::TempDir, ClaudeHarness) {
+    static EMPTY_CONFIG: std::sync::OnceLock<tempfile::TempDir> = std::sync::OnceLock::new();
+    EMPTY_CONFIG.get_or_init(|| {
+        let config = tempfile::tempdir().unwrap();
+        // The catalog reads the runner's own Claude settings (like `alwaysThinkingEnabled`), so point every test at an empty config dir; set once, before any test reads it.
+        unsafe { std::env::set_var("CLAUDE_CONFIG_DIR", config.path()) };
+        config
+    });
     let dir = tempfile::tempdir().unwrap();
     let script = dir.path().join("claude");
     std::fs::write(&script, include_str!("fixtures/fake-claude-models.py")).unwrap();

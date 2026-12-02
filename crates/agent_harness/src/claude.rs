@@ -117,12 +117,12 @@ fn resolve_claude_executable() -> Option<PathBuf> {
     crate::executable::find_on_paths("claude", extra)
 }
 
-/// Thinking is on unless the option says otherwise, like the CLI's own default.
-fn thinking_enabled(options: &serde_json::Map<String, Value>) -> bool {
+/// The picker's thinking choice, or `None` when the user never picked one, so Claude Code's own `alwaysThinkingEnabled` applies.
+fn thinking_choice(options: &serde_json::Map<String, Value>) -> Option<bool> {
     match options.get(catalog::THINKING_OPTION) {
-        Some(Value::Bool(on)) => *on,
-        Some(Value::String(choice)) => choice != "off" && choice != "false",
-        _ => true,
+        Some(Value::Bool(on)) => Some(*on),
+        Some(Value::String(choice)) => Some(choice != "off" && choice != "false"),
+        _ => None,
     }
 }
 
@@ -234,11 +234,11 @@ impl ClaudeHarness {
             "--permission-prompt-tool",
             "stdio",
         ]);
-        if thinking_enabled(&request.model_options) {
+        if thinking_choice(&request.model_options) == Some(false) {
+            cmd.arg("--thinking=disabled");
+        } else {
             // Newer models emit no thinking text unless a summary is requested.
             cmd.args(["--thinking-display", "summarized"]);
-        } else {
-            cmd.arg("--thinking=disabled");
         }
         if let Some(model) = &request.model {
             cmd.arg("--model");
@@ -1193,7 +1193,7 @@ impl ClaudeHarness {
             model_argument: request.model.as_deref().map(|model| {
                 model_argument_for(model, &request.model_options, discovered.as_deref())
             }),
-            thinking_on: thinking_enabled(&request.model_options),
+            thinking_on: thinking_choice(&request.model_options),
             discovered,
             commands_scan,
             interrupt_grace: self.interrupt_grace,
@@ -1356,7 +1356,7 @@ struct Session {
     controls: RunControls,
     reasoning: Option<ReasoningLevel>,
     model_argument: Option<String>,
-    thinking_on: bool,
+    thinking_on: Option<bool>,
     discovered: Option<Vec<Model>>,
     commands_scan: Option<(PathBuf, PathBuf)>,
     interrupt_grace: Duration,
@@ -1707,11 +1707,10 @@ async fn run_session(session: Session) {
                             model_argument = Some(wanted);
                             model_switched = true;
                         }
-                        let thinking_wanted = thinking_enabled(&settings.model_options);
-                        if thinking_wanted != thinking_on {
+                        if let Some(thinking_wanted) = thinking_choice(&settings.model_options).filter(|wanted| thinking_on != Some(*wanted)) {
                             let id = format!("{SET_THINKING_REQUEST_PREFIX}{}", uuid::Uuid::new_v4());
                             if stdin_tx.send(StdinMsg::Line(wire::set_max_thinking_tokens_line(&id, thinking_wanted))).is_err() { break 'main; }
-                            thinking_on = thinking_wanted;
+                            thinking_on = Some(thinking_wanted);
                         }
                     }
                     turn_running = true;
@@ -2346,8 +2345,8 @@ fn flag_settings(request: &RunRequest) -> serde_json::Map<String, Value> {
     if option_is_on(&request.model_options, "fastMode") {
         settings.insert("fastMode".into(), Value::Bool(true));
     }
-    // The picker shows Thinking on until the user picks otherwise, so that must beat a user `alwaysThinkingEnabled: false`, which flag settings override.
-    if thinking_enabled(&request.model_options) {
+    // A picked Thinking must beat a user `alwaysThinkingEnabled: false`, which flag settings override; an untouched picker leaves the CLI's own setting alone.
+    if thinking_choice(&request.model_options) == Some(true) {
         settings.insert("alwaysThinkingEnabled".into(), Value::Bool(true));
     }
     if request.reasoning == Some(ReasoningLevel::Ultracode) {
@@ -2375,7 +2374,7 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn thinking_is_forced_on_at_launch_unless_the_user_turned_it_off() {
+    fn thinking_flag_follows_the_picker() {
         let settings = |options: serde_json::Value| {
             let launch = RunRequest {
                 prompt: String::new(),
@@ -2404,7 +2403,7 @@ mod tests {
             Some(Value::Bool(true))
         );
         assert_eq!(settings(json!({ "thinking": "off" })), None);
-        assert_eq!(settings(json!({})), Some(Value::Bool(true)));
+        assert_eq!(settings(json!({})), None);
     }
 
     #[test]
