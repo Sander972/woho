@@ -45,3 +45,4 @@ script/check-keymaps
 
 - Multi-crate `cargo check -p a -p b` unifies features (`test-support`) differently, producing errors unrelated to your change. Re-run against a baseline before trusting them ([[dependency-upgrades]]).
 - zh-CN tests fail on stale keys too ([[constraints]]).
+- Tests read the real `default.json`, so a test that relies on a setting's default breaks when the default changes. Set the setting explicitly in the test (e.g. `update_chat_settings(cx, |settings| settings.prevent_idle_sleep = Some(true))` in `the_computer_stays_awake_while_an_agent_works`, fixed 2026-12-03).

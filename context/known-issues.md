@@ -54,6 +54,11 @@ Not caused by recent work; don't bisect. Compare against the parent commit befor
 
 - White title bar in secondary windows with "Woho Dark Opaque" / "Woho Dark Translucent": `assets/themes/woho/woho.json` sets `title_bar.background` / `inactive_background` to `#00000000`, and a window root that paints nothing shows the white native surface. Fixed 2026-11-24 with `.bg(cx.theme().colors().background)` on the root `v_flex` of `SettingsWindow` (`crates/settings_ui/src/settings_ui.rs`). TODO: not verified visually. Rule: any window embedding `PlatformTitleBar` paints `colors().background` on its root ([[title-bar]]).
 
+## Adding settings
+
+- Settings UI sections return fixed-size arrays (e.g. `fn chat_section() -> [SettingsPageItem; 17]` in `crates/settings_ui/src/page_data.rs`). A new `SettingItem` fails with `expected an array with a size of 17, found one with a size of 18`: bump the length.
+- A new `agent_chat` setting touches: `AgentChatSettingsContent` (`crates/settings_content/src/settings_content.rs`), `AgentChatSettings` (`crates/agent_chat/src/agent_chat_settings.rs`), `assets/settings/default.json`, `page_data.rs`, and zh-CN `schema/settings.json` + `strings/settings_ui.json` ([[constraints]]).
+
 ## Unverified behavior
 
 - Orphaned `claude.exe` after Woho exits on Windows (`kill_on_drop` only). See [[current-state]] for the other items never run against the real CLI.

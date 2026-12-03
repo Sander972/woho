@@ -18,6 +18,14 @@ The slash commands that open settings-style screens in the Claude Code extension
 - `/btw` answers a side question in the side pane while the turn continues. It waits up to five minutes and closing the chat cancels pending questions.
 - Thinking is a switch in the model picker for models whose capabilities include `supportsThinkingOff`. Ctrl+O (`ToggleThinkingBlocks`, in the `AgentChat` context) expands or collapses every thought row.
 
+## Unknown command warning
+
+- Sending a message whose leading `/name` matches no catalog or Woho command shows a card above the composer: "/name isn't a known command. Sent by mistake?" with "Stop and edit" (`agent_chat::EditMistypedCommand`, Alt-E; Ctrl-Alt-E on macOS, context `AgentChat && mistyped_command`) and a dismiss X. Added 2026-12-03 (`f14b3005`).
+- Code: `unknown_command` in `slash_commands.rs`; `MistypedCommand`, `mistyped_command_in`, `edit_mistyped_command`, `render_mistyped_command` in `chat_view/completion.rs`.
+- Stop and edit: queued message → `edit_queued` (agent keeps running); working → `stop`, then once the session stops `edit_last_message` if the turn is editable, else only the text comes back to the composer. The command name is selected so typing replaces it.
+- Skipped until the agent's command catalog has `loaded`, and for names with non-command chars (`/usr/bin/...`). Setting `agent_chat.warn_unknown_commands`, default true (user's ask read as "a disable switch, off by default").
+- TODO: not yet tried in the dev app by the user.
+
 ## Decisions
 
 - `HIDDEN_COMMANDS` is inverted from what the plan said. It hides the CLI's built-in commands from the menu, and a visible CLI command with the same name as a native `AppCommand` would push woho's command to `/woho:<name>`. So every native command name must be IN `HIDDEN_COMMANDS` (kept alphabetical), enforced by the `claude_never_shadows_a_woho_command` test and `every_native_command_owns_its_name`. Hiding a name the CLI lacks is harmless, and user-defined commands still show.

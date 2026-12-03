@@ -41,7 +41,12 @@ Zed's editor core (GPUI, workspace, project, LSP, extensions) plus Woho addition
 - Native dialogs replace CLI TUI screens ([[claude-dialogs-and-commands]]).
 - Hard fork: free to diverge, upstream fixes cost manual merges ([[upstream-sync]]).
 
+## Default settings and fonts
+
+- `assets/settings/default.json` accepts `"linux"`, `"macos"` and `"windows"` override blocks, merged into the defaults for the running OS (`SettingsStore::parse_default_settings` in `crates/settings/src/settings_store.rs`). Use them for per-platform defaults instead of code.
+- Every `.ttf` under `assets/fonts/` is loaded at startup (`Assets::load_fonts` in `crates/assets/src/assets.rs`). Adding a font needs no code: drop the files in a new folder with the license.
+
 ## Related decisions
 
-- [[ADR-001-woho-hard-fork]], [[ADR-002-claude-token-defaults]], [[ADR-003-claude-via-user-cli]], [[ADR-004-plugin-surface-vscode]].
+- [[ADR-001-woho-hard-fork]], [[ADR-002-claude-token-defaults]], [[ADR-003-claude-via-user-cli]], [[ADR-004-plugin-surface-vscode]], [[ADR-005-default-settings-and-fonts]].
 - TODO: Codex/OpenCode/Antigravity integrations have no notes yet.

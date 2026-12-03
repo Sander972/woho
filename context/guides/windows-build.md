@@ -25,6 +25,7 @@ cargo build -p woho
 - ~11 min from a mostly empty cache (e.g. right after `cargo trim`).
 - The debug process shows as lowercase `woho.exe` in `tasklist`, the installed app as `Woho.exe`.
 - `cargo run -p woho` works too (~3-4 min incremental). `Error: could not find zed-cli from any of: bin/woho.exe, ./cli.exe` is harmless in debug builds (fatal only with `ZED_BUNDLE`). The dev window can open behind the installed app.
+- From Claude's Bash tool, run `cargo run -p woho` with `run_in_background` and a long `timeout` (max 7200000 ms): the default 30-min background limit killed the dev app on 2026-12-03, after a 13.5 min build (incremental after `cargo check -p agent_chat`), so the window only stayed open ~17 min.
 - The debug exe is locked while it runs: close the dev window before rebuilding.
 
 ## Release channel

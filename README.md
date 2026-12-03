@@ -1,9 +1,8 @@
 <div align="center">
   <img src="crates/woho/resources/app-icon.png" alt="Woho" width="128">
   <h1>Woho</h1>
-  <p>The fast, native code editor and agent workspace.</p>
+  <p>The fun, native code editor and agent workspace.</p>
   <p>Written in Rust. Batteries included.</p>
-  <p><a href="#download"><strong>Download</strong></a></p>
 </div>
 
 ---
@@ -12,11 +11,11 @@ Woho is a fast, native code editor written in Rust, with a clean, modern design 
 
 ## Features
 
-- ⚡ **Native and fast.** No Electron or webviews. Renders on the GPU.
-- 🍃 **Lightweight.** Lower memory footprint than VS Code and Zed. See [benchmarks](https://github.com/Sander972/woho/blob/main/docs/memory-benchmark.md).
-- 👾 **Coding agents included.** Built-in support for Claude Code, Codex, OpenCode, and Antigravity.
-- ✨ **Beautiful by default.** Clean, modern look with a delightful UX.
-- 🤫 **Completely private.** No account or telemetry. Woho never sends your usage data anywhere.
+- **Native and fast.** Fully renders on the GPU.
+- **Lightweight.** Lower memory footprint than VS Code and Zed.
+- **Coding agents included.** Built-in support for Claude Code, Codex, OpenCode, and Antigravity.
+- **Beautiful by default.** Minimal, modern look with a delightful UX.
+- **Completely private.** No account or telemetry. Woho never sends your usage data anywhere.
 
 ## Download
 

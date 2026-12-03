@@ -26,6 +26,7 @@ cargo run -p woho -- --user-data-dir <dir>  # dev app next to an installed Woho
 3. Run a non-test `cargo check` of touched crates: test builds enable test-only features, so a passing test run can hide a broken normal build (happened in parity Task 40).
 4. After UI changes, run the dev app so the user can see them.
 5. Commit locally by explicit pathspec when other uncommitted work is in the tree: `git commit -m "<subject>" -- <paths>`. Never push, amend or rebase.
+   - When one file mixes your hunks with someone else's uncommitted hunks (no `git add -p` in the agent shell): `git diff <file> > p.patch`, drop the foreign `@@` hunks (e.g. with a short Python split on `^@@ `), `git apply --cached --recount p.patch`, then `git add` your other paths and commit without a pathspec. Worked 2026-12-03 for `chat_view.rs`.
 
 ## Dev app next to the installed Woho
 

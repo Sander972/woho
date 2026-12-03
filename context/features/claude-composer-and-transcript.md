@@ -18,10 +18,12 @@ Smaller chat behaviors added for Claude Code parity: prompt suggestions, per-tas
 - `woho://agent/open?session=<id>&prompt=<text>` opens a chat with the prompt waiting in the composer (never sent), and `woho://agent/install-plugin?plugin=<name>&marketplace=<name>` asks for confirmation before running `claude plugin install`. The prompt is capped at 10,000 characters with no control characters, a session id must be safe, and a plugin or marketplace name cannot start with `-` or hold whitespace. A link never resumes a cut-off turn or starts a run.
 - Worktree chats: `NewClaudeChatInWorktree` (command palette and the new chat menu) creates a git worktree and starts a Claude chat in it. A banner shows only in linked worktrees, named after the parent folder for worktrees woho created (`<dir>/<name>/<repo>`). Failures show a toast.
 - Polish: `use_terminal` opens new Claude chats as `claude` in a terminal tab, `SendUserFile` rows open the file, `NotebookEdit` renders as an edit, pasted invisible characters are stripped with one notice (a joiner between emoji parts stays), and the footer shows a prompt cache countdown ("Cache 4m") from real usage frames only, keeping the 1 hour TTL once seen.
+- Reply context menu (2026-12-03, `render_reply` in `chat_view.rs`): right-click on an agent reply shows the link menu over a link, else a "Copy" entry when text is selected (`Markdown::context_menu_selected_text()`, plain rendered text). TODO: not verified by hand in the dev app.
 
 ## Not done
 
 - Whether foreground parallel subagents should count in the "N agents" chip is an open question for the user.
 - The main Stop still ends the whole run when woho knows of background tasks.
 - A queued message's editor context is invisible, and Ctrl+O now toggles thinking rows, see [[claude-dialogs-and-commands]].
+- The selection "Copy" right-click menu covers agent replies only, not user messages or thinking rows.
 - The `vscode://anthropic.claude-code/open` scheme is not claimed, only `woho://`.
