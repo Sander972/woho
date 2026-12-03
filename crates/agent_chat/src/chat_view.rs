@@ -2619,6 +2619,16 @@ impl ChatView {
                     if let Some(url) = menu_markdown.read(cx).context_menu_link().cloned() {
                         this.show_link_menu(url, event.position, window, cx);
                         cx.stop_propagation();
+                    } else if let Some(text) =
+                        menu_markdown.read(cx).context_menu_selected_text().cloned()
+                    {
+                        let menu = ContextMenu::build(window, cx, move |menu, _, _| {
+                            menu.entry(t!("Copy"), None, move |_, cx| {
+                                cx.write_to_clipboard(ClipboardItem::new_string(text.to_string()))
+                            })
+                        });
+                        this.show_context_menu(menu, event.position, window, cx);
+                        cx.stop_propagation();
                     }
                 }),
             )
