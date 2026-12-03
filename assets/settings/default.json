@@ -30,7 +30,7 @@
   // 9. "None"
   "base_keymap": "Zed",
   // The name of a font to use for rendering text in the editor
-  "buffer_font_family": "Consolas",
+  "buffer_font_family": "JetBrains Mono",
   // Set the buffer text's font fallbacks, this will be merged with
   // the platform's default fallbacks.
   "buffer_font_fallbacks": null,
@@ -2340,8 +2340,8 @@
     // When trusted, project settings are synchronized automatically,
     // language and MCP servers are downloaded and started automatically.
     //
-    // Default: true
-    "trust_all_worktrees": true,
+    // Default: false
+    "trust_all_worktrees": false,
   },
   // Woho's Prettier integration settings.
   // Allows to enable/disable formatting with Prettier
@@ -2462,6 +2462,7 @@
   "macos": {},
   // Settings overrides to use when using Windows.
   "windows": {
+    "buffer_font_family": "Consolas",
     "languages": {
       "PHP": {
         "language_servers": ["intelephense", "!phpactor", "!phptools", "!phpantom", "..."],
