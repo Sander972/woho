@@ -8348,6 +8348,7 @@ done
             });
             cx.run_until_parked();
         };
+        update_chat_settings(cx, |settings| settings.prevent_idle_sleep = Some(true));
         assert_eq!(cx.active_idle_sleep_preventions(), 0);
 
         set_working(true, cx);
