@@ -2046,6 +2046,23 @@ impl ChatView {
                                     },
                                 )),
                         )
+                        .child(
+                            div()
+                                .id(("fork-message", index))
+                                .size(px(SPACE_MD * 2.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .rounded(px(6.))
+                                .cursor_pointer()
+                                .hover(|style| style.bg(ink(0.08, cx)))
+                                .tooltip(Tooltip::text(t!("Fork conversation from here")))
+                                .child(icon(IconName::SplitAlt, 14.).text_color(muted))
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    cx.stop_propagation();
+                                    this.fork_from(index, window, cx)
+                                })),
+                        )
                     })
                     .when_some(copy, |this, (copy_key, copy_source)| {
                         let is_copied = self.copied.as_ref() == Some(&copy_key);
