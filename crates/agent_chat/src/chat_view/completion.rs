@@ -1,13 +1,16 @@
 use super::editor_context::{applied_line_suffix, mention_text_with_lines, open_terminals};
-use super::{ChatView, claude_dialogs::show_toast, ui};
+use super::{ChatView, Stop, claude_dialogs::show_toast, ui};
+use crate::session::Prompt;
 use crate::{
-    AcceptCommand, AgentKind, DismissCommands, NewAntigravityChat, NewClaudeChat, NewCodexChat,
-    NewOpencodeChat, SelectNextCommand, SelectPreviousCommand, Send, ToggleFocus, ToggleFocusView,
+    AcceptCommand, AgentChatSettings, AgentKind, DismissCommands, EditMistypedCommand,
+    NewAntigravityChat, NewClaudeChat, NewCodexChat, NewOpencodeChat, SelectNextCommand,
+    SelectPreviousCommand, Send, ToggleFocus, ToggleFocusView,
     agent_panel::AgentPanel,
     chat_style::{MENU_ITEM_RADIUS, icon, ink, popover_card, selected_row, working_animation},
     slash_commands::{
         AppCommand, CommandItem, CommandSection, CommandTarget, CommandToken, ISSUE_URL, TokenKind,
         argument_error, command_items, completion_token, filter_commands, hidden_command_target,
+        unknown_command,
     },
     usage_rings::menu_heading,
 };
@@ -21,13 +24,14 @@ use gpui::{
 };
 use i18n::t;
 use project::{Candidates, PathMatchCandidateSet, ProjectPath};
+use settings::Settings as _;
 use std::{
     ops::Range,
     path::{Path, PathBuf},
     sync::{Arc, atomic::AtomicBool},
     time::Duration,
 };
-use ui::{IconName, prelude::*};
+use ui::{IconName, Tooltip, prelude::*};
 use util::{ResultExt as _, paths::compare_rel_paths, rel_path::RelPath};
 
 const MAX_MENTION_RESULTS: usize = 50;
@@ -218,6 +222,14 @@ fn mention_item(path: PathBuf, is_dir: bool, cwd: &Path) -> MentionItem {
         detail,
         is_dir,
     }
+}
+
+/// A sent message that starts with an unknown `/command`, offered back for fixing.
+pub(super) struct MistypedCommand {
+    text: String,
+    name: String,
+    /// Waiting for the agent to stop before the message comes back.
+    pub(super) stopping: bool,
 }
 
 impl ChatView {
@@ -936,6 +948,194 @@ impl ChatView {
             }
         }
         true
+    }
+
+    /// The unknown command `text` starts with, once the agent's command list has loaded.
+    pub(super) fn mistyped_command_in(&self, text: &str, cx: &App) -> Option<MistypedCommand> {
+        if !AgentChatSettings::get_global(cx).warn_unknown_commands {
+            return None;
+        }
+        let (kind, cwd) = self.session_kind_and_cwd(cx);
+        if !self
+            .store
+            .read(cx)
+            .commands(kind, &cwd)
+            .is_some_and(|catalog| catalog.loaded)
+        {
+            return None;
+        }
+        let name = unknown_command(text, &self.command_items(cx))?.to_string();
+        Some(MistypedCommand {
+            text: text.trim().to_string(),
+            name,
+            stopping: false,
+        })
+    }
+
+    pub(super) fn edit_mistyped_command(
+        &mut self,
+        _: &EditMistypedCommand,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(mistyped) = &mut self.mistyped_command else {
+            return;
+        };
+        let queued = self
+            .session
+            .read(cx)
+            .queue()
+            .iter()
+            .rfind(|queued| queued.prompt.text == mistyped.text)
+            .map(|queued| queued.id);
+        if let Some(id) = queued {
+            let name = mistyped.name.clone();
+            self.mistyped_command = None;
+            self.edit_queued(id, window, cx);
+            self.select_command_name(&name, window, cx);
+        } else if self.session.read(cx).is_working() {
+            mistyped.stopping = true;
+            self.stop(&Stop, window, cx);
+            cx.notify();
+        } else {
+            self.restore_mistyped_command(window, cx);
+        }
+    }
+
+    pub(super) fn finish_mistyped_command_stop(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self
+            .mistyped_command
+            .as_ref()
+            .is_some_and(|mistyped| mistyped.stopping)
+            && !self.session.read(cx).is_working()
+        {
+            self.restore_mistyped_command(window, cx);
+        }
+    }
+
+    fn restore_mistyped_command(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(mistyped) = self.mistyped_command.take() else {
+            return;
+        };
+        if self.session.read(cx).editable_message().is_some() {
+            self.edit_last_message(window, cx);
+        } else {
+            // The agent already acted on the message, so it stays in the chat and only its text comes back.
+            let mut prompt = Prompt::text(mistyped.text);
+            prompt.merge(Prompt {
+                text: self.composer.read(cx).text(cx),
+                attachments: std::mem::take(&mut self.attachments),
+                skills: std::mem::take(&mut self.composer_skills),
+                ..Default::default()
+            });
+            self.set_composer_prompt(prompt, window, cx);
+            window.focus(&self.composer.focus_handle(cx), cx);
+        }
+        self.select_command_name(&mistyped.name, window, cx);
+        cx.notify();
+    }
+
+    /// Selects the command name so typing replaces it.
+    fn select_command_name(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let text = self.composer.read(cx).text(cx);
+        let Some(start) = text.find(&format!("/{name}")).map(|slash| slash + 1) else {
+            return;
+        };
+        self.composer.update(cx, |editor, cx| {
+            editor.change_selections(SelectionEffects::default(), window, cx, |selections| {
+                selections.select_ranges([
+                    MultiBufferOffset(start)..MultiBufferOffset(start + name.len())
+                ])
+            });
+        });
+    }
+
+    pub(super) fn render_mistyped_command(&self, cx: &Context<Self>) -> Option<AnyElement> {
+        let mistyped = self
+            .mistyped_command
+            .as_ref()
+            .filter(|mistyped| !mistyped.stopping)?;
+        let colors = cx.theme().colors();
+        let hover = ink(0.06, cx);
+        let session = self.session.read(cx);
+        let queued = session
+            .queue()
+            .iter()
+            .any(|queued| queued.prompt.text == mistyped.text);
+        let label = if session.is_working() && !queued {
+            t!("Stop and edit")
+        } else {
+            t!("Edit")
+        };
+        let focus = self.composer.focus_handle(cx);
+        let card = popover_card(cx)
+            .flex_row()
+            .items_center()
+            .gap(px(8.))
+            .pl(px(12.))
+            .child(icon(
+                IconName::AgentDangerTriangle,
+                px(14.),
+                cx.theme().status().warning,
+            ))
+            .child(div().flex_1().min_w_0().truncate().child(t!(
+                "/{name} isn't a known command. Sent by mistake?",
+                name = mistyped.name
+            )))
+            .child(
+                h_flex()
+                    .id("agent-edit-mistyped-command")
+                    .flex_none()
+                    .gap(px(6.))
+                    .px(px(8.))
+                    .py(px(4.))
+                    .rounded(px(MENU_ITEM_RADIUS))
+                    .cursor_pointer()
+                    .font_weight(FontWeight::MEDIUM)
+                    .hover(move |style| style.bg(hover))
+                    .child(label)
+                    .child(ui::KeyBinding::for_action_in(
+                        &EditMistypedCommand,
+                        &focus,
+                        cx,
+                    ))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.edit_mistyped_command(&EditMistypedCommand, window, cx)
+                    })),
+            )
+            .child(
+                div()
+                    .id("agent-dismiss-mistyped-command")
+                    .flex_none()
+                    .p(px(4.))
+                    .rounded(px(MENU_ITEM_RADIUS))
+                    .cursor_pointer()
+                    .hover(move |style| style.bg(hover))
+                    .tooltip(Tooltip::text(t!("Dismiss")))
+                    .child(icon(IconName::Close, px(12.), colors.text_muted))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.mistyped_command = None;
+                        cx.notify();
+                    })),
+            );
+        Some(
+            deferred(
+                div()
+                    .absolute()
+                    .bottom_full()
+                    .left_0()
+                    .right_0()
+                    .pb(px(6.))
+                    .occlude()
+                    .child(card),
+            )
+            .with_priority(1)
+            .into_any_element(),
+        )
     }
 
     pub(super) fn render_command_menu(&self, cx: &Context<Self>) -> AnyElement {

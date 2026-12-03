@@ -1322,6 +1322,12 @@
     },
   },
   {
+    "context": "AgentChat && mistyped_command",
+    "bindings": {
+      "alt-e": "agent_chat::EditMistypedCommand",
+    },
+  },
+  {
     "context": "AgentChat && new_conversation_shortcut",
     "bindings": {
       "ctrl-n": "agent_chat::NewClaudeChat",

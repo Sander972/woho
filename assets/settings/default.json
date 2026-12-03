@@ -177,6 +177,8 @@
     "escape_stops": true,
     // Scrolls the chat to the bottom when you send a message.
     "scroll_to_bottom_on_send": true,
+    // Shows a notice above the chat box when a message starts with a / command that doesn't exist, offering to stop the agent and fix it.
+    "warn_unknown_commands": true,
     // Shows the time each message was sent.
     "show_message_timestamps": true,
     // Opens new Claude Code chats as `claude` in a terminal tab instead of a chat view.

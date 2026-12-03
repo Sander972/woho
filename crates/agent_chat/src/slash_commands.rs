@@ -459,6 +459,12 @@ pub(crate) fn app_command_for_text(text: &str, items: &[CommandItem]) -> Option<
     })
 }
 
+/// The name of the leading `/command` in `text` when no known command has it, likely a typo.
+pub(crate) fn unknown_command<'a>(text: &'a str, items: &[CommandItem]) -> Option<&'a str> {
+    let (name, _) = agent_harness::leading_command(text)?;
+    (name.chars().all(is_name_char) && !items.iter().any(|item| item.name == name)).then_some(name)
+}
+
 /// What to tell the user when `text` names a Woho command but its arguments don't fit.
 pub(crate) fn argument_error(text: &str, items: &[CommandItem]) -> Option<SharedString> {
     let text = text.trim().strip_prefix('/')?;
@@ -730,5 +736,18 @@ mod tests {
             .map(|item| item.name)
             .collect();
         assert_eq!(names, ["compact", "compress", "pr-comments"]);
+    }
+
+    #[test]
+    fn unknown_commands_are_flagged() {
+        let items = command_items(&[agent("reflect")]);
+        let unknown = |text| unknown_command(text, &items);
+        assert_eq!(unknown("/refel"), Some("refel"));
+        assert_eq!(unknown("  /refel please"), Some("refel"));
+        assert_eq!(unknown("/reflect"), None);
+        assert_eq!(unknown("/new"), None);
+        assert_eq!(unknown("/usr/bin/env is broken"), None);
+        assert_eq!(unknown("fix /refel"), None);
+        assert_eq!(unknown("/"), None);
     }
 }

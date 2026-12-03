@@ -66,6 +66,8 @@ actions!(
         DismissCommands,
         /// Fills the empty chat box with the prompt the agent suggests.
         AcceptPromptSuggestion,
+        /// Stops the agent and brings back a message sent with an unknown slash command, so you can fix it.
+        EditMistypedCommand,
         /// Starts or stops dictation in the chat box.
         ToggleDictation,
         /// Renames the chat from its tab.

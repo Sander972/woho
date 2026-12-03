@@ -281,6 +281,7 @@ pub struct ChatView {
     diagram_generation: usize,
     diagram_sources_shown: HashSet<String>,
     editing_queued: Option<queue_panel::QueuedEdit>,
+    mistyped_command: Option<completion::MistypedCommand>,
     lightbox_focus: FocusHandle,
     attachment_error: Option<SharedString>,
     staging_count: usize,
@@ -363,6 +364,7 @@ impl ChatView {
                     this.answer_prompt_requests(window, cx);
                 }
                 this.sync_tab(cx);
+                this.finish_mistyped_command_stop(window, cx);
                 cx.notify();
             }),
             cx.subscribe(&composer, |this, _, event: &EditorEvent, cx| match event {
@@ -514,6 +516,7 @@ impl ChatView {
             diagram_generation: 0,
             diagram_sources_shown: HashSet::default(),
             editing_queued: None,
+            mistyped_command: None,
             lightbox_focus: cx.focus_handle(),
             attachment_error: None,
             staging_count: 0,
@@ -1179,6 +1182,7 @@ impl ChatView {
         }
         self.composer
             .update(cx, |editor, cx| editor.clear(window, cx));
+        self.mistyped_command = None;
         let fix_context = self.take_fix_context(&text);
         if self.attachments.is_empty()
             && self.editing_queued.is_none()
@@ -1197,6 +1201,9 @@ impl ChatView {
             .into_iter()
             .filter(|skill| text.contains(&format!("${}", skill.name)))
             .collect();
+        let mistyped_command = (self.attachments.is_empty() && self.editing_queued.is_none())
+            .then(|| self.mistyped_command_in(&text, cx))
+            .flatten();
         let mut context = fix_context;
         context.extend(self.mentioned_terminal_context(&text, cx));
         context.extend(self.take_editor_context(&text, cx));
@@ -1213,6 +1220,7 @@ impl ChatView {
         }
         self.session
             .update(cx, |session, cx| session.send_message(prompt, cx));
+        self.mistyped_command = mistyped_command;
         self.glide_to_bottom(cx);
     }
 
@@ -4540,6 +4548,13 @@ impl ChatView {
         if settings.enable_reopen_closed_session_shortcut {
             context.add("reopen_closed_session_shortcut");
         }
+        if self
+            .mistyped_command
+            .as_ref()
+            .is_some_and(|mistyped| !mistyped.stopping)
+        {
+            context.add("mistyped_command");
+        }
         context
     }
 
@@ -4697,6 +4712,7 @@ impl Render for ChatView {
             .on_action(cx.listener(Self::accept_command))
             .on_action(cx.listener(Self::dismiss_commands))
             .on_action(cx.listener(Self::accept_prompt_suggestion))
+            .on_action(cx.listener(Self::edit_mistyped_command))
             .on_action(cx.listener(Self::toggle_dictation))
             .on_action(cx.listener(Self::toggle_focus_view))
             .on_action(cx.listener(Self::rename_chat))

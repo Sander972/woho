@@ -1227,6 +1227,10 @@ pub struct AgentChatSettingsContent {
     ///
     /// Default: true
     pub scroll_to_bottom_on_send: Option<bool>,
+    /// Show a notice above the chat box when a message starts with a / command that doesn't exist, offering to stop the agent and fix it.
+    ///
+    /// Default: true
+    pub warn_unknown_commands: Option<bool>,
     /// Show the time each message was sent.
     ///
     /// Default: true

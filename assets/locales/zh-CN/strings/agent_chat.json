@@ -1,5 +1,6 @@
 {
   "/copy takes a reply number, like /copy 2.": "/copy 需要一个回复编号，例如 /copy 2。",
+  "/{name} isn't a known command. Sent by mistake?": "/{name} 不是已知命令。是误发的吗？",
   "/{name} only works in Claude Code in the terminal.": "/{name} 只能在终端里的 Claude Code 中使用。",
   "/{name} takes no arguments.": "/{name} 不接受参数。",
   "1 line selected": "已选中 1 行",
@@ -341,6 +342,7 @@
   "Steer": "引导",
   "Stop": "停止",
   "Stop Remote Control": "停止远程控制",
+  "Stop and edit": "停止并编辑",
   "Stop and transcribe": "停止并转写",
   "Stop the agent and send this right away": "停止智能体并立即发送这条消息",
   "Stop the agent before opening this chat in a terminal.": "请先停止智能体，再在终端中打开此对话。",

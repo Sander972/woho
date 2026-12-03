@@ -478,6 +478,7 @@ impl ChatView {
                 }
             }))
             .when(show_commands, |this| this.child(self.render_command_menu(cx)))
+            .when(!show_commands, |this| this.children(self.render_mistyped_command(cx)))
             .w_full()
             .rounded(px(radius))
             .border_1()

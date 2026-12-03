@@ -460,6 +460,7 @@
   "Show a disclosure chevron.": "显示展开箭头。",
   "Show a folder icon.": "显示文件夹图标。",
   "Show a microphone button in the chat box for on-device dictation.\n\nDefault: true": "在对话输入框中显示麦克风按钮，用于设备端听写。\n\n默认值：true",
+  "Show a notice above the chat box when a message starts with a / command that doesn't exist, offering to stop the agent and fix it.\n\nDefault: true": "当消息以不存在的 / 命令开头时，在输入框上方显示提示，并提供停止智能体并修改命令的选项。\n\n默认值：true",
   "Show agent chats in Woho. When off, the agent panel, its commands and all agent work are\nhidden, and running agents stop.\n\nDefault: true": "在 Woho 中显示智能体对话。关闭时，智能体面板、相关命令和所有智能体工作都会隐藏，正在运行的智能体会停止。\n\n默认值：true",
   "Show all diagnostic levels: hint, information, warnings, error.": "显示所有诊断级别：提示、信息、警告、错误。",
   "Show diffs in a single unified view.": "在单个统一视图中显示差异。",

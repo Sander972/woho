@@ -19,6 +19,10 @@
     "name": "关闭命令菜单",
     "description": "关闭斜杠命令菜单。"
   },
+  "agent_chat::EditMistypedCommand": {
+    "name": "编辑误输入的命令",
+    "description": "停止智能体并取回以未知斜杠命令发送的消息，以便修改。"
+  },
   "agent_chat::MoveChatToPanel": {
     "name": "将对话移到对话面板",
     "description": "把对话从标签页移到对话面板中。"

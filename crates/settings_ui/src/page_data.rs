@@ -7875,7 +7875,7 @@ fn agent_chat_page() -> SettingsPage {
         ]
     }
 
-    fn chat_section() -> [SettingsPageItem; 17] {
+    fn chat_section() -> [SettingsPageItem; 18] {
         [
             SettingsPageItem::SectionHeader(n!("Chat")),
             SettingsPageItem::SettingItem(SettingItem {
@@ -8141,6 +8141,23 @@ fn agent_chat_page() -> SettingsPage {
                     },
                     write: |settings_content, value, _| {
                         settings_content.agent_chat.get_or_insert_default().scroll_to_bottom_on_send = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: n!("Warn About Unknown Commands"),
+                description: n!(
+                    "Show a notice above the chat box when a message starts with a / command that doesn't exist, offering to stop the agent and fix it."
+                ),
+                field: Box::new(SettingField {
+                    json_path: Some("agent_chat.warn_unknown_commands"),
+                    pick: |settings_content| {
+                        settings_content.agent_chat.as_ref()?.warn_unknown_commands.as_ref()
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content.agent_chat.get_or_insert_default().warn_unknown_commands = value;
                     },
                 }),
                 metadata: None,
