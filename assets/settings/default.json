@@ -30,7 +30,7 @@
   // 9. "None"
   "base_keymap": "Zed",
   // The name of a font to use for rendering text in the editor
-  "buffer_font_family": "JetBrains Mono",
+  "buffer_font_family": "Inconsolata",
   // Set the buffer text's font fallbacks, this will be merged with
   // the platform's default fallbacks.
   "buffer_font_fallbacks": null,
