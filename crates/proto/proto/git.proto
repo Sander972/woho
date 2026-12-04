@@ -268,6 +268,13 @@ message GitSquashCommits {
   string message = 4;
 }
 
+message GitCreateTag {
+  uint64 project_id = 1;
+  uint64 repository_id = 2;
+  string name = 3;
+  string commit = 4;
+}
+
 message GitDiff {
   uint64 project_id = 1;
   reserved 2;

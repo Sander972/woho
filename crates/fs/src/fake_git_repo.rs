@@ -1069,6 +1069,10 @@ impl GitRepository for FakeGitRepository {
         })
     }
 
+    fn create_tag(&self, _name: String, _commit: String) -> BoxFuture<'_, Result<()>> {
+        unimplemented!()
+    }
+
     fn delete_branch(
         &self,
         _is_remote: bool,

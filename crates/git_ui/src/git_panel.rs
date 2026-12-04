@@ -4664,7 +4664,13 @@ impl GitPanel {
             return;
         }
 
-        let remote = self.get_remote(select_branch, false, window, cx);
+        let remote = self.get_remote(
+            self.active_repository.clone(),
+            select_branch,
+            false,
+            window,
+            cx,
+        );
         let workspace = self.workspace.clone();
         cx.spawn_in(window, async move |this, cx| {
             let _clear_pending_remote_operation = cx.on_drop(&this, |this, cx| {
@@ -4785,7 +4791,13 @@ impl GitPanel {
                 _ => None,
             }
         };
-        let remote = self.get_remote(select_remote, true, window, cx);
+        let remote = self.get_remote(
+            self.active_repository.clone(),
+            select_remote,
+            true,
+            window,
+            cx,
+        );
 
         cx.spawn_in(window, async move |this, cx| {
             let _clear_pending_remote_operation = cx.on_drop(&this, |this, cx| {
@@ -4847,6 +4859,78 @@ impl GitPanel {
                     log::error!("Error while pushing {:?}", e);
                     this.show_error_toast(action.name(), e, cx)
                 }
+            })?;
+
+            anyhow::Ok(())
+        })
+        .detach_and_log_err(cx);
+    }
+
+    /// Pushes `tag` from `repo`, letting the user pick the remote when there are several.
+    pub(crate) fn push_tag(
+        &mut self,
+        repo: Entity<Repository>,
+        tag: SharedString,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.start_remote_operation(RemoteOperationKind::Push, cx) {
+            return;
+        }
+        let remote = self.get_remote(Some(repo.clone()), true, true, window, cx);
+
+        cx.spawn_in(window, async move |this, cx| {
+            let _clear_pending_remote_operation = cx.on_drop(&this, |this, cx| {
+                this.clear_remote_operation(cx);
+            });
+
+            let remote = match remote.await {
+                Ok(Some(remote)) => remote,
+                Ok(None) => return Ok(()),
+                Err(error) => {
+                    this.update(cx, |this, cx| this.show_error_toast("push", error, cx))?;
+                    return Ok(());
+                }
+            };
+
+            let askpass_delegate = this.update_in(cx, |this, window, cx| {
+                this.askpass_delegate(format!("git push {}", remote.name), window, cx)
+            })?;
+            let tag_ref: SharedString = format!("refs/tags/{tag}").into();
+            let push = repo.update(cx, |repo, cx| {
+                repo.push(
+                    tag_ref.clone(),
+                    tag_ref,
+                    remote.name.clone(),
+                    None,
+                    askpass_delegate,
+                    cx,
+                )
+            });
+
+            let result = push.await?;
+            this.update(cx, |this, cx| match result {
+                Ok(_) => {
+                    let Some(workspace) = this.workspace.upgrade() else {
+                        return;
+                    };
+                    let message = t!(
+                        "Pushed {branch} to {remote}",
+                        branch = tag,
+                        remote = remote.name
+                    );
+                    workspace.update(cx, |workspace, cx| {
+                        let toast = StatusToast::new(message, cx, |this, _| {
+                            this.icon(
+                                Icon::new(IconName::GitBranch)
+                                    .size(IconSize::Small)
+                                    .color(Color::Muted),
+                            )
+                        });
+                        workspace.toggle_status_toast(toast, cx);
+                    });
+                }
+                Err(error) => this.show_error_toast("push", error, cx),
             })?;
 
             anyhow::Ok(())
@@ -5008,12 +5092,12 @@ impl GitPanel {
 
     fn get_remote(
         &mut self,
+        repo: Option<Entity<Repository>>,
         always_select: bool,
         is_push: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl Future<Output = anyhow::Result<Option<Remote>>> + use<> {
-        let repo = self.active_repository.clone();
         let workspace = self.workspace.clone();
         let mut cx = window.to_async(cx);
 
@@ -6161,8 +6245,10 @@ impl GitPanel {
                         // generic `CreatePullRequest` action when the toast
                         // button is pressed.
                         this.action(t!("Create Pull Request"), move |window, cx| {
-                            window
-                                .dispatch_action(Box::new(woho_actions::git::CreatePullRequest), cx);
+                            window.dispatch_action(
+                                Box::new(woho_actions::git::CreatePullRequest),
+                                cx,
+                            );
                         })
                     }
                     (Toast, false) => this,

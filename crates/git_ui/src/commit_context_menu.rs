@@ -1,12 +1,17 @@
-use crate::commit_view::CommitView;
+use crate::{commit_view::CommitView, git_panel::GitPanel};
+use editor::Editor;
 use git::Oid;
-use gpui::{Action, ClipboardItem, Entity, FocusHandle, SharedString, WeakEntity, Window, actions};
+use gpui::{
+    Action, ClipboardItem, DismissEvent, Entity, EventEmitter, FocusHandle, Focusable,
+    SharedString, WeakEntity, Window, actions,
+};
 use i18n::t;
+use menu::{Cancel, Confirm};
 use project::{GIT_COMMAND_TASK_TAG, git_store::Repository};
 
 use task::{TaskContext, TaskVariables, VariableName};
-use ui::{Color, ContextMenu, ContextMenuEntry, IconName, IconPosition, prelude::*};
-use workspace::Workspace;
+use ui::{Checkbox, Color, ContextMenu, ContextMenuEntry, IconName, IconPosition, prelude::*};
+use workspace::{ModalView, Workspace, notifications::DetachAndPromptErr};
 
 actions!(
     git_graph,
@@ -84,13 +89,34 @@ pub(crate) fn commit_context_menu(
                     .filter(|_| source == CommitContextMenuSource::GitGraph),
                 |menu, repository| {
                     let workspace = workspace.clone();
-                    menu.entry(t!("Cherry-pick"), None, move |_window, cx| {
-                        crate::merge_into_current_branch(
-                            crate::MergeSource::Commit(sha),
-                            repository.clone(),
-                            workspace.clone(),
-                            cx,
-                        );
+                    menu.entry(t!("Cherry-pick"), None, {
+                        let repository = repository.clone();
+                        let workspace = workspace.clone();
+                        move |_window, cx| {
+                            crate::merge_into_current_branch(
+                                crate::MergeSource::Commit(sha),
+                                repository.clone(),
+                                workspace.clone(),
+                                cx,
+                            );
+                        }
+                    })
+                    .entry(t!("Add Tag…"), None, move |window, cx| {
+                        let repository = repository.clone();
+                        workspace
+                            .update(cx, |workspace, cx| {
+                                let workspace_handle = cx.weak_entity();
+                                workspace.toggle_modal(window, cx, |window, cx| {
+                                    CreateTagModal::new(
+                                        sha,
+                                        repository,
+                                        workspace_handle,
+                                        window,
+                                        cx,
+                                    )
+                                })
+                            })
+                            .ok();
                     })
                     .separator()
                 },
@@ -195,6 +221,115 @@ pub(crate) fn commit_context_menu(
                 menu
             })
     })
+}
+
+struct CreateTagModal {
+    sha: Oid,
+    repository: WeakEntity<Repository>,
+    workspace: WeakEntity<Workspace>,
+    editor: Entity<Editor>,
+    push: bool,
+}
+
+impl CreateTagModal {
+    fn new(
+        sha: Oid,
+        repository: WeakEntity<Repository>,
+        workspace: WeakEntity<Workspace>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let editor = cx.new(|cx| {
+            let mut editor = Editor::single_line(window, cx);
+            editor.set_placeholder_text(&t!("Tag name"), window, cx);
+            editor
+        });
+        Self {
+            sha,
+            repository,
+            workspace,
+            editor,
+            push: false,
+        }
+    }
+
+    fn cancel(&mut self, _: &Cancel, _window: &mut Window, cx: &mut Context<Self>) {
+        cx.emit(DismissEvent);
+    }
+
+    fn confirm(&mut self, _: &Confirm, window: &mut Window, cx: &mut Context<Self>) {
+        let name = self.editor.read(cx).text(cx).trim().to_owned();
+        if name.is_empty() {
+            return;
+        }
+        let Some(repository) = self.repository.upgrade() else {
+            cx.emit(DismissEvent);
+            return;
+        };
+        let create = repository.update(cx, |repository, _| {
+            repository.create_tag(name.clone(), self.sha.to_string())
+        });
+        let push = self.push;
+        let workspace = self.workspace.clone();
+        cx.spawn_in(window, async move |_, cx| {
+            create.await??;
+            if push {
+                workspace.update_in(cx, |workspace, window, cx| {
+                    if let Some(panel) = workspace.panel::<GitPanel>(cx) {
+                        panel.update(cx, |panel, cx| {
+                            panel.push_tag(repository, name.into(), window, cx)
+                        });
+                    }
+                })?;
+            }
+            anyhow::Ok(())
+        })
+        .detach_and_prompt_err(&t!("Failed to create tag"), window, cx, |_, _, _| None);
+        cx.emit(DismissEvent);
+    }
+}
+
+impl EventEmitter<DismissEvent> for CreateTagModal {}
+impl ModalView for CreateTagModal {}
+impl Focusable for CreateTagModal {
+    fn focus_handle(&self, cx: &App) -> FocusHandle {
+        self.editor.focus_handle(cx)
+    }
+}
+
+impl Render for CreateTagModal {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        v_flex()
+            .key_context("CreateTagModal")
+            .on_action(cx.listener(Self::cancel))
+            .on_action(cx.listener(Self::confirm))
+            .elevation_2(cx)
+            .w(rems(34.))
+            .child(
+                h_flex()
+                    .px_3()
+                    .pt_2()
+                    .pb_1()
+                    .w_full()
+                    .gap_1p5()
+                    .child(Icon::new(IconName::Hash).size(IconSize::XSmall))
+                    .child(
+                        Headline::new(t!("Add Tag ({sha})", sha = self.sha.display_short()))
+                            .size(HeadlineSize::XSmall),
+                    ),
+            )
+            .child(div().px_3().w_full().child(self.editor.clone()))
+            .child(
+                div().px_3().pt_2().pb_3().child(
+                    Checkbox::new("push-tag", self.push.into())
+                        .label(t!("Push to remote"))
+                        .on_click(cx.listener(|this, state: &ToggleState, _, cx| {
+                            this.push = state.selected();
+                            cx.notify();
+                        })),
+                ),
+            )
+    }
 }
 
 fn git_task_context(

@@ -867,6 +867,7 @@ pub trait GitRepository: Send + Sync {
     fn create_branch(&self, name: String, base_branch: Option<String>)
     -> BoxFuture<'_, Result<()>>;
     fn rename_branch(&self, branch: String, new_name: String) -> BoxFuture<'_, Result<()>>;
+    fn create_tag(&self, name: String, commit: String) -> BoxFuture<'_, Result<()>>;
 
     fn delete_branch(
         &self,
@@ -2570,6 +2571,17 @@ impl GitRepository for RealGitRepository {
                 git_binary
                     .run(&["branch", "-m", &branch, &new_name])
                     .await?;
+                anyhow::Ok(())
+            })
+            .boxed()
+    }
+
+    fn create_tag(&self, name: String, commit: String) -> BoxFuture<'_, Result<()>> {
+        let git_binary = self.git_binary_in_worktree();
+
+        self.executor
+            .spawn(async move {
+                git_binary?.run(&["tag", &name, &commit]).await?;
                 anyhow::Ok(())
             })
             .boxed()
