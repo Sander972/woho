@@ -46,6 +46,16 @@ Zed's editor core (GPUI, workspace, project, LSP, extensions) plus Woho addition
 - `assets/settings/default.json` accepts `"linux"`, `"macos"` and `"windows"` override blocks, merged into the defaults for the running OS (`SettingsStore::parse_default_settings` in `crates/settings/src/settings_store.rs`). Use them for per-platform defaults instead of code.
 - Every `.ttf` under `assets/fonts/` is loaded at startup (`Assets::load_fonts` in `crates/assets/src/assets.rs`). Adding a font needs no code: drop the files in a new folder with the license.
 
+## Adding a git operation
+
+A new git command must reach every layer, or remote projects / tests break. Copy an existing op (`rename_branch`, `cherry_pick`). Example: `create_tag` ([[git-graph-tags]]).
+
+- `crates/git/src/repository.rs`: `GitRepository` trait method + `RealGitRepository` impl (`git_binary_in_worktree()` + `executor.spawn`).
+- `crates/fs/src/fake_git_repo.rs`: `FakeGitRepository` impl (only two implementors of the trait).
+- `crates/project/src/git_store.rs`: `Repository::<op>` via `send_job`, matching `RepositoryState::Local` (backend) and `Remote` (proto request); `handle_<op>` handler + `client.add_entity_request_handler` in `GitStore::init`.
+- `crates/proto/proto/git.proto` message; `zed.proto` envelope with the next id (the `// current max` comment marks the highest); `crates/proto/src/proto.rs` in three lists: priority (`Background`), request→response (e.g. `Ack`), and entity messages.
+- Remote push-like ops: reuse `Repository::push` with explicit refspecs (e.g. `refs/tags/<name>`) instead of a new op; it already handles askpass and remote forwarding.
+
 ## Related decisions
 
 - [[ADR-001-woho-hard-fork]], [[ADR-002-claude-token-defaults]], [[ADR-003-claude-via-user-cli]], [[ADR-004-plugin-surface-vscode]], [[ADR-005-default-settings-and-fonts]].

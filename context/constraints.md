@@ -23,6 +23,7 @@ Rules that tests or the user enforce. Pitfalls and workarounds are in [[known-is
 
 - Run `rustfmt --edition 2024 <file>`, not `cargo fmt -p <crate>`. The tree isn't rustfmt-clean, so `cargo fmt -p` reformats unrelated files (on 2026-11-24 it rewrote `pane.rs` and most of `settings_ui/src/page_data.rs`; it happened again the same day, touching `pane.rs`, `crates/woho/build.rs`, `crates/woho/src/reliability.rs`).
 - `rustfmt <file>` also formats every out-of-line child module the file declares (`mod foo;`): on 2026-12-03 `rustfmt --edition 2024 --check crates/agent_chat/src/chat_view.rs` reported diffs in `chat_view/attachments.rs` and other submodules. For a parent module file, run with `--check` first and only write if the diff is limited to your lines; otherwise format your lines by hand.
+- Even a single-file run can reorder imports you didn't touch: on 2026-12-04 `rustfmt --edition 2024 crates/git_ui/src/git_panel.rs` moved the `use woho_actions::{...}` block above `use workspace::...`. Check `git diff <file>` after formatting and move such hunks back by hand.
 - If it slips: in auto mode `git checkout -- <file>` is denied by the classifier, so tell the user the exact revert command. In bypass-permissions mode it ran fine (2026-11-24, reverted `pane.rs`, `crates/woho/build.rs`, `crates/woho/src/reliability.rs` after the user said "fix all"). Only revert a file whose whole diff is formatting (check `git diff <file>` first).
 
 ## `release.yml` needs the remote-server artifacts
