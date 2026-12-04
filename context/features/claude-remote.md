@@ -11,7 +11,8 @@ tags: [claude, remote-control, cloud]
 
 ## Remote Control
 
-- `/remote-control` sends the `remote_control` control request with the chat title as the name. The reply's `session_url` becomes a chip in the chat. Click the chip to stop. It needs a live run.
+- `/remote-control` sends the `remote_control` control request with the chat title as the name and shows the reply's `session_url` in a dialog. It needs a live run.
+- The "Remote Control" switch in a Claude chat's footer shows no link. Turned on without a live run, it starts Remote Control once the next run reports `remote_control_available`, and again on every later run of the chat (`AgentSession::switch_remote_control`). A failed start turns it back off with an error. It hides once a live run reports that the account can't use it.
 - The link lets anyone holding it drive the chat, so it is shown only on request and never logged.
 - A failed or unanswered enable sends a best-effort `enabled: false` so a half-started bridge does not keep exposing the chat, unless the run already ended (then it would only start a one-off process).
 - The "start with every session" toggle writes the CLI user setting `remoteControlAtStartup` and applies it to the live run. The CLI starts those sessions on its own, so woho shows no chip for them.

@@ -2281,18 +2281,19 @@ impl ChatView {
             .log_err();
     }
 
-    pub(super) fn stop_remote_control(&mut self, cx: &mut Context<Self>) {
-        let stopped = self
+    pub(super) fn switch_remote_control(&mut self, on: bool, cx: &mut Context<Self>) {
+        let switched = self
             .session
-            .update(cx, |session, cx| session.set_remote_control(false, cx));
+            .update(cx, |session, cx| session.switch_remote_control(on, cx));
         cx.spawn(async move |this, cx| {
-            if let Err(error) = stopped.await {
+            if let Err(error) = switched.await {
                 this.update(cx, |this, cx| {
-                    show_toast(
-                        &this.workspace,
-                        t!("Couldn't stop Remote Control: {error}", error = error).to_string(),
-                        cx,
-                    )
+                    let message = if on {
+                        t!("Couldn't start Remote Control: {error}", error = error)
+                    } else {
+                        t!("Couldn't stop Remote Control: {error}", error = error)
+                    };
+                    show_toast(&this.workspace, message.to_string(), cx)
                 })
                 .log_err();
             }

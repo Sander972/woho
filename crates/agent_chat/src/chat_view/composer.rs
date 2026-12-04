@@ -1,7 +1,7 @@
 use super::*;
 use crate::{
     AcceptPromptSuggestion, AgentKind,
-    chat_style::{composer_surface, icon, icon_size_px, tracked_upper, working_animation},
+    chat_style::{accent, composer_surface, icon, icon_size_px, tracked_upper, working_animation},
     session::AgentUpdateStatus,
 };
 use agent_harness::{PermissionDecision, PermissionMode, PermissionPrompt};
@@ -608,8 +608,33 @@ impl ChatView {
         )
     }
 
-    fn render_remote_control_indicator(&self, cx: &Context<Self>) -> Option<AnyElement> {
-        self.session.read(cx).remote_control_url()?;
+    fn render_remote_control_switch(&self, cx: &Context<Self>) -> Option<AnyElement> {
+        let session = self.session.read(cx);
+        // Before the first run woho can't know yet whether the account supports it; the click then explains why it can't start.
+        if session.kind() != AgentKind::Claude
+            || (session.has_live_run() && !session.remote_control_available())
+        {
+            return None;
+        }
+        let on = session.remote_control_switched_on();
+        let track = h_flex()
+            .w(px(20.))
+            .h(px(11.))
+            .px(px(2.))
+            .rounded_full()
+            .when(on, |track| track.justify_end())
+            .bg(if on {
+                accent(cx)
+            } else {
+                ink(0.14, cx)
+            })
+            .child(
+                div()
+                    .size(px(7.))
+                    .rounded_full()
+                    .bg(cx.theme().colors().text)
+                    .opacity(if on { 1. } else { 0.6 }),
+            );
         Some(
             Chip::new(
                 "agent-remote-control",
@@ -617,20 +642,15 @@ impl ChatView {
                 h_flex()
                     .h(px(20.))
                     .px(px(7.))
-                    .gap(px(5.))
+                    .gap(px(6.))
                     .text_size(ui(11.))
+                    .text_color(Self::footer_label_color(cx))
                     .whitespace_nowrap()
-                    .child(
-                        div()
-                            .size(px(6.))
-                            .rounded_full()
-                            .bg(cx.theme().status().success),
-                    )
-                    .child(t!("Remote Control")),
+                    .child(t!("Remote Control"))
+                    .child(track),
             )
             .hover_background(ink(0.05, cx))
-            .tooltip(t!("Stop Remote Control"))
-            .on_click(cx.listener(|this, _, _, cx| this.stop_remote_control(cx)))
+            .on_click(cx.listener(move |this, _, _, cx| this.switch_remote_control(!on, cx)))
             .into_any_element(),
         )
     }
@@ -664,7 +684,7 @@ impl ChatView {
                     .children(self.render_editor_context_chip(cx))
                     .children(self.render_plugin_status(cx)),
             )
-            .children(self.render_remote_control_indicator(cx))
+            .children(self.render_remote_control_switch(cx))
             .children(self.render_background_indicator(cx))
             .child(
                 h_flex()

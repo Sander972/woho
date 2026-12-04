@@ -1256,6 +1256,8 @@ pub struct AgentSession {
     remote_control_available: bool,
     /// The link of this run's Remote Control session, which ends with the run.
     remote_control_url: Option<String>,
+    /// The footer switch is on, so every run of this chat starts Remote Control once it reports it can.
+    remote_control_wanted: bool,
     /// What the live run's agent announced it supports; empty between runs.
     capabilities: Vec<String>,
     /// The agent's `ui_prompt_read` and `ui_prompt_fill` requests, which a chat view answers from its composer.
@@ -1357,6 +1359,7 @@ impl AgentSession {
             capabilities: Vec::new(),
             prompt_requests: Vec::new(),
             remote_control_url: None,
+            remote_control_wanted: false,
             run_failed: false,
             harness,
             restart_on_next_send: false,
@@ -1616,6 +1619,30 @@ impl AgentSession {
     pub fn remote_control_url(&self) -> Option<&str> {
         self.run.as_ref()?;
         self.remote_control_url.as_deref()
+    }
+
+    pub fn remote_control_switched_on(&self) -> bool {
+        self.remote_control_wanted || self.remote_control_url().is_some()
+    }
+
+    /// Flips the footer switch; without a live run, Remote Control starts once the next run reports it can.
+    pub fn switch_remote_control(&mut self, on: bool, cx: &mut Context<Self>) -> Task<Result<()>> {
+        self.remote_control_wanted = on;
+        cx.notify();
+        if self.run.is_none() || (on && !self.remote_control_available) {
+            return Task::ready(Ok(()));
+        }
+        let switched = self.set_remote_control(on, cx);
+        cx.spawn(async move |this, cx| {
+            let result = switched.await;
+            if result.is_err() && on {
+                this.update(cx, |this, cx| {
+                    this.remote_control_wanted = false;
+                    cx.notify();
+                })?;
+            }
+            result
+        })
     }
 
     /// Starts or stops exposing the live run on claude.ai and the Claude apps.
@@ -3386,6 +3413,20 @@ impl AgentSession {
             }
             AgentEvent::RemoteControlAvailable { available } => {
                 self.remote_control_available = available;
+                if available && self.remote_control_wanted && self.remote_control_url.is_none() {
+                    let starting = self.switch_remote_control(true, cx);
+                    cx.spawn(async move |this, cx| {
+                        if let Err(error) = starting.await {
+                            this.update(cx, |this, cx| {
+                                let message =
+                                    t!("Couldn't start Remote Control: {error}", error = error);
+                                this.push_notice(message.to_string(), true, cx)
+                            })
+                            .log_err();
+                        }
+                    })
+                    .detach();
+                }
             }
             AgentEvent::PluginUi { event } => cx.emit(SessionEvent::PluginUi(event)),
             AgentEvent::Usage { .. }
@@ -6527,6 +6568,50 @@ pub(crate) mod tests {
             cx,
         );
         assert!(available(cx));
+    }
+
+    #[gpui::test]
+    async fn the_switch_turned_on_before_a_run_starts_remote_control_with_it(
+        cx: &mut TestAppContext,
+    ) {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let store = new_store(directory.path(), cx);
+        let session = store.update(cx, |store, cx| {
+            store.create_session(AgentKind::Claude, directory.path().to_path_buf(), cx)
+        });
+        let switching = session.update(cx, |session, cx| session.switch_remote_control(true, cx));
+        switching.await.expect("waits for a run");
+        assert!(session.read_with(cx, |session, _| session.remote_control_switched_on()));
+
+        let mut receiver = attach_live_run(&session, cx);
+        feed_events(
+            &session,
+            vec![AgentEvent::RemoteControlAvailable { available: true }],
+            cx,
+        );
+        let call = next_remote_control_call(&mut receiver);
+        assert_eq!(call.request["enabled"], true);
+        call.reply
+            .send(Ok(
+                serde_json::json!({ "session_url": "https://claude.ai/code/session_1" }),
+            ))
+            .expect("the session waits for the reply");
+        cx.run_until_parked();
+        assert_eq!(
+            session.read_with(cx, |session, _| session
+                .remote_control_url()
+                .map(str::to_string)),
+            Some("https://claude.ai/code/session_1".to_string())
+        );
+
+        let switching = session.update(cx, |session, cx| session.switch_remote_control(false, cx));
+        let call = next_remote_control_call(&mut receiver);
+        assert_eq!(call.request["enabled"], false);
+        call.reply
+            .send(Ok(serde_json::json!({})))
+            .expect("the session waits for the reply");
+        switching.await.expect("Remote Control stops");
+        assert!(!session.read_with(cx, |session, _| session.remote_control_switched_on()));
     }
 
     fn session_with_message(
