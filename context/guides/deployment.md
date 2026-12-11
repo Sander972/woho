@@ -15,6 +15,7 @@ How a release is cut and what CI expects. Platform build steps: [[windows-build]
 
 ```sh
 ./build-dev.ps1 | ./build-stable.ps1    # Windows installer (pwsh 7), suffixed copy in target/
+./release-stable.ps1                    # stable Windows installer renamed to its release asset name in dist/
 ./build-dev.sh  | ./build-stable.sh     # Linux tarball, suffixed copy in target/release/
 script/bundle-deb --channel stable      # .deb
 script/changelog-section <version>      # prints the changelog entry CI will use
