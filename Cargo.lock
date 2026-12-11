@@ -16031,7 +16031,7 @@ dependencies = [
 
 [[package]]
 name = "woho"
-version = "1.5.1"
+version = "1.5.2"
 dependencies = [
  "activity_indicator",
  "agent_chat",
