@@ -52,7 +52,7 @@ if ($Help) {
     exit 0
 }
 
-$vsDevShell = Get-ChildItem -Path "C:\Program Files\Microsoft Visual Studio\2022\*\Common7\Tools\Launch-VsDevShell.ps1" -ErrorAction SilentlyContinue | Select-Object -First 1
+$vsDevShell = Get-ChildItem -Path "C:\Program Files*\Microsoft Visual Studio\*\*\Common7\Tools\Launch-VsDevShell.ps1" -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($vsDevShell) {
     Push-Location
     & $vsDevShell.FullName -Arch (Get-VSArch -Arch $Architecture) -HostArch (Get-VSArch -Arch $OSArchitecture)
@@ -220,6 +220,8 @@ function BuildInstaller {
 
     # Windows runner 2022 default has iscc in PATH, https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md
     $innoSetupPath = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+    # winget installs Inno Setup per-user by default.
+    if (-not (Test-Path $innoSetupPath)) { $innoSetupPath = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" }
 
     $definitions = @{
         "AppId"          = $appId
