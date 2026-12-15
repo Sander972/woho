@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "docs/superpowers/specs/2026-12-15-agent-chat-compact-controls-mockup.html"
+        ],
+        "createdAt": "2026-12-15T09:37:19.826Z",
+        "reason": "assistant: the glow reproduces today's fast-mode effort slider halo (Plate::accent in crates/agent_chat/src/model_picker.rs) for a today-vs-proposed comparison"
+      }
+    ]
+  }
+}
