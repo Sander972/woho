@@ -112,7 +112,14 @@
     // "modifier_enter" means Cmd-Enter on macOS and Ctrl-Enter elsewhere.
     "send_with": "enter",
     "compact_transcript": false,
-    "model_picker": "full",
+    // Where each chat box control goes: "menu" (inside the model menu) or "row" (its own button in the chat box row).
+    "composer_controls": {
+      "effort": "menu",
+      "ultracode": "menu",
+      "fast_mode": "menu",
+      "model_options": "menu",
+      "permission_mode": "row",
+    },
     // Downloads a speech model on first use.
     "dictation": false,
     // The button next to the usage rings that moves a chat to the side panel.

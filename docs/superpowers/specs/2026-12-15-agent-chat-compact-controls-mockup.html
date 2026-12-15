@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Woho · Agent Chat compact controls · mockup</title>
+<style>
+  :root {
+    --page: #18181a;
+    --surface: #212124;
+    --elevated: #252528;
+    --border: #36363b;
+    --hair: rgba(255,255,255,.07);
+    --text: #e6e6e8;
+    --muted: #9a9aa1;
+    --faint: #84848c;
+    --hover: rgba(255,255,255,.06);
+    --selected: rgba(255,255,255,.10);
+    --accent: #7aa2f7;
+    --ultra: #b48cf2;
+    --claude: #d97757;
+    --star: #e5c07b;
+    --danger: #e5685f;
+    --radius-item: 7px;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f0f10; color: var(--text); font-size: 13px; display: flex; gap: 20px; padding: 20px; min-height: 100vh; align-items: flex-start; }
+  h1 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  p.note { color: var(--muted); margin: 0 0 8px; line-height: 1.45; }
+  svg { display: block; flex: none; }
+  code { font-size: 11px; color: var(--faint); }
+  input[type=text] { background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; font-size: 12.5px; width: 100%; }
+  input[type=text]::placeholder { color: var(--faint); }
+
+  /* ---------- settings mock ---------- */
+  .settings { width: 330px; flex: none; background: var(--page); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; position: sticky; top: 20px; }
+  .crumb { color: var(--muted); font-size: 12px; margin: 14px 0 4px; }
+  .crumb b { color: var(--text); }
+  .setting { padding: 10px 0; border-top: 1px solid var(--hair); }
+  .setting .title { font-weight: 600; margin-bottom: 2px; }
+  .setting .desc { color: var(--muted); font-size: 12px; margin-bottom: 8px; line-height: 1.4; }
+  .settings select { width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font: inherit; }
+  .check-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; color: var(--text); }
+  .place-row { display: flex; align-items: center; gap: 8px; height: 30px; }
+  .place-row span { flex: 1; }
+  .place-row .hint { color: var(--faint); font-size: 12px; }
+  .settings .place-row select { width: 84px; flex: none; }
+  .json { margin: 8px 0 0; padding: 8px 10px; background: var(--surface); border: 1px solid var(--hair); border-radius: 6px; color: var(--muted); font-size: 11px; line-height: 1.5; white-space: pre; overflow-x: auto; }
+  .mockonly { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .mockonly .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; color: var(--muted); }
+  .mockonly .row select { width: auto; flex: 1; }
+
+  /* ---------- stage ---------- */
+  .stage { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .panels { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .column { display: flex; flex-direction: column; gap: 6px; }
+  .column .caption { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .panel { background: var(--page); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; height: 640px; position: relative; }
+  .panel.narrow { width: 380px; }
+  .panel.wide { width: 540px; }
+  .transcript { flex: 1; color: var(--faint); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+
+  .pill { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .textarea { padding: 14px 16px 8px; color: var(--faint); min-height: 44px; }
+  .actions { display: flex; align-items: center; gap: 4px; padding: 2px 8px 8px; height: 42px; }
+  .left, .right { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  .left { flex: 1; }
+
+  .btn { height: 26px; display: inline-flex; align-items: center; gap: 5px; padding: 0 7px; border-radius: 6px; color: var(--muted); cursor: pointer; white-space: nowrap; font-size: 12px; user-select: none; min-width: 0; flex: none; }
+  .btn:hover { background: var(--hover); color: var(--text); }
+  .btn.open { background: var(--selected); color: var(--text); }
+  .btn .label { overflow: hidden; text-overflow: ellipsis; }
+  .btn .dim { color: var(--faint); }
+  .btn.round { width: 28px; padding: 0; justify-content: center; border-radius: 50%; }
+  .btn.model { color: var(--text); flex: 0 1 auto; }
+  .btn.danger, .btn.danger:hover { color: var(--danger); }
+  .btn.disabled { opacity: .5; }
+
+  /* today's chip: 32px tall, rounded */
+  .chip-today { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 16px; color: var(--text); cursor: pointer; font-size: 12px; min-width: 0; white-space: nowrap; }
+  .chip-today:hover, .chip-today.open { background: var(--hover); }
+  .chip-today .eff { color: rgba(154,154,161,.85); overflow: hidden; text-overflow: ellipsis; }
+
+  .chip-toggle { height: 22px; display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border-radius: 11px; font-size: 11.5px; color: var(--muted); border: 1px solid var(--hair); cursor: pointer; user-select: none; white-space: nowrap; flex: none; margin: 0 1px; }
+  .chip-toggle:hover { color: var(--text); border-color: var(--border); }
+  .chip-toggle.on.ultra { color: var(--ultra); border-color: rgba(180,140,242,.45); background: rgba(180,140,242,.10); }
+  .chip-toggle.on.fast { color: var(--accent); border-color: rgba(122,162,247,.45); background: rgba(122,162,247,.10); }
+  .chip-toggle.iconly { width: 22px; padding: 0; justify-content: center; }
+
+  .send { width: 28px; height: 28px; border-radius: 50%; background: var(--text); display: flex; align-items: center; justify-content: center; margin-left: 4px; flex: none; }
+
+  /* ---------- popovers ---------- */
+  .pop { position: absolute; bottom: calc(100% + 6px); background: var(--elevated); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.5); padding: 4px; z-index: 5; display: flex; flex-direction: column; }
+  .pop.small { border-radius: 9px; padding: 3px; }
+  .pop.small .item { padding: 3px 6px; font-size: 12px; gap: 6px; border-radius: 6px; }
+  .pop.small .check { width: 10px; }
+  .pop .head { font-size: 11px; color: var(--faint); padding: 6px 8px 4px; display: flex; align-items: center; gap: 6px; }
+  .pop .head .grow { flex: 1; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: var(--radius-item); cursor: pointer; color: var(--text); position: relative; }
+  .item:hover { background: var(--hover); }
+  .item.sel { background: var(--selected); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); }
+  .item .grow { flex: 1; min-width: 0; }
+  .item .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .sub { font-size: 11px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .check { width: 12px; color: var(--muted); flex: none; }
+  .item.disabled { cursor: default; color: var(--faint); }
+  .item.disabled:hover { background: none; }
+  .star { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--muted); flex: none; cursor: pointer; }
+  .star:hover { background: rgba(255,255,255,.08); }
+  .star.fav { color: var(--star); }
+  .item:not(:hover) .star.hover-only:not(.fav) { visibility: hidden; }
+  .more { color: var(--muted); font-size: 12px; }
+  .divider { height: 1px; background: var(--hair); margin: 4px 0; flex: none; }
+  .setrow { display: flex; align-items: center; gap: 8px; padding: 0 8px; min-height: 30px; border-radius: var(--radius-item); flex: none; }
+  .setrow .grow { flex: 1; min-width: 0; }
+  .setrow .val { color: var(--muted); font-size: 12px; }
+  .setrow.link { cursor: pointer; }
+  .setrow.link:hover { background: var(--hover); }
+  .setrow.off { opacity: .45; }
+  .search { display: flex; align-items: center; gap: 8px; margin: 2px 4px 4px; padding: 0 8px; height: 28px; border-radius: 7px; background: rgba(255,255,255,.04); border: 1px solid var(--hair); color: var(--muted); }
+  .mini-select { background: rgba(255,255,255,.05); color: var(--text); border: 1px solid var(--hair); border-radius: 6px; font: inherit; font-size: 12px; padding: 2px 4px; max-width: 130px; }
+  .scroll { overflow-y: auto; }
+
+  /* segmented */
+  .seg { display: flex; padding: 2px; gap: 2px; border-radius: 7px; background: rgba(255,255,255,.05); flex: none; }
+  .seg span { height: 20px; padding: 0 7px; display: flex; align-items: center; border-radius: 5px; font-size: 11.5px; color: var(--muted); cursor: pointer; }
+  .seg span:hover { color: var(--text); }
+  .seg span.cur { background: var(--selected); color: var(--text); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); }
+
+  /* small effort stepper */
+  .dots { display: flex; align-items: center; position: relative; height: 16px; flex: none; }
+  .dots::before { content: ""; position: absolute; left: 7px; right: 7px; top: 7.5px; height: 1px; background: var(--border); }
+  .dots .fill { position: absolute; left: 7px; top: 7px; height: 2px; background: var(--muted); border-radius: 1px; }
+  .dots span { position: relative; width: 14px; display: flex; justify-content: center; cursor: pointer; height: 16px; align-items: center; }
+  .dots span i { width: 6px; height: 6px; border-radius: 50%; background: var(--border); display: block; }
+  .dots span.on i { background: var(--muted); }
+  .dots span.cur i { width: 10px; height: 10px; background: var(--text); box-shadow: 0 0 0 2px var(--elevated); }
+  
+  /* switch */
+  .switch { width: 26px; height: 15px; border-radius: 8px; background: var(--border); position: relative; cursor: pointer; flex: none; transition: background .15s; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: #cfcfd4; transition: left .15s; }
+  .switch.on { background: var(--accent); }
+  .switch.on.ultra { background: var(--ultra); }
+  .switch.on::after { left: 13px; background: #fff; }
+
+  /* ---------- today's picker pieces ---------- */
+  .t-header { display: flex; gap: 4px; height: 48px; flex: none; }
+  .t-header.single { height: 36px; }
+  .t-side { width: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; flex: none; }
+  .t-side.click { cursor: pointer; color: var(--muted); }
+  .t-side.click:hover { background: rgba(255,255,255,.05); color: var(--text); }
+  .t-side.click.on { color: var(--accent); }
+  .t-title { flex: 1; min-width: 0; padding: 0 8px; border-radius: 7px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
+  .t-title:hover { background: rgba(255,255,255,.05); }
+  .t-title .big { font-size: 14px; font-weight: 600; line-height: 17px; }
+  .t-title .small { font-size: 12px; color: var(--muted); line-height: 15px; display: flex; align-items: center; gap: 3px; }
+  .t-title:hover .small { color: var(--text); }
+  .t-bar { height: 40px; display: flex; align-items: center; gap: 4px; padding: 0 4px; border-bottom: 1px solid var(--hair); flex: none; }
+  .t-tab { width: 32px; height: 32px; border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; color: var(--muted); }
+  .t-tab:hover { background: rgba(255,255,255,.06); }
+  .t-tab.cur { color: var(--text); }
+  .t-tab.cur::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -4px; height: 2px; border-radius: 1px; background: var(--accent); }
+  .t-list { background: rgba(255,255,255,.02); padding: 4px; overflow-y: auto; flex: none; }
+  .t-row { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 8px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; margin-bottom: 2px; font-size: 12px; }
+  .t-row:hover { background: rgba(255,255,255,.05); }
+  .t-row.sel { background: linear-gradient(rgba(255,255,255,.08), rgba(255,255,255,.05)); border-color: rgba(255,255,255,.09); }
+  .t-row .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-row:not(:hover) .star.hover-only:not(.fav) { visibility: hidden; }
+  .t-tray { border-top: 1px solid var(--hair); padding: 4px; overflow-y: auto; flex: none; }
+
+  .slider { position: relative; height: 36px; margin: 2px 8px 4px; cursor: pointer; }
+  .slider .rail { position: absolute; left: 0; right: 0; top: 4px; height: 28px; border-radius: 14px; background: linear-gradient(rgba(255,255,255,.08), rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.09); }
+  .slider .fill { position: absolute; left: 0; top: 4px; height: 28px; border-radius: 14px; background: linear-gradient(#86abf8, var(--accent)); border: 1px solid rgba(160,190,250,.35); }
+  .slider.glow .fill { box-shadow: 0 3px 14px rgba(122,162,247,.45); }
+  .slider .stop { position: absolute; top: 16px; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: rgba(154,154,161,.3); }
+  .slider .stop.on { background: rgba(255,255,255,.4); }
+  .slider .thumb { position: absolute; top: 2px; width: 44px; height: 32px; margin-left: -22px; border-radius: 16px; background: linear-gradient(#fff, #f6f6f6); border: 1px solid rgba(0,0,0,.12); box-shadow: 0 1px 2px rgba(0,0,0,.22); }
+  .slider .hit { position: absolute; top: 0; bottom: 0; }
+
+  .callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; max-width: 1120px; }
+  .callout { background: var(--page); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; color: var(--muted); line-height: 1.45; font-size: 12px; }
+  .callout b { color: var(--text); font-weight: 600; }
+  .callout ul { margin: 6px 0 0; padding-left: 16px; }
+</style>
+</head>
+<body>
+
+<div class="settings">
+  <h1>Settings</h1>
+
+  <div class="crumb">Agent Chat › <b>existing</b></div>
+  <div class="setting">
+    <label class="check-row"><input type="checkbox" id="s-bypass" checked> Allow bypass permissions</label>
+    <div class="desc" style="margin:0">Existing <code>agent_chat.allow_bypass_permissions</code>: hides Claude's Bypass when off. Applies to both.</div>
+  </div>
+
+  <div class="crumb">Agent Chat › <b>Composer controls</b> (new section, used by "Proposed")</div>
+  <div class="setting">
+    <div class="title">Where each control goes</div>
+    <div class="desc"><b style="color:var(--text);font-weight:600">Menu</b>: inside the model menu, summed up on the model button. <b style="color:var(--text);font-weight:600">Row</b>: its own button in the composer row; permission mode sits next to the microphone. A control the model does not offer is hidden either way. <code>agent_chat.composer.controls</code></div>
+    <div class="place-row"><span>Effort</span><select id="place-effort"><option value="menu" selected>Menu</option><option value="row">Row</option></select></div>
+    <div class="place-row"><span>Ultracode</span><select id="place-ultracode"><option value="menu" selected>Menu</option><option value="row">Row</option></select></div>
+    <div class="place-row"><span>Fast mode</span><select id="place-fast"><option value="menu" selected>Menu</option><option value="row">Row</option></select></div>
+    <div class="place-row"><span>Model options <span class="hint">(context window, thinking, agent…)</span></span><select id="place-options"><option value="menu" selected>Menu</option><option value="row">Row</option></select></div>
+    <div class="place-row"><span>Permission mode</span><select id="place-permission"><option value="menu">Menu</option><option value="row" selected>Row</option></select></div>
+    <pre class="json" id="place-json"></pre>
+  </div>
+
+  <div class="mockonly">
+    <p class="note">Mockup only:</p>
+    <div class="row">Today's picker <select id="s-today"><option value="full">Full</option><option value="compact">Compact</option></select></div>
+    <p class="note" style="font-size:11.5px">The <code>agent_chat.model_picker</code> setting (Full / Compact) is removed; this switch only shows how today's picker looks.</p>
+    <div class="row">Agent <select id="m-agent"><option value="claude">Claude Code</option><option value="codex">Codex</option><option value="opencode">OpenCode</option><option value="antigravity">Antigravity</option></select></div>
+    <div class="row">Panel width <select id="m-width"><option value="wide">Wide (540px)</option><option value="narrow">Narrow (380px)</option></select></div>
+  </div>
+</div>
+
+<div class="stage">
+  <div>
+    <h1>Agent Chat composer: today vs proposed</h1>
+    <p class="note">Both panels share the same selection, so a change on one side shows on the other. The model lists, effort ladders, options and permission modes are taken from the harness code (<code>claude/catalog.rs</code>, <code>codex/catalog.rs</code>, <code>proto.rs</code>, <code>view.rs</code>). OpenCode and Antigravity models are examples, since they are discovered at run time.</p>
+  </div>
+  <div class="panels">
+    <div class="column"><div class="caption">Today</div><div class="panel wide" id="today"><div class="transcript">transcript…</div><div class="pill"></div></div></div>
+    <div class="column"><div class="caption">Proposed</div><div class="panel wide" id="proposed"><div class="transcript">transcript…</div><div class="pill"></div></div></div>
+  </div>
+  <div class="callouts">
+    <div class="callout"><b>Every option today, and where it goes</b>
+      <ul>
+        <li><b>Model list, search, favorites</b>: a small Favorites / All switch at the top of the model menu (today's two tabs), search in All, stars on hover. Favorites are per agent, as today.</li>
+        <li><b>Effort</b> (Minimal, Low, Medium, High, X-High, Max, Ultra: whatever the model has): dot stepper or a short list. No big slider.</li>
+        <li><b>Ultracode</b>: leaves the ladder and becomes a switch that works with any effort.</li>
+        <li><b>Ultrathink</b>: removed from the picker. Typing "ultrathink" in a prompt still works.</li>
+        <li><b>Fast mode</b> (Claude <code>fastMode</code>, Codex <code>serviceTier</code> Fast): a switch / ⚡ chip.</li>
+        <li><b>Other model options</b>: Context Window 200K/1M (segmented), Thinking on Haiku (switch), OpenCode Agent (dropdown). In the row they sit behind one ⚙ button.</li>
+        <li><b>Permission mode</b>: every mode per agent, with its description. Bypass/Full access in red.</li>
+      </ul>
+    </div>
+    <div class="callout"><b>Decisions, checked against Claude Code 2.1.347</b>
+      <ul>
+        <li><code>agent_chat.model_picker</code> is removed, together with the Full and Compact pickers.</li>
+        <li><b>Ultracode</b>: the CLI describes it as "standing dynamic-workflow orchestration <i>at any effort level</i>". It is a separate <code>ultracode</code> settings key, and <code>/effort ultracode off</code> answers "Effort stays …". So woho stops forcing X-High and sends <code>--effort</code> plus <code>ultracode: true</code>. The CLI also reports <code>ultracodeAvailable</code> ("Hosts should offer an Ultracode control only while this is true").</li>
+        <li><b>Ultrathink</b>: in the CLI this is not a setting. It is a word the user types in a prompt, and that turn runs at X-High ("only the user may type them"; the SDK message needs <code>ultrathink_typed: true</code>). The picker step only adds an "Ultrathink:" prefix to every prompt, which X-High or Max already covers.</li>
+        <li><b>Favorites</b>: kept, as the Favorites / All switch.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- icons ---------- */
+const I = {
+  plus: '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  claude: (s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16"><g stroke="#d97757" stroke-width="1.8" stroke-linecap="round"><path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2"/></g></svg>`,
+  codex: (s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" style="color:var(--muted)"><circle cx="8" cy="8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.8 6.3 7.7 8 5.8 9.7M8.8 10.2h1.8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`,
+  opencode: (s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" style="color:var(--muted)"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="5.5" y="5.5" width="5" height="5" fill="currentColor"/></svg>`,
+  antigravity: (s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" style="color:var(--muted)"><path d="M3 13 8 2.5 13 13M5.3 9h5.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  down: '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 4 5 6.5 7.5 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  right: '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M4 2.5 6.5 5 4 7.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  back: '<svg width="14" height="14" viewBox="0 0 10 10"><path d="M6 2.5 3.5 5 6 7.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>',
+  check: '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  mic: '<svg width="15" height="15" viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V14.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  fast: (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z" fill="currentColor"/></svg>`,
+  fastOutline: (s = 15) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  ultra: '<svg width="12" height="12" viewBox="0 0 16 16"><path d="M8 1.5l1.4 4.1 4.1 1.4-4.1 1.4L8 12.5 6.6 8.4 2.5 7l4.1-1.4z" fill="currentColor"/><circle cx="13" cy="13" r="1.3" fill="currentColor"/></svg>',
+  shield: '<svg width="12" height="12" viewBox="0 0 16 16"><path d="M8 1.5 13 3.5v4c0 3.2-2.2 5.6-5 7-2.8-1.4-5-3.8-5-7v-4z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+  effort: '<svg width="12" height="12" viewBox="0 0 16 16"><path d="M2 12.5h2.5V10H2zM6.75 12.5h2.5V6.5h-2.5zM11.5 12.5H14V3h-2.5z" fill="currentColor"/></svg>',
+  gear: '<svg width="13" height="13" viewBox="0 0 16 16"><path d="M3 4.5h10M3 11.5h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6" cy="4.5" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/><circle cx="10.5" cy="11.5" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/></svg>',
+  search: '<svg width="13" height="13" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  star: (filled) => `<svg width="13" height="13" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  stop: '<div style="width:10px;height:10px;border-radius:3px;background:var(--page)"></div>',
+};
+
+/* ---------- data from the harness ---------- */
+const toggle = (id, label, def = 'off') => ({ id, label, choices: [['off', 'Off'], ['on', 'On']], def });
+const OPT = {
+  context: { id: 'contextWindow', label: 'Context Window', choices: [['200k', '200K'], ['1m', '1M']], def: '1m' },
+  fastMode: { ...toggle('fastMode', 'Fast Mode'), fast: ['on', 'off'] },
+  thinking: toggle('thinking', 'Thinking', 'on'),
+  tier: { id: 'serviceTier', label: 'Service Tier', choices: [['default', 'Standard'], ['fast', 'Fast']], def: 'default', fast: ['fast', 'default'] },
+  ocAgent: { id: 'agent', label: 'Agent', choices: [['', 'Server default'], ['build', 'Build'], ['plan', 'Plan'], ['review', 'Review']], def: '' },
+};
+const CLAUDE_FULL = ['Low', 'Medium', 'High', 'X-High', 'Max', 'Ultracode', 'Ultrathink'];
+const CLAUDE_XHIGH = ['Low', 'Medium', 'High', 'X-High', 'Max', 'Ultrathink'];
+const CODEX_ULTRA = ['Low', 'Medium', 'High', 'X-High', 'Max', 'Ultra'];
+const CODEX_MAX = ['Low', 'Medium', 'High', 'X-High', 'Max'];
+const CODEX_XHIGH = ['Low', 'Medium', 'High', 'X-High'];
+const m = (id, name, sub, ladder, options) => ({ id, name, sub, ladder, options });
+
+const AGENTS = {
+  claude: {
+    label: 'Claude Code', icon: I.claude, harness: 'claude',
+    models: [
+      m('fable-5-1', 'Fable 5.1', 'Most intelligent model for building agents', CLAUDE_FULL, [OPT.context]),
+      m('fable-5', 'Fable 5', 'Previous generation Fable', CLAUDE_FULL, [OPT.context]),
+      m('opus-5-5', 'Opus 5.5', 'Best for everyday, complex tasks', CLAUDE_FULL, [OPT.context, OPT.fastMode]),
+      m('opus-4-8', 'Opus 4.8', 'Previous generation Opus', CLAUDE_FULL, [OPT.fastMode]),
+      m('opus-4-7', 'Opus 4.7', 'Older generation Opus', CLAUDE_XHIGH, [OPT.fastMode]),
+      m('sonnet-5', 'Sonnet 5', 'Balanced speed and intelligence', CLAUDE_XHIGH, [OPT.context]),
+      m('haiku-4-5', 'Haiku 4.5', 'Fastest model for everyday tasks', [], [OPT.thinking]),
+    ],
+    perms: [
+      ['ask', 'Ask', 'Asks before commands and file edits'],
+      ['plan', 'Plan', 'Claude explores and writes a plan; nothing is changed until you approve it.'],
+      ['accept', 'Accept edits', 'Edits files freely, asks before commands'],
+      ['auto', 'Auto', 'Approves routine actions, asks about risky ones'],
+      ['dontask', "Don't ask", 'Never asks, denies anything not already allowed'],
+      ['full', 'Bypass', 'Skips every permission check'],
+    ],
+  },
+  codex: {
+    label: 'Codex', icon: I.codex, harness: 'codex',
+    models: [
+      m('gpt-6.1-sol', 'GPT-6.1-Sol', 'Latest workhorse model for coding and everyday work', CODEX_ULTRA, [OPT.tier]),
+      m('gpt-6-astra', 'GPT-6-Astra', 'Our most capable model for complex, demanding work.', CODEX_ULTRA, [OPT.tier]),
+      m('gpt-6.1-terra', 'GPT-6.1 Terra', 'GPT-6.1 Terra Codex model', CODEX_ULTRA, [OPT.tier]),
+      m('gpt-6-sol', 'GPT-6-Sol', 'Previous generation workhorse model', CODEX_ULTRA, [OPT.tier]),
+      m('gpt-6-luna', 'GPT-6-Luna', 'Fast and affordable model for easier tasks', CODEX_MAX, [OPT.tier]),
+      m('gpt-5.6-sol', 'GPT-5.6-Sol', 'Frontier reasoning flagship', CODEX_ULTRA, [OPT.tier]),
+      m('gpt-5.6-terra', 'GPT-5.6-Terra', 'Deep multi-step agentic work', CODEX_ULTRA, [OPT.tier]),
+      m('gpt-5.6-luna', 'GPT-5.6-Luna', 'Fast frontier model', CODEX_MAX, [OPT.tier]),
+      m('daybreak', 'Daybreak Blue', 'Frontier model for defensive cybersecurity work', CODEX_ULTRA, []),
+      m('gpt-5.5', 'GPT-5.5', 'Previous generation flagship', CODEX_XHIGH, [OPT.tier]),
+      m('gpt-5.4', 'GPT-5.4', 'Reliable general coding', CODEX_XHIGH, [OPT.tier]),
+      m('gpt-5.4-mini', 'GPT-5.4-Mini', 'Small, fast and capable', CODEX_XHIGH, [OPT.tier]),
+      m('gpt-5.3-spark', 'GPT-5.3-Codex-Spark', 'Ultra-fast lightweight coding', CODEX_XHIGH, [OPT.tier]),
+    ],
+    perms: [
+      ['readonly', 'Read only', 'Reads files, asks before changing anything'],
+      ['auto', 'Auto', 'Works freely in the project, asks to go beyond'],
+      ['approve', 'Approve for me', 'An automatic reviewer answers approval requests'],
+      ['full', 'Full access', 'No sandbox and no approval requests'],
+    ],
+  },
+  opencode: {
+    label: 'OpenCode', icon: I.opencode, harness: 'opencode',
+    models: [
+      m('anthropic/claude-sonnet-5', 'Claude Sonnet 5', 'Anthropic', ['Low', 'Medium', 'High', 'Max'], [OPT.ocAgent]),
+      m('openai/gpt-5.4', 'GPT-5.4', 'OpenAI', ['Minimal', 'Low', 'Medium', 'High', 'X-High'], [OPT.ocAgent]),
+      m('openrouter/qwen3-coder', 'Qwen3 Coder', 'OpenRouter', [], [OPT.ocAgent]),
+      m('ollama/llama4', 'Llama 4', 'Ollama (local)', [], [OPT.ocAgent]),
+    ],
+    perms: [
+      ['ask', 'Ask', 'Asks before commands and file edits'],
+      ['accept', 'Accept edits', 'Edits files freely, asks before commands'],
+      ['auto', 'Auto', 'Follows your OpenCode permission settings'],
+      ['full', 'Full access', 'Never asks for permission'],
+    ],
+  },
+  antigravity: {
+    label: 'Antigravity', icon: I.antigravity, harness: 'antigravity',
+    models: [
+      m('gemini-pro', 'Gemini 3.5 Pro', 'Example: models come from the CLI', ['Low', 'Medium', 'High'], []),
+      m('gemini-flash', 'Gemini 3.5 Flash', 'Example: models come from the CLI', ['Low', 'Medium', 'High'], []),
+    ],
+    perms: [
+      ['ask', 'Ask', 'Asks before commands and file edits'],
+      ['accept', 'Accept edits', 'Edits files freely, asks before commands'],
+      ['auto', 'Auto', 'Approves edits and safe commands, asks before risky ones'],
+      ['full', 'Full access', 'Never asks for permission'],
+    ],
+  },
+};
+
+/* ---------- shared selection (what the session stores) ---------- */
+const S = {
+  agent: 'claude', todayLayout: 'full', allowBypass: true,
+  model: { claude: 'opus-5-5', codex: 'gpt-6.1-sol', opencode: 'anthropic/claude-sonnet-5', antigravity: 'gemini-pro' },
+  reasoning: { claude: 'High', codex: 'High', opencode: 'High', antigravity: 'High' },
+  place: { effort: 'menu', ultracode: 'menu', fast: 'menu', options: 'menu', permission: 'row' },
+  ultracode: { claude: true, codex: false, opencode: false, antigravity: false },
+  options: { claude: {}, codex: {}, opencode: {}, antigravity: {} },
+  permission: { claude: 'auto', codex: 'auto', opencode: 'auto', antigravity: 'auto' },
+  favorites: new Set(['claude:opus-5-5', 'claude:fable-5-1', 'claude:sonnet-5', 'codex:gpt-6.1-sol']),
+};
+/* per-panel UI state */
+const U = {
+  today: { open: null, page: 'settings', tab: 'agent', query: '' },
+  proposed: { open: null, page: 'main', tab: null, query: '' },
+};
+
+const A = () => AGENTS[S.agent];
+const cur = () => A().models.find((x) => x.id === S.model[S.agent]);
+const optVal = (o) => S.options[S.agent][o.id] ?? o.def;
+const fastOpt = () => cur().options.find((o) => o.fast);
+const fastOn = () => { const f = fastOpt(); return !!f && optVal(f) === f.fast[0]; };
+const perms = () => A().perms.filter(([id]) => !(S.agent === 'claude' && id === 'full' && !S.allowBypass));
+const permNow = () => perms().find(([id]) => id === S.permission[S.agent]) || perms().find(([id]) => id === 'auto');
+const isFav = (id) => S.favorites.has(`${S.agent}:${id}`);
+const defaultEffort = (ladder) => ladder.includes('High') ? 'High' : ladder.includes('Medium') ? 'Medium' : ladder[0] ?? null;
+const reasoning = () => { const l = cur().ladder; const r = S.reasoning[S.agent]; return l.includes(r) ? r : defaultEffort(l); };
+/* Ultracode is its own session flag in the CLI; the ladder step only marks models that support it. */
+const ultracodeOn = () => S.ultracode[S.agent] && cur().ladder.includes('Ultracode');
+/* today's slider shows Ultracode as a step */
+const todayLevel = () => ultracodeOn() ? 'Ultracode' : reasoning();
+/* proposed: Ultracode becomes a switch and Ultrathink leaves the picker */
+const effortLadder = () => cur().ladder.filter((l) => l !== 'Ultracode' && l !== 'Ultrathink');
+const effectiveEffort = () => {
+  const ladder = effortLadder();
+  const r = reasoning();
+  if (ladder.includes(r)) return r;
+  return r === 'Ultrathink' && ladder.includes('X-High') ? 'X-High' : defaultEffort(ladder);
+};
+function pickTodayLevel(level) {
+  S.ultracode[S.agent] = level === 'Ultracode';
+  S.reasoning[S.agent] = level === 'Ultracode' ? 'X-High' : level;
+}
+
+function pickModel(id) {
+  const model = A().models.find((x) => x.id === id);
+  S.model[S.agent] = id;
+  if (!model.ladder.includes(S.reasoning[S.agent])) S.reasoning[S.agent] = defaultEffort(model.ladder);
+  const keep = {};
+  for (const o of model.options) if (o.id in S.options[S.agent]) keep[o.id] = S.options[S.agent][o.id];
+  S.options[S.agent] = keep;
+}
+function setUltracode(on) { S.ultracode[S.agent] = on; }
+function setFast(on) { const f = fastOpt(); if (f) S.options[S.agent][f.id] = on ? f.fast[0] : f.fast[1]; }
+function nextChoice(o) { const ids = o.choices.map((c) => c[0]); return ids[(ids.indexOf(optVal(o)) + 1) % ids.length]; }
+const choiceLabel = (o) => (o.choices.find((c) => c[0] === optVal(o)) || [, optVal(o)])[1];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function visibleModels(query, favoritesOnly) {
+  const q = query.trim().toLowerCase();
+  return A().models.filter((x) => (!favoritesOnly || isFav(x.id)) && (!q || x.name.toLowerCase().includes(q) || x.id.includes(q)));
+}
+
+/* ======================= TODAY ======================= */
+function todaySlider(ladder, selected) {
+  const n = ladder.length;
+  const idx = Math.max(0, ladder.indexOf(selected));
+  const frac = n > 1 ? idx / (n - 1) : 0;
+  const pos = (f) => `calc(22px + ${f} * (100% - 44px))`;
+  const stops = ladder.map((_, i) => `<div class="stop ${i <= idx ? 'on' : ''}" style="left:${pos(n > 1 ? i / (n - 1) : 0)}"></div>`).join('');
+  const hits = ladder.map((l, i) => `<div class="hit" data-treason="${l}" title="${l}" style="left:calc(${pos(n > 1 ? (i - .5) / (n - 1) : 0)});width:calc((100% - 44px) / ${Math.max(1, n - 1)})"></div>`).join('');
+  return `<div class="slider ${fastOn() ? 'glow' : ''}"><div class="rail"></div><div class="fill" style="width:calc(${pos(frac)} + 14px)"></div>${stops}<div class="thumb" style="left:${pos(frac)}"></div>${hits}</div>`;
+}
+function todayOptionRow(o, height) {
+  if (o.choices.length <= 3) {
+    return `<div class="setrow" style="height:${height}px;padding-right:2px"><span class="grow">${o.label}</span><div class="seg">${o.choices.map(([id, label]) =>
+      `<span class="${optVal(o) === id ? 'cur' : ''}" data-opt="${o.id}" data-val="${esc(id)}">${label}</span>`).join('')}</div></div>`;
+  }
+  return `<div class="setrow link" style="height:${height}px" data-opt="${o.id}" data-val="${esc(nextChoice(o))}"><span class="grow">${o.label}</span><span class="val">${choiceLabel(o)}</span><span style="color:var(--muted)">${I.right}</span></div>`;
+}
+function todayPermRow(height) {
+  const [id, label] = permNow();
+  return `<div class="setrow link" style="height:${height}px" data-page="permissions"><span class="grow">Permissions</span><span class="val" style="${id === 'full' ? 'color:var(--danger)' : ''}">${label}</span><span style="color:var(--muted)">${I.right}</span></div>`;
+}
+function permRows() {
+  return perms().map(([id, label, desc]) => `
+    <div class="item ${id === permNow()[0] ? 'sel' : ''}" data-perm="${id}">
+      <div class="grow"><div style="${id === 'full' ? 'color:var(--danger)' : ''}">${label}</div><div class="sub" style="white-space:normal">${desc}</div></div>
+      <span class="check">${id === permNow()[0] ? I.check : ''}</span>
+    </div>`).join('');
+}
+function todayRow(x, twoLine) {
+  const fav = isFav(x.id);
+  const sel = x.id === S.model[S.agent];
+  return `<div class="t-row ${sel ? 'sel' : ''}" data-model="${x.id}" title="${esc(x.sub)}" style="${twoLine ? 'height:40px' : ''}">
+    ${twoLine ? '' : A().icon(14)}
+    <div class="grow">${x.name}${twoLine ? `<div style="display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted)">${A().icon(11)}${A().label}</div>` : ''}</div>
+    <span class="star hover-only ${fav ? 'fav' : ''}" data-star="${x.id}" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${I.star(fav)}</span>
+  </div>`;
+}
+function todayPopover() {
+  const ui = U.today;
+  const model = cur();
+  const ladder = model.ladder;
+  const full = S.todayLayout === 'full';
+  if (ui.page === 'permissions') {
+    return `<div class="pop" style="left:8px;width:${full ? 304 : 256}px;padding:0">
+      <div class="t-bar"><span class="item" data-page="settings" title="Back" style="color:var(--muted)">${I.back}</span><span>Permissions</span></div>
+      <div style="padding:4px;display:flex;flex-direction:column;gap:2px">${permRows()}</div></div>`;
+  }
+  if (full) {
+    const favOnly = ui.tab === 'favorites';
+    const list = visibleModels(ui.query, favOnly);
+    const rows = list.length ? list.map((x) => todayRow(x, favOnly)).join('') : `<div style="padding:24px 8px;text-align:center;color:var(--muted);font-size:12px">${favOnly ? "No starred models yet – hit a row's star" : 'No models found'}</div>`;
+    const rest = model.options.filter((o) => !['effort', 'reasoning', 'reasoning_effort'].includes(o.id));
+    return `<div class="pop" style="left:8px;width:304px;padding:0">
+      <div class="t-bar"><span class="t-tab ${favOnly ? 'cur' : ''}" data-tab="favorites" title="Favorites" style="${favOnly ? 'color:var(--text)' : ''}">${I.star(true)}</span><span class="t-tab ${favOnly ? '' : 'cur'}" data-tab="agent" title="${A().label}">${A().icon(16)}</span></div>
+      <div class="t-bar" style="padding:0 10px;gap:8px;color:var(--muted)">${I.search}<input type="text" data-search="today" placeholder="Search models…" value="${esc(ui.query)}"></div>
+      <div class="t-list" style="height:216px">${rows}</div>
+      <div class="t-tray" style="max-height:236px">
+        ${ladder.length ? `<div class="setrow" style="height:24px"><span class="grow">Reasoning</span><span class="val">${todayLevel()}</span></div>${todaySlider(ladder, todayLevel())}` : ''}
+        ${rest.map((o) => todayOptionRow(o, 30)).join('')}
+        ${todayPermRow(30)}
+      </div></div>`;
+  }
+  if (ui.page === 'models') {
+    const list = visibleModels(ui.query, false);
+    return `<div class="pop" style="left:8px;width:256px;padding:0">
+      <div class="t-bar"><span class="item" data-page="settings" title="Back" style="color:var(--muted)">${I.back}</span><input type="text" data-search="today" placeholder="Search models…" value="${esc(ui.query)}"></div>
+      <div class="t-list" style="max-height:${7 * 34 + 8}px">${list.map((x) => todayRow(x, false)).join('') || '<div style="padding:24px 8px;text-align:center;color:var(--muted);font-size:12px">No models found</div>'}</div></div>`;
+  }
+  const f = fastOpt();
+  const rest = model.options.filter((o) => o !== f && !['effort', 'reasoning', 'reasoning_effort'].includes(o.id));
+  return `<div class="pop" style="left:8px;width:256px">
+    <div class="t-header ${ladder.length ? '' : 'single'}">
+      <div class="t-side" title="${A().label}">${A().icon(16)}</div>
+      <div class="t-title" data-page="models">
+        ${ladder.length ? `<div class="big">${todayLevel()}</div>` : ''}
+        <div class="${ladder.length ? 'small' : 'big'}" style="display:flex;gap:3px;align-items:center">${model.name}<span style="opacity:.6">${I.right}</span></div>
+      </div>
+      ${f ? `<div class="t-side click ${fastOn() ? 'on' : ''}" data-fast="${fastOn() ? 'off' : 'on'}" title="Fast mode ${fastOn() ? 'on · Turn off' : 'off · Turn on'}">${fastOn() ? I.fast(15) : I.fastOutline(15)}</div>` : ''}
+    </div>
+    ${ladder.length ? todaySlider(ladder, todayLevel()) : ''}
+    ${rest.length ? `<div style="margin-top:4px;padding-top:4px;display:flex;flex-direction:column;gap:2px">${rest.map((o) => todayOptionRow(o, 26)).join('')}</div>` : ''}
+    <div style="margin-top:4px;padding-top:4px">${todayPermRow(26)}</div>
+  </div>`;
+}
+function renderToday() {
+  const ui = U.today;
+  const model = cur();
+  const effort = model.ladder.length ? todayLevel() : null;
+  const chip = `<span class="chip-today ${ui.open ? 'open' : ''}" data-open="picker">${A().icon(16)}<span class="label" style="overflow:hidden;text-overflow:ellipsis">${model.name}</span>${effort ? `<span class="eff">${effort}</span>` : ''}${fastOn() ? `<span style="color:var(--accent)">${I.fast(13)}</span>` : ''}<span style="color:var(--muted)">${I.down}</span></span>`;
+  return {
+    popover: ui.open ? todayPopover() : '',
+    left: `<span class="btn round" title="Attach images">${I.plus}</span>${chip}`,
+    right: `<span class="btn round" title="Dictate">${I.mic}</span>`,
+  };
+}
+
+/* ======================= PROPOSED ======================= */
+function dots(ladder, value) {
+  const idx = Math.max(0, ladder.indexOf(value));
+  return `<div class="dots" style="width:${ladder.length * 14}px"><div class="fill" style="width:${idx * 14}px"></div>${ladder.map((l, i) =>
+    `<span class="${i <= idx ? 'on' : ''} ${i === idx ? 'cur' : ''}" data-reason="${l}" title="${l}"><i></i></span>`).join('')}</div>`;
+}
+function proposedOptionRow(o) {
+  const isToggle = o.choices.length === 2 && o.choices[0][0] === 'off' && o.choices[1][0] === 'on';
+  if (isToggle) return `<div class="setrow"><span class="grow">${o.label}</span><div class="switch ${optVal(o) === 'on' ? 'on' : ''}" data-opt="${o.id}" data-val="${optVal(o) === 'on' ? 'off' : 'on'}"></div></div>`;
+  if (o.choices.length <= 3) return `<div class="setrow"><span class="grow">${o.label}</span><div class="seg">${o.choices.map(([id, label]) =>
+    `<span class="${optVal(o) === id ? 'cur' : ''}" data-opt="${o.id}" data-val="${esc(id)}">${label}</span>`).join('')}</div></div>`;
+  return `<div class="setrow"><span class="grow">${o.label}</span><select class="mini-select" data-optselect="${o.id}">${o.choices.map(([id, label]) =>
+    `<option value="${esc(id)}" ${optVal(o) === id ? 'selected' : ''}>${label}</option>`).join('')}</select></div>`;
+}
+const otherOptions = () => cur().options.filter((o) => !o.fast);
+function proposedModelList() {
+  const ui = U.proposed;
+  const all = A().models;
+  const favCount = all.filter((x) => isFav(x.id)).length;
+  const tab = ui.tab ?? (favCount ? 'favorites' : 'all');
+  const list = visibleModels(ui.query, tab === 'favorites');
+  const empty = tab === 'favorites' && !ui.query ? "No starred models yet – hit a row's star" : 'No models found';
+  const rows = list.map((x) => {
+    const fav = isFav(x.id);
+    const sel = x.id === S.model[S.agent];
+    return `<div class="item" data-model="${x.id}">
+      <div class="grow"><div class="name">${x.name}</div><div class="sub">${x.sub}</div></div>
+      <span class="star hover-only ${fav ? 'fav' : ''}" data-star="${x.id}" title="${fav ? 'Remove from favorites' : 'Add to favorites'}">${I.star(fav)}</span>
+      <span class="check">${sel ? I.check : ''}</span>
+    </div>`;
+  }).join('') || `<div style="padding:16px 8px;text-align:center;color:var(--muted);font-size:12px">${empty}</div>`;
+  return `<div class="head" style="padding:4px 4px 4px 8px"><span class="grow">Model</span><div class="seg">
+      <span class="${tab === 'favorites' ? 'cur' : ''}" data-ptab="favorites" style="gap:4px">${I.star(true)}${favCount}</span>
+      <span class="${tab === 'all' ? 'cur' : ''}" data-ptab="all" style="gap:5px">${A().icon(12)}All ${all.length}</span>
+    </div></div>
+    ${tab === 'all' && all.length > 6 ? `<div class="search">${I.search}<input type="text" data-search="proposed" placeholder="Search models…" value="${esc(ui.query)}"></div>` : ''}
+    <div class="scroll" style="max-height:236px">${rows}</div>`;
+}
+function proposedPermLink() {
+  const [id, label] = permNow();
+  return `<div class="divider"></div><div class="setrow link" data-page="permissions"><span class="grow">Permissions</span><span class="val" style="${id === 'full' ? 'color:var(--danger)' : ''}">${label}</span><span style="color:var(--muted)">${I.right}</span></div>`;
+}
+function effortRow() {
+  const ladder = effortLadder();
+  if (!ladder.length) return '';
+  return `<div class="setrow"><span class="grow">Effort <span class="val">${effectiveEffort()}</span></span>${dots(ladder, effectiveEffort())}</div>`;
+}
+function ultracodeRow() {
+  return cur().ladder.includes('Ultracode') ? `<div class="setrow"><span class="grow">Ultracode</span><div class="switch ultra ${ultracodeOn() ? 'on' : ''}" data-ultra="${ultracodeOn() ? 'off' : 'on'}"></div></div>` : '';
+}
+function fastRow() {
+  return fastOpt() ? `<div class="setrow"><span class="grow">${fastOpt().label === 'Service Tier' ? 'Fast (service tier)' : 'Fast mode'}</span><div class="switch ${fastOn() ? 'on' : ''}" data-fast="${fastOn() ? 'off' : 'on'}"></div></div>` : '';
+}
+const inMenu = (control) => S.place[control] === 'menu';
+function menuControls() {
+  return (inMenu('effort') ? effortRow() : '') + (inMenu('ultracode') ? ultracodeRow() : '') + (inMenu('fast') ? fastRow() : '') + (inMenu('options') ? otherOptions().map(proposedOptionRow).join('') : '');
+}
+function proposedPermPage(left, width) {
+  return `<div class="pop" style="${left};width:${width}px"><div class="setrow link" data-page="main" style="color:var(--muted)">${I.back}<span class="grow">Permissions</span></div>${permRows()}</div>`;
+}
+function proposedPopover(narrow) {
+  const ui = U.proposed;
+  if (ui.open === 'perm') return `<div class="pop" style="right:40px;width:280px"><div class="head">Permission mode · ${A().label}</div>${permRows()}</div>`;
+  if (ui.page === 'permissions') return proposedPermPage('left:34px', 280);
+  if (ui.open === 'model') {
+    const lower = menuControls();
+    return `<div class="pop" style="left:34px;width:${lower ? 280 : 260}px">${proposedModelList()}${lower ? `<div class="divider"></div>${lower}` : ''}${inMenu('permission') ? proposedPermLink() : ''}</div>`;
+  }
+  if (ui.open === 'effort') {
+    return `<div class="pop small" data-anchor="effort" style="width:112px">${effortLadder().map((l) =>
+      `<div class="item" data-reason="${l}"><span class="grow">${l}</span><span class="check">${l === effectiveEffort() ? I.check : ''}</span></div>`).join('')}</div>`;
+  }
+  if (ui.open === 'options') return `<div class="pop" data-anchor="options" style="width:260px"><div class="head">Model options</div>${otherOptions().map(proposedOptionRow).join('')}</div>`;
+  return '';
+}
+function renderProposed(narrow) {
+  const ui = U.proposed;
+  const model = cur();
+  const brand = A().icon(14);
+  let left = `<span class="btn round" title="Attach images">${I.plus}</span>`;
+  const tags = inMenu('fast') && fastOn() ? `<span style="color:var(--accent)" title="Fast mode">${I.fast()}</span>` : '';
+  const effort = inMenu('effort') && effortLadder().length ? `<span class="dim">${effectiveEffort()}</span>` : '';
+  left += `<span class="btn model ${ui.open === 'model' ? 'open' : ''}" data-open="model">${brand}<span class="label">${model.name}</span>${effort}${tags}<span class="dim">${I.down}</span></span>`;
+  if (!inMenu('effort') && effortLadder().length) left += `<span class="btn ${ui.open === 'effort' ? 'open' : ''}" data-open="effort" title="Effort">${I.effort}<span class="label">${effectiveEffort()}</span></span>`;
+  if (!inMenu('ultracode') && model.ladder.includes('Ultracode')) left += `<span class="chip-toggle ultra ${ultracodeOn() ? 'on' : ''} ${narrow ? 'iconly' : ''}" data-ultra="${ultracodeOn() ? 'off' : 'on'}" title="Ultracode ${ultracodeOn() ? 'on' : 'off'}">${I.ultra}${narrow ? '' : 'Ultracode'}</span>`;
+  if (!inMenu('fast') && fastOpt()) left += `<span class="chip-toggle fast ${fastOn() ? 'on' : ''} ${narrow ? 'iconly' : ''}" data-fast="${fastOn() ? 'off' : 'on'}" title="Fast mode ${fastOn() ? 'on' : 'off'}">${I.fast()}${narrow ? '' : 'Fast'}</span>`;
+  if (!inMenu('options') && otherOptions().length) left += `<span class="btn round ${ui.open === 'options' ? 'open' : ''}" data-open="options" title="Model options: ${otherOptions().map((o) => `${o.label} ${choiceLabel(o)}`).join(', ')}" style="border-radius:6px">${I.gear}</span>`;
+  let right = `<span class="btn round" title="Dictate">${I.mic}</span>`;
+  if (!inMenu('permission')) {
+    const [id, label] = permNow();
+    right += `<span class="btn ${id === 'full' ? 'danger' : ''} ${ui.open === 'perm' ? 'open' : ''}" data-open="perm" title="Permission mode">${I.shield}<span class="label">${label}</span><span class="dim">${I.down}</span></span>`;
+  }
+  return { popover: ui.open ? proposedPopover(narrow) : '', left, right };
+}
+
+/* ======================= render + events ======================= */
+let refocus = null;
+function render() {
+  for (const id of ['today', 'proposed']) {
+    const panel = document.getElementById(id);
+    const narrow = panel.classList.contains('narrow');
+    const parts = id === 'today' ? renderToday() : renderProposed(narrow);
+    panel.querySelector('.pill').innerHTML = `${parts.popover}<div class="textarea">Queue another message…</div><div class="actions"><div class="left">${parts.left}</div><div class="right">${parts.right}<span class="send">${I.stop}</span></div></div>`;
+  }
+  for (const pop of document.querySelectorAll('.pop[data-anchor]')) {
+    const pill = pop.parentElement;
+    const anchor = pill.querySelector(`[data-open="${pop.dataset.anchor}"]`);
+    if (anchor) pop.style.left = `${Math.min(anchor.offsetLeft, pill.clientWidth - pop.offsetWidth)}px`;
+  }
+  const keys = { effort: 'effort', ultracode: 'ultracode', fast: 'fast_mode', options: 'model_options', permission: 'permission_mode' };
+  document.getElementById('place-json').textContent = `"agent_chat": {\n  "composer": {\n    "controls": {\n${Object.entries(S.place).map(([k, v]) => `      "${keys[k]}": "${v}"`).join(',\n')}\n    }\n  }\n}`;
+  if (refocus) {
+    const input = document.querySelector(`input[data-search="${refocus}"]`);
+    if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+    refocus = null;
+  }
+}
+
+function handle(panelId, event) {
+  const t = event.target.closest('[data-open],[data-model],[data-reason],[data-treason],[data-opt],[data-fast],[data-ultra],[data-perm],[data-page],[data-tab],[data-ptab],[data-star]');
+  if (!t) return;
+  const d = t.dataset;
+  const ui = U[panelId];
+  if (d.star) { const key = `${S.agent}:${d.star}`; S.favorites.has(key) ? S.favorites.delete(key) : S.favorites.add(key); }
+  else if (d.open) {
+    const opening = ui.open !== d.open;
+    for (const other of Object.values(U)) other.open = null;
+    ui.open = opening ? d.open : null;
+    ui.page = panelId === 'today' ? 'settings' : 'main';
+    ui.query = '';
+    if (panelId === 'proposed') ui.tab = null;
+  }
+  else if (d.model) {
+    pickModel(d.model);
+    ui.query = '';
+    if (panelId === 'today') ui.page = 'settings';
+    if (panelId === 'proposed' && !menuControls() && !inMenu('permission')) ui.open = null;
+  }
+  else if (d.treason) pickTodayLevel(d.treason);
+  else if (d.reason) { S.reasoning[S.agent] = d.reason; if (ui.open === 'effort') ui.open = null; }
+  else if (d.opt) S.options[S.agent][d.opt] = d.val;
+  else if (d.fast) setFast(d.fast === 'on');
+  else if (d.ultra) setUltracode(d.ultra === 'on');
+  else if (d.perm) { S.permission[S.agent] = d.perm; if (panelId === 'today') ui.page = 'settings'; else if (ui.open === 'perm') ui.open = null; else ui.page = 'main'; }
+  else if (d.page) ui.page = d.page;
+  else if (d.tab) ui.tab = d.tab;
+  else if (d.ptab) { ui.tab = d.ptab; ui.query = ''; if (d.ptab === 'all') refocus = 'proposed'; }
+  if (d.page === 'models') refocus = 'today';
+  render();
+}
+for (const id of ['today', 'proposed']) {
+  const panel = document.getElementById(id);
+  panel.addEventListener('click', (event) => handle(id, event));
+  panel.addEventListener('input', (event) => {
+    const search = event.target.dataset.search;
+    if (search) { U[search].query = event.target.value; refocus = search; render(); }
+  });
+  panel.addEventListener('change', (event) => {
+    const option = event.target.dataset.optselect;
+    if (option) { S.options[S.agent][option] = event.target.value; render(); }
+  });
+}
+document.addEventListener('click', (event) => {
+  // The panel handler re-renders first, detaching event.target, so check the path captured at dispatch.
+  const insidePill = event.composedPath().some((el) => el.classList?.contains('pill'));
+  if (!insidePill && Object.values(U).some((u) => u.open)) { for (const u of Object.values(U)) u.open = null; render(); }
+});
+const bind = (id, apply) => document.getElementById(id).addEventListener('change', (e) => { apply(e.target); for (const u of Object.values(U)) u.open = null; render(); });
+bind('s-today', (el) => { S.todayLayout = el.value; });
+bind('s-bypass', (el) => { S.allowBypass = el.checked; });
+for (const control of Object.keys(S.place)) bind(`place-${control}`, (el) => { S.place[control] = el.value; });
+bind('m-agent', (el) => { S.agent = el.value; });
+bind('m-width', (el) => { for (const id of ['today', 'proposed']) document.getElementById(id).className = `panel ${el.value}`; });
+// Open both menus on load with #open, e.g. for screenshots.
+if (location.hash === '#open') { U.today.open = 'picker'; U.proposed.open = 'model'; }
+render();
+</script>
+</body>
+</html>

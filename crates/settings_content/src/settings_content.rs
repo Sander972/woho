@@ -1105,10 +1105,8 @@ pub struct AgentChatSettingsContent {
     ///
     /// Default: false
     pub compact_transcript: Option<bool>,
-    /// The layout of the model and effort picker.
-    ///
-    /// Default: "full"
-    pub model_picker: Option<AgentChatModelPickerLayout>,
+    /// Where each chat box control goes: inside the model menu, or as its own button in the chat box row.
+    pub composer_controls: Option<AgentChatComposerControlsContent>,
     /// Show a microphone button in the chat box for on-device dictation.
     ///
     /// Default: true
@@ -1405,6 +1403,31 @@ pub struct AgentChatDefaultPermissionContent {
 
 #[with_fallible_options]
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema, MergeFrom, Default, PartialEq)]
+pub struct AgentChatComposerControlsContent {
+    /// Where the effort control goes.
+    ///
+    /// Default: "menu"
+    pub effort: Option<AgentChatControlPlacement>,
+    /// Where the Ultracode switch goes. Only models that support Ultracode show it.
+    ///
+    /// Default: "menu"
+    pub ultracode: Option<AgentChatControlPlacement>,
+    /// Where the fast mode switch goes.
+    ///
+    /// Default: "menu"
+    pub fast_mode: Option<AgentChatControlPlacement>,
+    /// Where the other model options go, such as the context window, thinking or the OpenCode agent.
+    ///
+    /// Default: "menu"
+    pub model_options: Option<AgentChatControlPlacement>,
+    /// Where the permission mode control goes. In the row it sits next to the microphone.
+    ///
+    /// Default: "row"
+    pub permission_mode: Option<AgentChatControlPlacement>,
+}
+
+#[with_fallible_options]
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema, MergeFrom, Default, PartialEq)]
 pub struct AgentChatAgentsContent {
     /// Default: true
     pub claude_code: Option<bool>,
@@ -1609,12 +1632,12 @@ pub enum AgentChatSendKey {
     strum::VariantNames,
 )]
 #[serde(rename_all = "snake_case")]
-pub enum AgentChatModelPickerLayout {
-    /// A model list with an effort row and options below it.
+pub enum AgentChatControlPlacement {
+    /// Inside the model menu.
     #[default]
-    Full,
-    /// An effort slider above a short model list.
-    Compact,
+    Menu,
+    /// Its own button in the chat box row.
+    Row,
 }
 
 /// The settings for the image viewer.

@@ -7896,7 +7896,7 @@ fn agent_chat_page() -> SettingsPage {
         ]
     }
 
-    fn chat_section() -> [SettingsPageItem; 18] {
+    fn chat_section() -> [SettingsPageItem; 17] {
         [
             SettingsPageItem::SectionHeader(n!("Chat")),
             SettingsPageItem::SettingItem(SettingItem {
@@ -7946,21 +7946,6 @@ fn agent_chat_page() -> SettingsPage {
                     },
                     write: |settings_content, value, _| {
                         settings_content.agent_chat.get_or_insert_default().compact_transcript = value;
-                    },
-                }),
-                metadata: None,
-                files: USER,
-            }),
-            SettingsPageItem::SettingItem(SettingItem {
-                title: n!("Model Picker"),
-                description: n!("The layout of the model and effort picker."),
-                field: Box::new(SettingField {
-                    json_path: Some("agent_chat.model_picker"),
-                    pick: |settings_content| {
-                        settings_content.agent_chat.as_ref()?.model_picker.as_ref()
-                    },
-                    write: |settings_content, value, _| {
-                        settings_content.agent_chat.get_or_insert_default().model_picker = value;
                     },
                 }),
                 metadata: None,
@@ -8213,6 +8198,152 @@ fn agent_chat_page() -> SettingsPage {
                     },
                     write: |settings_content, value, _| {
                         settings_content.agent_chat.get_or_insert_default().use_terminal = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+        ]
+    }
+
+    fn chat_box_controls_section() -> [SettingsPageItem; 6] {
+        [
+            SettingsPageItem::SectionHeader(n!("Chat Box Controls")),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: n!("Effort"),
+                description: n!(
+                    "Show the effort level inside the model menu or as its own button in the chat box row."
+                ),
+                field: Box::new(SettingField {
+                    json_path: Some("agent_chat.composer_controls.effort"),
+                    pick: |settings_content| {
+                        settings_content
+                            .agent_chat
+                            .as_ref()?
+                            .composer_controls
+                            .as_ref()?
+                            .effort
+                            .as_ref()
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content
+                            .agent_chat
+                            .get_or_insert_default()
+                            .composer_controls
+                            .get_or_insert_default()
+                            .effort = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: n!("Ultracode"),
+                description: n!(
+                    "Show the Ultracode switch inside the model menu or as its own button in the chat box row. Only models that support Ultracode show it."
+                ),
+                field: Box::new(SettingField {
+                    json_path: Some("agent_chat.composer_controls.ultracode"),
+                    pick: |settings_content| {
+                        settings_content
+                            .agent_chat
+                            .as_ref()?
+                            .composer_controls
+                            .as_ref()?
+                            .ultracode
+                            .as_ref()
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content
+                            .agent_chat
+                            .get_or_insert_default()
+                            .composer_controls
+                            .get_or_insert_default()
+                            .ultracode = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: n!("Fast Mode"),
+                description: n!(
+                    "Show the fast mode switch inside the model menu or as its own button in the chat box row."
+                ),
+                field: Box::new(SettingField {
+                    json_path: Some("agent_chat.composer_controls.fast_mode"),
+                    pick: |settings_content| {
+                        settings_content
+                            .agent_chat
+                            .as_ref()?
+                            .composer_controls
+                            .as_ref()?
+                            .fast_mode
+                            .as_ref()
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content
+                            .agent_chat
+                            .get_or_insert_default()
+                            .composer_controls
+                            .get_or_insert_default()
+                            .fast_mode = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: n!("Model Options"),
+                description: n!(
+                    "Show model options such as the context window inside the model menu or behind their own button in the chat box row."
+                ),
+                field: Box::new(SettingField {
+                    json_path: Some("agent_chat.composer_controls.model_options"),
+                    pick: |settings_content| {
+                        settings_content
+                            .agent_chat
+                            .as_ref()?
+                            .composer_controls
+                            .as_ref()?
+                            .model_options
+                            .as_ref()
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content
+                            .agent_chat
+                            .get_or_insert_default()
+                            .composer_controls
+                            .get_or_insert_default()
+                            .model_options = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: n!("Permission Mode"),
+                description: n!(
+                    "Show the permission mode inside the model menu or as its own button next to the microphone."
+                ),
+                field: Box::new(SettingField {
+                    json_path: Some("agent_chat.composer_controls.permission_mode"),
+                    pick: |settings_content| {
+                        settings_content
+                            .agent_chat
+                            .as_ref()?
+                            .composer_controls
+                            .as_ref()?
+                            .permission_mode
+                            .as_ref()
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content
+                            .agent_chat
+                            .get_or_insert_default()
+                            .composer_controls
+                            .get_or_insert_default()
+                            .permission_mode = value;
                     },
                 }),
                 metadata: None,
@@ -9009,6 +9140,7 @@ fn agent_chat_page() -> SettingsPage {
         items: concat_sections![
             general_section(),
             chat_section(),
+            chat_box_controls_section(),
             new_chats_section(),
             agents_section(),
             context_section(),

@@ -290,6 +290,7 @@ pub(crate) fn translated_setting_value(label: &str) -> Option<SharedString> {
         "Right" => tc!("setting value", "Right"),
         "RightAligned" => tc!("setting value", "Right Aligned"),
         "RightOpen" => tc!("setting value", "Right Open"),
+        "Row" => tc!("setting value", "Row"),
         "Select" => tc!("setting value", "Select"),
         "Selection" => tc!("setting value", "Selection"),
         "Server" => tc!("setting value", "Server"),

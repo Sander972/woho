@@ -1,7 +1,9 @@
 use super::*;
 use crate::{
     AcceptPromptSuggestion, AgentKind,
+    agent_chat_settings::AgentChatControlPlacement,
     chat_style::{accent, composer_surface, icon, icon_size_px, tracked_upper, working_animation},
+    model_picker::{PickerMenu, Toggle, permission_color},
     session::AgentUpdateStatus,
 };
 use agent_harness::{PermissionDecision, PermissionMode, PermissionPrompt};
@@ -195,7 +197,9 @@ const TEXTAREA_MAX: f32 = 260.;
 const ACTIONS_ROW_HEIGHT: f32 = 42.;
 const ACTION_BUTTON_SIZE: f32 = 28.;
 const ACTION_PRIMARY_GAP: f32 = 8.;
-const MODEL_CHIP_PADDING: f32 = 6.;
+const CONTROL_HEIGHT: f32 = 26.;
+const CONTROL_RADIUS: f32 = 6.;
+const TOGGLE_HEIGHT: f32 = 22.;
 const ACTION_INSET: f32 = 12.;
 const MODEL_CHIP_MAX_FRACTION: f32 = 0.45;
 const TRAY_RADIUS: f32 = 16.;
@@ -208,6 +212,14 @@ const QUESTION_EXPANDED_FRACTION: f32 = 0.4;
 const QUESTION_EXPANDED_FALLBACK: f32 = 280.;
 const QUESTION_OPTIONS_FRACTION: f32 = 0.3;
 const PLAN_QUOTE_CHARS: usize = 80;
+
+fn ultracode_color(cx: &App) -> Hsla {
+    if cx.theme().appearance.is_light() {
+        gpui::rgb(0x7C4DDB).into()
+    } else {
+        gpui::rgb(0xB48CF2).into()
+    }
+}
 
 pub(super) fn tray_surface(cx: &App) -> gpui::Div {
     div()
@@ -224,14 +236,131 @@ pub(super) fn tray_surface(cx: &App) -> gpui::Div {
 }
 
 impl ChatView {
+    fn picker_menu(
+        &self,
+        menu: PickerMenu,
+        trigger: Chip,
+        from_right: bool,
+        cx: &Context<Self>,
+    ) -> PopoverMenu<ModelPicker> {
+        let session = self.session.clone();
+        let store = self.store.clone();
+        let (anchor, attach) = if from_right {
+            (Anchor::BottomRight, Anchor::TopRight)
+        } else {
+            (Anchor::BottomLeft, Anchor::TopLeft)
+        };
+        PopoverMenu::new(SharedString::from(format!(
+            "agent-picker-{menu:?}-{}",
+            cx.entity_id()
+        )))
+        .trigger(trigger)
+        .menu(move |window, cx| {
+            let session = session.clone();
+            let store = store.clone();
+            Some(cx.new(|cx| ModelPicker::new(session, store, menu, window, cx)))
+        })
+        .anchor(anchor)
+        .attach(attach)
+        .offset(point(px(0.), px(-6.)))
+    }
+
+    fn control_chip(id: &'static str, content: impl IntoElement, cx: &Context<Self>) -> Chip {
+        let colors = cx.theme().colors();
+        Chip::new(
+            id,
+            CONTROL_RADIUS,
+            h_flex()
+                .h(px(CONTROL_HEIGHT))
+                .min_w_0()
+                .px(px(7.))
+                .gap(px(5.))
+                .text_size(ui(12.))
+                .font_weight(FontWeight::NORMAL)
+                .child(content),
+        )
+        .hover_background(ink(0.06, cx))
+        .text_colors(colors.text_muted, colors.text)
+    }
+
+    /// A model option shown as its own on/off button in the composer row.
+    fn toggle_chip(
+        &self,
+        id: &'static str,
+        toggle: Toggle,
+        glyph_name: IconName,
+        label: SharedString,
+        on_color: Hsla,
+        cx: &Context<Self>,
+    ) -> AnyElement {
+        let colors = cx.theme().colors();
+        let session = self.session.clone();
+        let next = toggle.flipped();
+        let option_id = toggle.option_id.clone();
+        let tooltip = format!(
+            "{label} · {}",
+            if toggle.is_on { t!("On") } else { t!("Off") }
+        );
+        Chip::new(
+            id,
+            TOGGLE_HEIGHT / 2.,
+            h_flex()
+                .h(px(TOGGLE_HEIGHT))
+                .px(px(7.))
+                .gap(px(4.))
+                .rounded(px(TOGGLE_HEIGHT / 2.))
+                .border_1()
+                .text_size(ui(11.5))
+                .map(|this| {
+                    if toggle.is_on {
+                        this.border_color(on_color.opacity(0.45))
+                            .bg(on_color.opacity(0.1))
+                            .text_color(on_color)
+                    } else {
+                        this.border_color(hairline(0.08, cx))
+                            .text_color(colors.text_muted)
+                    }
+                })
+                .child(icon(
+                    glyph_name,
+                    px(12.),
+                    if toggle.is_on {
+                        on_color
+                    } else {
+                        colors.text_muted
+                    },
+                ))
+                .child(label),
+        )
+        .hover_background(ink(0.04, cx))
+        .tooltip(tooltip)
+        .on_click(move |_, _, cx| {
+            let (option_id, next) = (option_id.clone(), next.clone());
+            session.update(cx, |session, cx| {
+                session.update_settings(
+                    |settings| {
+                        settings
+                            .options
+                            .insert(option_id, serde_json::Value::String(next));
+                    },
+                    cx,
+                )
+            });
+        })
+        .into_any_element()
+    }
+
     pub(super) fn render_model_chip(&self, window: &Window, cx: &Context<Self>) -> impl IntoElement {
         let session = self.session.read(cx);
         let kind = session.kind();
         let settings = session.settings();
         let selection = Selection::resolve(self.store.read(cx).models(kind), settings);
         let model_label = selection.model_label(settings, kind);
-        let effort = selection.reasoning.map(view::reasoning_label);
-        let fast = selection.fast_on();
+        let controls = AgentChatSettings::get_global(cx).composer_controls;
+        let effort = (controls.effort == AgentChatControlPlacement::Menu)
+            .then(|| selection.reasoning.map(view::reasoning_label))
+            .flatten();
+        let fast = controls.fast_mode == AgentChatControlPlacement::Menu && selection.fast_on();
         let colors = cx.theme().colors();
         let brand = match kind {
             AgentKind::Codex | AgentKind::Opencode | AgentKind::Antigravity => {
@@ -239,57 +368,131 @@ impl ChatView {
             }
             AgentKind::Claude => agent_icon(kind),
         }
-        .size(icon_size_px(16., window));
-        let session = self.session.clone();
-        let store = self.store.clone();
-        PopoverMenu::new(SharedString::from(format!(
-            "agent-model-picker-{}",
-            cx.entity_id()
-        )))
-        .trigger(
-            Chip::new(
-                "agent-model-chip",
-                16.,
-                h_flex()
-                    .h(px(32.))
-                    .max_w(px(248.))
-                    .min_w_0()
-                    .px(px(MODEL_CHIP_PADDING))
-                    .gap(px(6.))
-                    .text_size(ui(12.))
-                    .font_weight(FontWeight::NORMAL)
-                    .child(brand)
-                    .child(div().min_w_0().truncate().child(model_label))
-                    .when_some(effort, |this, effort| {
-                        this.child(
-                            div()
-                                .map(|mut suffix| {
-                                    suffix.style().flex_shrink = Some(1000.);
-                                    suffix
-                                })
-                                .min_w_0()
-                                .truncate()
-                                .text_color(colors.text_muted.opacity(0.7))
-                                .child(effort),
-                        )
-                    })
-                    .when(fast, |this| {
-                        this.child(icon(IconName::AgentFastFilled, px(13.), accent(cx)))
-                    })
-                    .child(icon(IconName::AgentArrowDown, px(12.), colors.text_muted)),
-            )
+        .size(icon_size_px(14., window));
+        let content = h_flex()
+            .min_w_0()
+            .gap(px(5.))
+            .child(brand)
+            .child(div().min_w_0().truncate().child(model_label))
+            .when_some(effort, |this, effort| {
+                this.child(
+                    div()
+                        .map(|mut suffix| {
+                            suffix.style().flex_shrink = Some(1000.);
+                            suffix
+                        })
+                        .min_w_0()
+                        .truncate()
+                        .text_color(colors.text_muted.opacity(0.8))
+                        .child(effort),
+                )
+            })
+            .when(fast, |this| {
+                this.child(icon(IconName::AgentFastFilled, px(12.), accent(cx)))
+            })
+            .child(icon(IconName::AgentArrowDown, px(10.), colors.text_muted));
+        let trigger = Self::control_chip("agent-model-chip", content, cx)
             .shrinkable()
-            .text_colors(colors.text.opacity(0.9), colors.text),
+            .text_colors(colors.text.opacity(0.9), colors.text);
+        self.picker_menu(PickerMenu::Model, trigger, false, cx)
+            .with_handle(self.model_picker.clone())
+    }
+
+    /// The controls the settings put in the composer row instead of the model menu.
+    fn render_row_controls(&self, cx: &Context<Self>) -> Vec<AnyElement> {
+        let session = self.session.read(cx);
+        let kind = session.kind();
+        let selection = Selection::resolve(self.store.read(cx).models(kind), session.settings());
+        let controls = AgentChatSettings::get_global(cx).composer_controls;
+        let in_row = |placement| placement == AgentChatControlPlacement::Row;
+        let colors = cx.theme().colors();
+        let mut row = Vec::new();
+        if in_row(controls.effort)
+            && let Some(level) = selection.reasoning
+        {
+            let trigger = Self::control_chip(
+                "agent-effort-chip",
+                div().child(view::reasoning_label(level)),
+                cx,
+            )
+            .tooltip(t!("Effort"));
+            row.push(
+                self.picker_menu(PickerMenu::Effort, trigger, false, cx)
+                    .into_any_element(),
+            );
+        }
+        if in_row(controls.ultracode)
+            && let Some(toggle) = selection.ultracode()
+        {
+            row.push(self.toggle_chip(
+                "agent-ultracode-chip",
+                toggle,
+                IconName::Sparkle,
+                "Ultracode".into(),
+                ultracode_color(cx),
+                cx,
+            ));
+        }
+        if in_row(controls.fast_mode)
+            && let Some(toggle) = selection.fast()
+        {
+            let glyph_name = if toggle.is_on {
+                IconName::AgentFastFilled
+            } else {
+                IconName::AgentFast
+            };
+            row.push(self.toggle_chip(
+                "agent-fast-chip",
+                toggle,
+                glyph_name,
+                t!("Fast"),
+                accent(cx),
+                cx,
+            ));
+        }
+        let options = selection.other_options();
+        if in_row(controls.model_options) && !options.is_empty() {
+            let summary = options
+                .iter()
+                .map(|option| format!("{}: {}", option.label, selection.option_value(option)))
+                .collect::<Vec<_>>()
+                .join(", ");
+            let trigger = Self::control_chip(
+                "agent-options-chip",
+                icon(IconName::Settings, px(13.), colors.text_muted),
+                cx,
+            )
+            .tooltip(summary);
+            row.push(
+                self.picker_menu(PickerMenu::Options, trigger, false, cx)
+                    .into_any_element(),
+            );
+        }
+        row
+    }
+
+    fn render_permission_button(&self, cx: &Context<Self>) -> Option<AnyElement> {
+        let controls = AgentChatSettings::get_global(cx).composer_controls;
+        if controls.permission_mode != AgentChatControlPlacement::Row {
+            return None;
+        }
+        let session = self.session.read(cx);
+        let kind = session.kind();
+        let mode = session.settings().permission.for_harness(kind.harness_id());
+        let colors = cx.theme().colors();
+        let color = permission_color(mode, colors.text_muted, cx);
+        let content = h_flex()
+            .gap(px(4.))
+            .text_color(color)
+            .child(view::permission_label(mode, kind.harness_id()))
+            .child(icon(IconName::AgentArrowDown, px(10.), colors.text_muted));
+        let trigger = Self::control_chip("agent-permission-chip", content, cx)
+            .text_colors(color, permission_color(mode, colors.text, cx))
+            .tooltip(t!("Permissions"));
+        Some(
+            self.picker_menu(PickerMenu::Permissions, trigger, true, cx)
+                .into_any_element(),
         )
-        .menu(move |window, cx| {
-            let session = session.clone();
-            let store = store.clone();
-            Some(cx.new(|cx| ModelPicker::new(session, store, window, cx)))
-        })
-        .with_handle(self.model_picker.clone())
-        .anchor(Anchor::BottomRight)
-        .attach(Anchor::TopRight)
-        .offset(point(px(0.), px(-6.)))
     }
 
     pub(super) fn render_send_button(&self, cx: &Context<Self>) -> AnyElement {
@@ -456,17 +659,27 @@ impl ChatView {
             .is_some()
             .then(|| self.render_voice_track(cx))
             .flatten();
-        let model_picker = voice_track.is_none().then(|| {
+        let dictating_track = voice_track.is_some();
+        let model_picker = (!dictating_track).then(|| {
             div()
                 .min_w_0()
                 .max_w(gpui::relative(MODEL_CHIP_MAX_FRACTION))
                 .child(self.render_model_chip(window, cx))
         });
+        let row_controls = if dictating_track {
+            Vec::new()
+        } else {
+            self.render_row_controls(cx)
+        };
+        let permission = (!dictating_track)
+            .then(|| self.render_permission_button(cx))
+            .flatten();
         let trailing = h_flex()
             .min_w_0()
             .gap(px(ACTION_PRIMARY_GAP))
             .children(voice_track)
             .children(microphone)
+            .children(permission)
             .child(self.render_send_button(cx));
         let textarea_min = if new_chat { NEW_CHAT_TEXTAREA_MIN } else { 0. };
         let pill = div()
@@ -511,7 +724,8 @@ impl ChatView {
                             .min_w_0()
                             .gap(px(ACTION_PRIMARY_GAP))
                             .child(self.render_attach_button(dictating, cx))
-                            .children(model_picker),
+                            .children(model_picker)
+                            .children(row_controls),
                     )
                     .child(trailing),
             );

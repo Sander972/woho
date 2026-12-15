@@ -4,7 +4,7 @@ use settings::{
     AntigravityPermissionDefault, ClaudeCodePermissionDefault, CodexPermissionDefault,
     ContextTokens, DockSide, OpencodePermissionDefault, RegisterSetting, Settings,
 };
-pub use settings::{AgentChatModelPickerLayout, AgentChatSendKey};
+pub use settings::{AgentChatControlPlacement, AgentChatSendKey};
 
 use crate::AgentKind;
 
@@ -15,7 +15,7 @@ pub struct AgentChatSettings {
     pub chat_panel_dock: DockSide,
     pub send_with: AgentChatSendKey,
     pub compact_transcript: bool,
-    pub model_picker: AgentChatModelPickerLayout,
+    pub composer_controls: ComposerControls,
     pub dictation: bool,
     pub move_to_panel_button: bool,
     pub new_chat_from_tab_bar: bool,
@@ -52,6 +52,16 @@ pub struct AgentChatSettings {
     pub allow_bypass_permissions: bool,
     pub claude_launch: ClaudeLaunch,
     pub commit_message: CommitMessageSettings,
+}
+
+/// Where each chat box control goes; see `AgentChatComposerControlsContent`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ComposerControls {
+    pub effort: AgentChatControlPlacement,
+    pub ultracode: AgentChatControlPlacement,
+    pub fast_mode: AgentChatControlPlacement,
+    pub model_options: AgentChatControlPlacement,
+    pub permission_mode: AgentChatControlPlacement,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -120,7 +130,18 @@ impl Settings for AgentChatSettings {
             chat_panel_dock: content.chat_panel_dock.unwrap_or(DockSide::Right),
             send_with: content.send_with.unwrap_or_default(),
             compact_transcript: content.compact_transcript.unwrap_or(false),
-            model_picker: content.model_picker.unwrap_or_default(),
+            composer_controls: {
+                let controls = content.composer_controls.clone().unwrap_or_default();
+                ComposerControls {
+                    effort: controls.effort.unwrap_or_default(),
+                    ultracode: controls.ultracode.unwrap_or_default(),
+                    fast_mode: controls.fast_mode.unwrap_or_default(),
+                    model_options: controls.model_options.unwrap_or_default(),
+                    permission_mode: controls
+                        .permission_mode
+                        .unwrap_or(AgentChatControlPlacement::Row),
+                }
+            },
             dictation: content.dictation.unwrap_or(true),
             move_to_panel_button: content.move_to_panel_button.unwrap_or(false),
             new_chat_from_tab_bar: content.new_chat_from_tab_bar.unwrap_or(true),

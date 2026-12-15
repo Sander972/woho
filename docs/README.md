@@ -22,7 +22,7 @@ Chat with Claude Code, Codex, OpenCode or Antigravity inside Woho. It uses the c
 - **Type** `/` for commands, `@` to mention a file and `$` for a skill. Paste or drop images to attach them.
 - **Send while it works** and your message waits in a queue. You can edit it or use it to steer the current turn.
 - **Dictate** with `Cmd-D` (`Ctrl-D` on Windows and Linux). It runs on your machine and needs macOS 14 or later with Apple Silicon, Linux or Windows.
-- **The model picker** sets the model, effort and permissions. The rings next to it show context and plan usage.
+- **The model picker** sets the model, effort, Ultracode, fast mode and permissions. In settings, Chat Box Controls moves any of them out of the menu into their own button next to it. The rings show context and plan usage.
 - **Chats** can be pinned, forked and renamed. Subagents open in their own tabs.
 
 Notifications, auto-compact, Claude in Chrome, hiding agents and turning Agent Chat off are on the Agent Chat page in settings.
