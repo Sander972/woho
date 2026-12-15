@@ -95,16 +95,16 @@ use util::paths::PathStyle;
 #[cfg(test)]
 use util::rel_path::RelPath;
 use util::{ResultExt, TryFutureExt, markdown::MarkdownInlineCode, maybe};
+use woho_actions::{
+    DecreaseBufferFontSize, IncreaseBufferFontSize, ResetBufferFontSize,
+    git_panel::ToggleFocus,
+    workspace::{CopyPath, CopyRelativePath},
+};
 use workspace::SERIALIZATION_THROTTLE_TIME;
 use workspace::{
     Item, ModalView, Workspace,
     dock::{DockPosition, Panel, PanelEvent},
     notifications::{DetachAndPromptErr, NotificationId, NotifyTaskExt},
-};
-use woho_actions::{
-    DecreaseBufferFontSize, IncreaseBufferFontSize, ResetBufferFontSize,
-    git_panel::ToggleFocus,
-    workspace::{CopyPath, CopyRelativePath},
 };
 
 const GIT_PANEL_KEY: &str = "GitPanel";
@@ -6803,7 +6803,77 @@ impl GitPanel {
                     .as_ref()
                     .map(|commit| commit.sha.chars().take(8).collect::<String>().into())
             });
-        let change_count = snapshot.status_summary().count;
+        let summary = snapshot.status_summary();
+        let upstream = snapshot
+            .branch
+            .as_ref()
+            .and_then(|branch| branch.upstream.as_ref());
+        let tracking = upstream.and_then(|upstream| upstream.tracking.status());
+        let (behind, ahead) = tracking.map_or((0, 0), |tracking| {
+            (tracking.behind as usize, tracking.ahead as usize)
+        });
+        // A gone upstream proves a remote exists. shortcut: without an upstream, only `origin` and `upstream` remotes are known to the snapshot, so a branch on a repo whose only remote has another name shows no publish indicator; upgrade if the snapshot ever lists all remotes.
+        let has_remote = upstream.is_some()
+            || snapshot.remote_origin_url.is_some()
+            || snapshot.remote_upstream_url.is_some();
+        let needs_publish = has_remote && snapshot.branch.is_some() && tracking.is_none();
+
+        let mut status_parts = Vec::new();
+        for (count, text) in [
+            (summary.count, t!("{count} changed", count = summary.count)),
+            (
+                summary.untracked,
+                t!("{count} untracked", count = summary.untracked),
+            ),
+            (
+                summary.conflict,
+                t!("{count} conflicted", count = summary.conflict),
+            ),
+            (behind, t!("{count} to pull", count = behind)),
+            (ahead, t!("{count} to push", count = ahead)),
+        ] {
+            if count > 0 {
+                status_parts.push(text.to_string());
+            }
+        }
+        if needs_publish {
+            status_parts.push(if upstream.is_some() {
+                t!("Upstream branch is gone").to_string()
+            } else {
+                t!("Branch not published").to_string()
+            });
+        }
+        let status_text: SharedString = if status_parts.is_empty() {
+            t!("No changes")
+        } else {
+            status_parts.join(" · ").into()
+        };
+
+        // Fixed-width slots keep each indicator in the same column on every row, empty when there is nothing to show.
+        let slot = |icon: IconName, count: usize, color: Color| {
+            h_flex()
+                .flex_none()
+                .min_w(rems(2.25))
+                .justify_end()
+                .gap_0p5()
+                .when(count > 0, |this| {
+                    this.child(Icon::new(icon).size(IconSize::XSmall).color(color))
+                        .child(
+                            Label::new(count.to_string())
+                                .size(LabelSize::Small)
+                                .color(color),
+                        )
+                })
+        };
+        let ahead_slot = if needs_publish {
+            h_flex().flex_none().min_w(rems(2.25)).justify_end().child(
+                Icon::new(IconName::ExpandUp)
+                    .size(IconSize::XSmall)
+                    .color(Color::Muted),
+            )
+        } else {
+            slot(IconName::ArrowUp, ahead, Color::Muted)
+        };
 
         h_flex()
             .id(ElementId::NamedInteger("repository".into(), snapshot.id.0))
@@ -6841,14 +6911,13 @@ impl GitPanel {
                             .truncate()
                     })),
             )
-            .when(change_count > 0, |this| {
-                this.child(
-                    Label::new(change_count.to_string())
-                        .size(LabelSize::Small)
-                        .color(Color::Muted),
-                )
+            .child(slot(IconName::Warning, summary.conflict, Color::Error))
+            .child(slot(IconName::Pencil, summary.count, Color::Muted))
+            .child(slot(IconName::ArrowDown, behind, Color::Muted))
+            .child(ahead_slot)
+            .tooltip(move |_window, cx| {
+                Tooltip::with_meta(status_text.clone(), None, path.clone(), cx)
             })
-            .tooltip(Tooltip::text(path))
             .on_click(move |_, _, cx| {
                 repository.update(cx, |repository, cx| repository.set_as_active_repository(cx));
             })

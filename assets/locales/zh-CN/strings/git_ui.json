@@ -35,6 +35,7 @@
   "Blame Previous Revision": "逐行追溯上一版本",
   "Blame Revision": "逐行追溯此版本",
   "Branch \"{branch_name}\" is not fully merged. Force delete it?": "分支“{branch_name}”尚未完全合并。要强制删除吗？",
+  "Branch not published": "分支未发布",
   "Branches": "分支",
   "Buffer Search": "缓冲区搜索",
   "Cancel": "取消",
@@ -338,6 +339,7 @@
   "Unstaged Changes": "未暂存的更改",
   "Unsupported remote URL: {url}": "不支持的远程仓库 URL：{url}",
   "Untracked": "未跟踪",
+  "Upstream branch is gone": "上游分支已不存在",
   "Use Both": "两者都用",
   "Use {branch}": "使用 {branch}",
   "View": "查看",
@@ -361,5 +363,10 @@
   "failed to stage file": "暂存文件失败",
   "failed to unstage file": "取消暂存文件失败",
   "{count} Changed Files": "{count} 个已更改的文件",
-  "{count} Commits": "{count} 个提交"
+  "{count} Commits": "{count} 个提交",
+  "{count} changed": "{count} 个已更改",
+  "{count} conflicted": "{count} 个冲突",
+  "{count} to pull": "{count} 个待拉取",
+  "{count} to push": "{count} 个待推送",
+  "{count} untracked": "{count} 个未跟踪"
 }
