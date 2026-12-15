@@ -28,8 +28,9 @@ As of 2026-12-02. Version 1.5.1 (`crates/woho/Cargo.toml`), local channel `dev` 
 
 ## Recently decided
 
-- 2026-12-14: Git Panel detects repos inside gitignored folders and shows fixed-position status slots per repo; no VS Code-style stacked panel ([[git-nested-repositories]]). Uncommitted as of 2026-12-15.
-- 2026-12-15: after a `/code-review`, detection is limited by the new `gitignored_repository_depth` setting (default 2 = root + 1 level, with a warning about raising it), respects disabled scanning, and catches `git init` in an existing ignored folder ([[git-nested-repositories]]). Uncommitted; dev app not run.
+- 2026-12-15: chat box controls redesign, modeled on the Claude VS Code extension: one compact model menu, and `agent_chat.composer_controls` puts effort, Ultracode, fast mode, model options and permission mode either in the menu or as their own button in the chat box row; `agent_chat.model_picker` and the big effort slider are gone. Ultracode is a model option and Ultrathink left the picker ([[ADR-006-ultracode-option-no-ultrathink]], [[claude-composer-and-transcript]]). Commits `5ec3ecd3`, `f5374798`; the user checked the UI in the dev app.
+- 2026-12-14: Git Panel detects repos inside gitignored folders and shows fixed-position status slots per repo; no VS Code-style stacked panel ([[git-nested-repositories]]). Committed 2026-12-15 (`408c6d62`…`b0a113b1`); the working tree still moves its `gitignored_repository_depth` lines in `default.json` and zh-CN `settings_ui.json` (uncommitted).
+- 2026-12-15: after a `/code-review`, detection is limited by the new `gitignored_repository_depth` setting (default 2 = root + 1 level, with a warning about raising it), respects disabled scanning, and catches `git init` in an existing ignored folder ([[git-nested-repositories]]). Committed with the entry above; dev app not run.
 
 - 2026-12-01: hard fork renamed to Woho ([[ADR-001-woho-hard-fork]]).
 - 2026-12-01: prompt suggestions off by default; thinking picker no longer overrides `alwaysThinkingEnabled` ([[ADR-002-claude-token-defaults]]).

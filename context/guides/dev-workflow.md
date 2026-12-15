@@ -24,7 +24,7 @@ cargo run -p woho -- --user-data-dir <dir>  # dev app next to an installed Woho
 1. Work on `main`.
 2. Run focused tests for touched code ([[testing]]).
 3. Run a non-test `cargo check` of touched crates: test builds enable test-only features, so a passing test run can hide a broken normal build (happened in parity Task 40).
-4. After UI changes, run the dev app so the user can see them.
+4. After UI changes, run the dev app so the user can see them. For a UI redesign, the user wants an interactive HTML mockup first (`docs/superpowers/specs/<date>-<topic>-mockup.html`), refined over several rounds and approved, before any code changes (2026-12-15, chat box controls).
 5. Commit locally by explicit pathspec when other uncommitted work is in the tree: `git commit -m "<subject>" -- <paths>`. Never push, amend or rebase.
    - When one file mixes your hunks with someone else's uncommitted hunks (no `git add -p` in the agent shell): `git diff <file> > p.patch`, drop the foreign `@@` hunks (e.g. with a short Python split on `^@@ `), `git apply --cached --recount p.patch`, then `git add` your other paths and commit without a pathspec. Worked 2026-12-03 for `chat_view.rs`.
 
@@ -51,6 +51,10 @@ Release Notes:
 
 - New rules must be non-obvious, repeatedly encountered and actionable. Rules are traps to avoid, not maps; architecture goes in `context/`, not `CLAUDE.md`.
 - Rules come from validated patterns in a dedicated commit with the why.
+
+## Checking Claude Code CLI behavior
+
+- The CLI is one bundled binary; its settings keys, slash command replies and SDK field docs are readable text. Grep it before assuming how a feature works: `grep -a -o -E ".{0,200}<keyword>.{0,200}" ~/.local/bin/claude.exe | sort -u | head`. Used 2026-12-15 to learn that `ultracode` is separate from effort and `ultrathink` is a typed prompt word ([[ADR-006-ultracode-option-no-ultrathink]]).
 
 ## Common pitfalls
 
