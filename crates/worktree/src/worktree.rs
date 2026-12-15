@@ -38,7 +38,9 @@ use language::{
 
 use async_channel::{self, Sender};
 use parking_lot::Mutex;
-use paths::{legacy_local_settings_folder_name, local_settings_folder_name, local_vscode_folder_name};
+use paths::{
+    legacy_local_settings_folder_name, local_settings_folder_name, local_vscode_folder_name,
+};
 use postage::{
     barrier,
     prelude::{Sink as _, Stream as _},
@@ -5057,6 +5059,7 @@ impl BackgroundScanner {
         });
 
         let mut relative_paths = Vec::with_capacity(events.len());
+        let mut unloaded_repository_dirs = Vec::new();
 
         {
             let snapshot = &self.state.lock().await.snapshot;
@@ -5123,6 +5126,29 @@ impl BackgroundScanner {
                         .is_some_and(|entry| entry.kind == EntryKind::Dir)
                 });
                 if !parent_dir_is_loaded {
+                    // `git init` or `git clone` into an existing, unloaded gitignored directory: reload that directory so its repository is detected.
+                    if self.track_git_repositories
+                        && let Some(work_directory) = relative_path
+                            .ancestors()
+                            .find(|ancestor| ancestor.file_name() == Some(DOT_GIT))
+                            .and_then(|dot_git| dot_git.parent())
+                        && self.is_within_gitignored_repository_depth(work_directory)
+                        && snapshot
+                            .entry_for_path(work_directory)
+                            .is_some_and(|entry| {
+                                entry.kind == EntryKind::UnloadedDir && entry.is_ignored
+                            })
+                        && work_directory.parent().is_none_or(|parent| {
+                            snapshot
+                                .entry_for_path(parent)
+                                .is_some_and(|entry| entry.kind == EntryKind::Dir)
+                        })
+                        && !unloaded_repository_dirs
+                            .iter()
+                            .any(|path: &Arc<RelPath>| path.as_ref() == work_directory)
+                    {
+                        unloaded_repository_dirs.push(work_directory.into_arc());
+                    }
                     log::debug!("filtering event {relative_path:?} within unloaded directory");
                     skip_ix(&mut ranges_to_drop, ix);
                     continue;
@@ -5141,6 +5167,23 @@ impl BackgroundScanner {
 
             for range_to_drop in ranges_to_drop.into_iter().rev() {
                 events.drain(range_to_drop);
+            }
+        }
+
+        // Appended to both lists: `reload_entries_for_paths` pairs each relative path with the event at the same index.
+        for work_directory in unloaded_repository_dirs {
+            if relative_paths
+                .iter()
+                .all(|event_root| event_root.path != work_directory)
+            {
+                events.push(PathEvent {
+                    path: root_path.as_path().join(work_directory.as_std_path()),
+                    kind: None,
+                });
+                relative_paths.push(EventRoot {
+                    path: work_directory,
+                    was_rescanned: false,
+                });
             }
         }
 
@@ -5411,6 +5454,7 @@ impl BackgroundScanner {
         let mut root_canonical_path = None;
         let mut new_entries: Vec<Entry> = Vec::new();
         let mut new_jobs: Vec<Option<ScanJob>> = Vec::new();
+        let mut ignored_repositories = HashSet::default();
         let mut child_paths = self
             .fs
             .read_dir(&job.abs_path)
@@ -5557,6 +5601,12 @@ impl BackgroundScanner {
                 child_entry.is_ignored = ignore_stack.is_abs_path_ignored(&child_abs_path, true);
                 child_entry.is_always_included =
                     self.settings.is_path_always_included(&child_path, true);
+                if self
+                    .is_ignored_repository(&child_abs_path, &child_entry)
+                    .await
+                {
+                    ignored_repositories.insert(child_path.clone());
+                }
 
                 // Avoid recursing until crash in the case of a recursive symlink
                 if job.ancestor_inodes.contains(&child_entry.inode) {
@@ -5607,7 +5657,9 @@ impl BackgroundScanner {
         for entry in &mut new_entries {
             state.reuse_entry_id(entry);
             if entry.is_dir() {
-                if !self.should_scan_directory(&state, entry, ignore_stack.repo_root.is_some()) {
+                if !(state.scanning_enabled && ignored_repositories.contains(&entry.path))
+                    && !self.should_scan_directory(&state, entry, ignore_stack.repo_root.is_some())
+                {
                     log::debug!("defer scanning directory {:?}", entry.path);
                     entry.kind = EntryKind::UnloadedDir;
                     new_jobs[job_ix] = None;
@@ -5784,6 +5836,8 @@ impl BackgroundScanner {
                         ) || (self.track_git_repositories
                             && fs_entry.path.is_empty()
                             && abs_path.file_name() == Some(OsStr::new(DOT_GIT)))
+                            || (state.scanning_enabled
+                                && self.is_ignored_repository(&abs_path, &fs_entry).await)
                         {
                             state
                                 .enqueue_scan_dir(
@@ -6261,6 +6315,23 @@ impl BackgroundScanner {
 
     fn is_path_private(&self, path: &RelPath) -> bool {
         !self.share_private_files && self.settings.is_path_private(path)
+    }
+
+    /// A gitignored directory that is itself a repository (a service cloned into an umbrella repository) is scanned anyway, so that repository is detected; its files stay ignored.
+    async fn is_ignored_repository(&self, abs_path: &Path, entry: &Entry) -> bool {
+        self.track_git_repositories
+            && entry.is_ignored
+            && !entry.is_external
+            && self.is_within_gitignored_repository_depth(&entry.path)
+            && self
+                .fs
+                .metadata(&abs_path.join(DOT_GIT))
+                .await
+                .is_ok_and(|metadata| metadata.is_some())
+    }
+
+    fn is_within_gitignored_repository_depth(&self, path: &RelPath) -> bool {
+        path.components().count() < self.settings.gitignored_repository_depth as usize
     }
 
     fn should_scan_directory(

@@ -4054,6 +4054,190 @@ async fn test_repository_above_root(executor: BackgroundExecutor, cx: &mut TestA
     pretty_assertions::assert_eq!(repos, [Path::new(path!("/root")).into()]);
 }
 
+/// An umbrella repository that gitignores the service repository cloned inside it; the service in turn gitignores a repository of its own.
+async fn scan_umbrella_repository(
+    executor: BackgroundExecutor,
+    scanning_enabled: bool,
+    service: serde_json::Value,
+    cx: &mut TestAppContext,
+) -> (Arc<FakeFs>, Entity<Worktree>) {
+    let fs = FakeFs::new(executor);
+    fs.insert_tree(
+        path!("/workspace"),
+        json!({
+            ".git": {},
+            ".gitignore": "/service/\n/build/\n",
+            "service": service,
+            "build": { "_deps": { "dependency-src": { ".git": {} } } },
+        }),
+    )
+    .await;
+    let worktree = Worktree::local(
+        path!("/workspace").as_ref(),
+        true,
+        fs.clone(),
+        Arc::default(),
+        scanning_enabled,
+        WorktreeId::from_proto(0),
+        &mut cx.to_async(),
+    )
+    .await
+    .unwrap();
+    worktree
+        .update(cx, |worktree, _| {
+            worktree.as_local().unwrap().scan_complete()
+        })
+        .await;
+    cx.run_until_parked();
+    (fs, worktree)
+}
+
+fn service_repository() -> serde_json::Value {
+    json!({
+        ".git": {},
+        ".gitignore": "/library/\n",
+        "library": { ".git": {} },
+        "node_modules": { "dependency": { "index.js": "" } },
+        "main.rs": "fn main() {}",
+    })
+}
+
+fn sorted_repositories(worktree: &Entity<Worktree>, cx: &mut TestAppContext) -> Vec<Arc<Path>> {
+    let mut repos = worktree.update(cx, |worktree, _| {
+        worktree.as_local().unwrap().repositories()
+    });
+    repos.sort();
+    repos
+}
+
+#[gpui::test]
+async fn test_repository_in_gitignored_dir(executor: BackgroundExecutor, cx: &mut TestAppContext) {
+    init_test(cx);
+    let (_, worktree) = scan_umbrella_repository(executor, true, service_repository(), cx).await;
+
+    // The default depth of 2 stops at repositories directly inside the root folder.
+    pretty_assertions::assert_eq!(
+        sorted_repositories(&worktree, cx),
+        [
+            Path::new(path!("/workspace")).into(),
+            Path::new(path!("/workspace/service")).into(),
+        ]
+    );
+
+    // Only the repository's top level is loaded, and its files stay ignored.
+    worktree.update(cx, |worktree, _| {
+        let entry = |path| worktree.entry_for_path(rel_path(path));
+        assert!(entry("service/main.rs").is_some_and(|entry| entry.is_ignored));
+        assert!(entry("service/library").is_some_and(|entry| entry.kind.is_unloaded()));
+        assert!(entry("service/node_modules").is_some_and(|entry| entry.kind.is_unloaded()));
+        assert!(entry("build").is_some_and(|entry| entry.kind.is_unloaded()));
+    });
+
+    // Expanding a gitignored build folder does not turn the repositories deeper than the limit into tracked ones.
+    worktree
+        .update(cx, |worktree, _| {
+            worktree
+                .as_local()
+                .unwrap()
+                .refresh_entries_for_paths(vec![rel_path("build/_deps").into()])
+        })
+        .recv()
+        .await;
+    cx.run_until_parked();
+    worktree.update(cx, |worktree, _| {
+        assert!(
+            worktree
+                .entry_for_path(rel_path("build/_deps/dependency-src"))
+                .is_some_and(|entry| entry.kind.is_unloaded())
+        );
+    });
+    pretty_assertions::assert_eq!(sorted_repositories(&worktree, cx).len(), 2);
+}
+
+#[gpui::test]
+async fn test_repository_in_gitignored_dir_with_greater_depth(
+    executor: BackgroundExecutor,
+    cx: &mut TestAppContext,
+) {
+    init_test(cx);
+    cx.update(|cx| {
+        cx.update_global::<SettingsStore, _>(|store, cx| {
+            store.update_user_settings(cx, |settings| {
+                settings.project.worktree.gitignored_repository_depth = Some(3);
+            });
+        });
+    });
+    let (_, worktree) = scan_umbrella_repository(executor, true, service_repository(), cx).await;
+
+    pretty_assertions::assert_eq!(
+        sorted_repositories(&worktree, cx),
+        [
+            Path::new(path!("/workspace")).into(),
+            Path::new(path!("/workspace/service")).into(),
+            Path::new(path!("/workspace/service/library")).into(),
+        ]
+    );
+}
+
+#[gpui::test]
+async fn test_repository_in_gitignored_dir_with_scanning_disabled(
+    executor: BackgroundExecutor,
+    cx: &mut TestAppContext,
+) {
+    init_test(cx);
+    let (_, worktree) = scan_umbrella_repository(executor, false, service_repository(), cx).await;
+
+    // Loading the root folder on demand must not scan the gitignored repository.
+    worktree
+        .update(cx, |worktree, _| {
+            worktree
+                .as_local()
+                .unwrap()
+                .refresh_entries_for_paths(vec![rel_path(".gitignore").into()])
+        })
+        .recv()
+        .await;
+    cx.run_until_parked();
+    worktree.update(cx, |worktree, _| {
+        assert!(
+            worktree
+                .entry_for_path(rel_path("service"))
+                .is_some_and(|entry| entry.kind.is_unloaded())
+        );
+    });
+}
+
+#[gpui::test]
+async fn test_repository_created_in_unloaded_gitignored_dir(
+    executor: BackgroundExecutor,
+    cx: &mut TestAppContext,
+) {
+    init_test(cx);
+    let (fs, worktree) =
+        scan_umbrella_repository(executor, true, json!({ "main.rs": "fn main() {}" }), cx).await;
+    worktree.update(cx, |worktree, _| {
+        assert!(
+            worktree
+                .entry_for_path(rel_path("service"))
+                .is_some_and(|entry| entry.kind.is_unloaded())
+        );
+    });
+
+    // `git init` inside the existing gitignored folder.
+    fs.create_dir(path!("/workspace/service/.git").as_ref())
+        .await
+        .unwrap();
+    cx.run_until_parked();
+
+    pretty_assertions::assert_eq!(
+        sorted_repositories(&worktree, cx),
+        [
+            Path::new(path!("/workspace")).into(),
+            Path::new(path!("/workspace/service")).into(),
+        ]
+    );
+}
+
 #[gpui::test]
 async fn test_global_gitignore(executor: BackgroundExecutor, cx: &mut TestAppContext) {
     init_test(cx);
@@ -5808,7 +5992,8 @@ async fn test_refresh_entry_during_initial_scan(cx: &mut TestAppContext) {
         "deep".into(),
         json!({ "nested": { "providers": { "github.rs": "", "gitlab.rs": "" } } }),
     );
-    fs.insert_tree("/root", serde_json::Value::Object(tree)).await;
+    fs.insert_tree("/root", serde_json::Value::Object(tree))
+        .await;
 
     let tree = Worktree::local(
         Path::new("/root"),
