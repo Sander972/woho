@@ -156,6 +156,13 @@ pub struct WorktreeSettingsContent {
     /// Default: 5
     pub file_scan_depth: Option<u32>,
 
+    /// Maximum directory depth at which repositories inside gitignored folders are detected, counting the root folder as level 1: `2` finds repositories directly inside a root folder, such as services cloned into an umbrella repository. Values below 2 turn detection off.
+    ///
+    /// Warning: each extra level checks more gitignored folders for a `.git` folder, which slows down scanning, and can pick up repositories inside build or dependency folders (such as `node_modules`) and list them in the Git Panel.
+    ///
+    /// Default: 2
+    pub gitignored_repository_depth: Option<u32>,
+
     /// Treat the files matching these globs as `.env` files.
     /// Default: ["**/.env*", "**/*.pem", "**/*.key", "**/*.cert", "**/*.crt", "**/secrets.yml"]
     pub private_files: Option<ExtendingVec<String>>,

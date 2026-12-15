@@ -3289,7 +3289,7 @@ fn search_and_files_page() -> SettingsPage {
         ]
     }
 
-    fn file_scan_section() -> [SettingsPageItem; 7] {
+    fn file_scan_section() -> [SettingsPageItem; 8] {
         [
             SettingsPageItem::SectionHeader(n!("File Scan")),
             SettingsPageItem::SettingItem(SettingItem {
@@ -3352,6 +3352,27 @@ fn search_and_files_page() -> SettingsPage {
                     },
                     write: |settings_content, value, _| {
                         settings_content.project.worktree.file_scan_depth = value;
+                    },
+                }),
+                metadata: None,
+                files: USER | PROJECT,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: n!("Gitignored Repository Depth"),
+                description: n!(
+                    "Maximum directory depth at which repositories inside gitignored folders are detected, counting the root folder as level 1: 2 finds repositories directly inside a root folder. Values below 2 turn detection off. Warning: higher values slow down scanning and can list repositories from build or dependency folders (such as node_modules) in the Git Panel"
+                ),
+                field: Box::new(SettingField {
+                    json_path: Some("gitignored_repository_depth"),
+                    pick: |settings_content| {
+                        settings_content
+                            .project
+                            .worktree
+                            .gitignored_repository_depth
+                            .as_ref()
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content.project.worktree.gitignored_repository_depth = value;
                     },
                 }),
                 metadata: None,

@@ -1557,6 +1557,9 @@
   //  2. Always scan symlinked directories:
   //         "scan_symlinks": "always"
   "scan_symlinks": "expanded",
+  // Maximum directory depth at which repositories inside gitignored folders are detected, counting the root folder as level 1: `2` finds repositories directly inside a root folder, such as services cloned into an umbrella repository. Values below 2 turn detection off.
+  // Warning: each extra level checks more gitignored folders for a `.git` folder, which slows down scanning, and can pick up repositories inside build or dependency folders (such as `node_modules`) and list them in the Git Panel.
+  "gitignored_repository_depth": 2,
   // Globs to match files that will be considered "hidden". These files can be hidden from the
   // project panel by toggling the "hide_hidden" setting.
   "hidden_files": ["**/.*"],
