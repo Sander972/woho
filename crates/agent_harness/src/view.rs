@@ -325,8 +325,6 @@ pub fn reasoning_label(level: crate::ReasoningLevel) -> SharedString {
         crate::ReasoningLevel::XHigh => t!("X-High"),
         crate::ReasoningLevel::Max => t!("Max"),
         crate::ReasoningLevel::Ultra => "Ultra".into(),
-        crate::ReasoningLevel::Ultracode => "Ultracode".into(),
-        crate::ReasoningLevel::Ultrathink => "Ultrathink".into(),
     }
 }
 
@@ -345,6 +343,9 @@ pub fn offered_options(
     });
     selections
 }
+
+/// Claude Code's Ultracode on/off option, sent as the CLI's `ultracode` setting, which works at any effort.
+pub const ULTRACODE_OPTION: &str = "ultracode";
 
 pub fn fast_mode_values(option: &crate::ModelOption) -> Option<(&str, &str)> {
     let has = |id: &str| option.choices.iter().any(|choice| choice.id == id);

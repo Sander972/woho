@@ -16,13 +16,11 @@ pub enum ReasoningLevel {
     Low,
     Medium,
     High,
+    /// Chats saved before Ultracode became a model option and Ultrathink left the picker stored them as levels.
+    #[serde(alias = "ultracode", alias = "ultrathink")]
     XHigh,
     Max,
     Ultra,
-    /// xhigh plus a harness-specific setting.
-    Ultracode,
-    /// Driven by a prompt prefix.
-    Ultrathink,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

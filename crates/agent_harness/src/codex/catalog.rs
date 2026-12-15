@@ -16,7 +16,7 @@ pub(crate) fn to_effort(reasoning: Option<ReasoningLevel>) -> Option<&'static st
         ReasoningLevel::Minimal | ReasoningLevel::Low => "low",
         ReasoningLevel::Medium => "medium",
         ReasoningLevel::High => "high",
-        ReasoningLevel::XHigh | ReasoningLevel::Ultracode | ReasoningLevel::Ultrathink => "xhigh",
+        ReasoningLevel::XHigh => "xhigh",
         ReasoningLevel::Max => "max",
         ReasoningLevel::Ultra => "ultra",
     })
@@ -210,8 +210,6 @@ mod tests {
     fn effort_clamps_unsupported_levels() {
         assert_eq!(to_effort(None), None);
         assert_eq!(to_effort(Some(ReasoningLevel::Minimal)), Some("low"));
-        assert_eq!(to_effort(Some(ReasoningLevel::Ultracode)), Some("xhigh"));
-        assert_eq!(to_effort(Some(ReasoningLevel::Ultrathink)), Some("xhigh"));
         assert_eq!(to_effort(Some(ReasoningLevel::Max)), Some("max"));
         assert_eq!(to_effort(Some(ReasoningLevel::Ultra)), Some("ultra"));
     }

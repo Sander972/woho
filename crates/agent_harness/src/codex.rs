@@ -317,8 +317,6 @@ fn reasoning_level(value: &str) -> Option<ReasoningLevel> {
         "xhigh" => ReasoningLevel::XHigh,
         "max" => ReasoningLevel::Max,
         "ultra" => ReasoningLevel::Ultra,
-        "ultracode" => ReasoningLevel::Ultracode,
-        "ultrathink" => ReasoningLevel::Ultrathink,
         _ => return None,
     })
 }

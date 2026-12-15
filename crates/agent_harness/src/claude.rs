@@ -30,7 +30,7 @@ use crate::{
     BeforeFileToolFn, Harness, HarnessError, McpMessageFn, RunControls, Steer, TurnSettings,
     UiHostFn, shutdown_child,
 };
-use catalog::{apply_ultrathink, to_effort};
+use catalog::to_effort;
 use normalize::Normalizer;
 use wire::{
     ControlRequestBody, ControlRequestFrame, Frame, allow_response, control_error_line,
@@ -682,7 +682,6 @@ impl Harness for ClaudeHarness {
             options.remove(catalog::THINKING_OPTION);
             (
                 to_effort(settings.reasoning, settings.model.as_deref()),
-                settings.reasoning == Some(ReasoningLevel::Ultracode),
                 options,
             )
         };
@@ -1163,10 +1162,7 @@ impl ClaudeHarness {
         let first_prompt_id = uuid::Uuid::new_v4().to_string();
         if !request.resume_interrupted {
             let first = wire::user_message_line(
-                &apply_ultrathink(
-                    request.reasoning,
-                    &with_skills(&request.prompt, &request.skills),
-                ),
+                &with_skills(&request.prompt, &request.skills),
                 &images,
                 &request.context,
                 &first_prompt_id,
@@ -1189,7 +1185,6 @@ impl ClaudeHarness {
             stdin_tx,
             event_tx,
             controls,
-            reasoning: request.reasoning,
             model_argument: request.model.as_deref().map(|model| {
                 model_argument_for(model, &request.model_options, discovered.as_deref())
             }),
@@ -1354,7 +1349,6 @@ struct Session {
     stdin_tx: mpsc::UnboundedSender<StdinMsg>,
     event_tx: mpsc::Sender<Result<AgentEvent, HarnessError>>,
     controls: RunControls,
-    reasoning: Option<ReasoningLevel>,
     model_argument: Option<String>,
     thinking_on: Option<bool>,
     discovered: Option<Vec<Model>>,
@@ -1457,7 +1451,6 @@ async fn run_session(session: Session) {
         stdin_tx,
         event_tx,
         controls,
-        mut reasoning,
         mut model_argument,
         mut thinking_on,
         discovered,
@@ -1697,7 +1690,6 @@ async fn run_session(session: Session) {
                 }
                 Some(Steer::Message(msg)) => {
                     if let Some(settings) = &msg.settings {
-                        reasoning = settings.reasoning;
                         let wanted = settings.model.as_deref().map(|model| {
                             model_argument_for(model, &settings.model_options, discovered.as_deref())
                         });
@@ -1723,7 +1715,7 @@ async fn run_session(session: Session) {
                         }
                     }
                     let line = wire::steer_message_line(
-                        &apply_ultrathink(reasoning, &with_skills(&msg.prompt, &msg.skills)),
+                        &with_skills(&msg.prompt, &msg.skills),
                         &images,
                         &msg.context,
                         &id,
@@ -2349,7 +2341,7 @@ fn flag_settings(request: &RunRequest) -> serde_json::Map<String, Value> {
     if thinking_choice(&request.model_options) == Some(true) {
         settings.insert("alwaysThinkingEnabled".into(), Value::Bool(true));
     }
-    if request.reasoning == Some(ReasoningLevel::Ultracode) {
+    if option_is_on(&request.model_options, catalog::ULTRACODE_OPTION) {
         settings.insert("ultracode".into(), Value::Bool(true));
     }
     if let Some(tokens) = request.auto_compact_tokens {

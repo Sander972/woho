@@ -24,9 +24,7 @@ fn variant_candidates(reasoning: Option<ReasoningLevel>) -> &'static [&'static s
         Some(ReasoningLevel::High) => &["high"],
         Some(ReasoningLevel::XHigh) => &["xhigh", "x-high", "high"],
         Some(ReasoningLevel::Max) => &["max", "xhigh", "high"],
-        Some(ReasoningLevel::Ultra | ReasoningLevel::Ultracode | ReasoningLevel::Ultrathink) => {
-            &["ultra", "max", "high"]
-        }
+        Some(ReasoningLevel::Ultra) => &["ultra", "max", "high"],
     }
 }
 

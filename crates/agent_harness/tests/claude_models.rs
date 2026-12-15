@@ -76,10 +76,13 @@ async fn initialize_is_shared_and_curated_metadata_survives_the_live_union() {
         [
             ReasoningLevel::Low,
             ReasoningLevel::XHigh,
-            ReasoningLevel::Max,
-            ReasoningLevel::Ultracode,
-            ReasoningLevel::Ultrathink
+            ReasoningLevel::Max
         ]
+    );
+    assert!(
+        new.options
+            .iter()
+            .any(|option| option.id == agent_harness::view::ULTRACODE_OPTION)
     );
     for alias in ["default", "opus[1m]", "fable[1m]", "sonnet"] {
         assert_eq!(

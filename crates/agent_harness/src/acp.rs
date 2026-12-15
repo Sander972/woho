@@ -558,10 +558,7 @@ fn thought_level(level: ReasoningLevel) -> &'static str {
         ReasoningLevel::Medium => "medium",
         ReasoningLevel::High => "high",
         ReasoningLevel::XHigh => "xhigh",
-        ReasoningLevel::Max
-        | ReasoningLevel::Ultra
-        | ReasoningLevel::Ultracode
-        | ReasoningLevel::Ultrathink => "max",
+        ReasoningLevel::Max | ReasoningLevel::Ultra => "max",
     }
 }
 

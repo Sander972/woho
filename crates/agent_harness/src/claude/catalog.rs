@@ -1,15 +1,5 @@
 use crate::{Model, ModelOption, ModelOptionChoice, ReasoningLevel};
 
-pub(crate) const ULTRATHINK_PREFIX: &str = "Ultrathink:\n";
-
-pub(crate) fn apply_ultrathink(reasoning: Option<ReasoningLevel>, text: &str) -> String {
-    if reasoning == Some(ReasoningLevel::Ultrathink) && crate::leading_command(text).is_none() {
-        format!("{ULTRATHINK_PREFIX}{text}")
-    } else {
-        text.to_owned()
-    }
-}
-
 fn contains_any(hay: &str, needles: &[&str]) -> bool {
     needles.iter().any(|n| hay.contains(n))
 }
@@ -29,11 +19,10 @@ pub(crate) fn to_effort(
     model: Option<&str>,
 ) -> Option<&'static str> {
     let base = match reasoning? {
-        ReasoningLevel::Ultrathink => return None,
         ReasoningLevel::Minimal | ReasoningLevel::Low => "low",
         ReasoningLevel::Medium => "medium",
         ReasoningLevel::High => "high",
-        ReasoningLevel::XHigh | ReasoningLevel::Ultracode => "xhigh",
+        ReasoningLevel::XHigh => "xhigh",
         ReasoningLevel::Max | ReasoningLevel::Ultra => "max",
     };
     if base == "xhigh" && !model.is_some_and(supports_xhigh) {
@@ -61,6 +50,11 @@ fn toggle(id: &str, label: &str) -> ModelOption {
 }
 
 pub(crate) const THINKING_OPTION: &str = "thinking";
+pub(crate) use crate::view::ULTRACODE_OPTION;
+
+fn ultracode_toggle() -> ModelOption {
+    toggle(ULTRACODE_OPTION, "Ultracode")
+}
 
 fn thinking_toggle() -> ModelOption {
     ModelOption {
@@ -121,17 +115,6 @@ const FULL_LADDER: &[ReasoningLevel] = &[
     ReasoningLevel::High,
     ReasoningLevel::XHigh,
     ReasoningLevel::Max,
-    ReasoningLevel::Ultracode,
-    ReasoningLevel::Ultrathink,
-];
-
-const XHIGH_LADDER: &[ReasoningLevel] = &[
-    ReasoningLevel::Low,
-    ReasoningLevel::Medium,
-    ReasoningLevel::High,
-    ReasoningLevel::XHigh,
-    ReasoningLevel::Max,
-    ReasoningLevel::Ultrathink,
 ];
 
 fn model(
@@ -187,7 +170,7 @@ fn models_with_settings(path: &std::path::Path) -> Vec<Model> {
                 label: id.into(),
                 description: None,
                 reasoning_levels: FULL_LADDER.to_vec(),
-                options: vec![],
+                options: vec![ultracode_toggle()],
             });
         }
     }
@@ -298,15 +281,17 @@ pub(super) fn with_discovered_models(
                 ladder.push(level);
             }
         }
-        if ladder.contains(&ReasoningLevel::XHigh) {
-            ladder.extend([ReasoningLevel::Ultracode, ReasoningLevel::Ultrathink]);
-        }
+        let options = if ladder.contains(&ReasoningLevel::XHigh) {
+            vec![ultracode_toggle()]
+        } else {
+            vec![]
+        };
         ordered.push(Model {
             id: id.into(),
             label: text("displayName").unwrap_or(id).into(),
             description: text("description").map(str::to_owned),
             reasoning_levels: ladder,
-            options: vec![],
+            options,
         });
     }
     if !valid {
@@ -451,41 +436,48 @@ pub fn static_models() -> Vec<Model> {
             "Fable 5.1",
             "Most intelligent model for building agents",
             FULL_LADDER,
-            vec![context_window()],
+            vec![context_window(), ultracode_toggle()],
         ),
         model(
             "claude-fable-5",
             "Fable 5",
             "Previous generation Fable",
             FULL_LADDER,
-            vec![context_window()],
+            vec![context_window(), ultracode_toggle()],
         ),
         model(
             "claude-opus-5-5",
             "Opus 5.5",
             "Best for everyday, complex tasks",
             FULL_LADDER,
-            vec![context_window(), toggle("fastMode", &i18n::t!("Fast Mode"))],
+            vec![
+                context_window(),
+                toggle("fastMode", &i18n::t!("Fast Mode")),
+                ultracode_toggle(),
+            ],
         ),
         model(
             "claude-opus-4-8",
             "Opus 4.8",
             "Previous generation Opus",
             FULL_LADDER,
-            vec![toggle("fastMode", &i18n::t!("Fast Mode"))],
+            vec![
+                toggle("fastMode", &i18n::t!("Fast Mode")),
+                ultracode_toggle(),
+            ],
         ),
         model(
             "claude-opus-4-7",
             "Opus 4.7",
             "Older generation Opus",
-            XHIGH_LADDER,
+            FULL_LADDER,
             vec![toggle("fastMode", &i18n::t!("Fast Mode"))],
         ),
         model(
             "claude-sonnet-5",
             "Sonnet 5",
             "Balanced speed and intelligence",
-            XHIGH_LADDER,
+            FULL_LADDER,
             vec![context_window()],
         ),
         model(
@@ -505,7 +497,6 @@ mod tests {
     #[test]
     fn effort_maps_special_modes() {
         assert_eq!(to_effort(None, None), None);
-        assert_eq!(to_effort(Some(ReasoningLevel::Ultrathink), None), None);
         assert_eq!(
             to_effort(Some(ReasoningLevel::Minimal), Some("claude-fable-5")),
             Some("low")
@@ -513,10 +504,6 @@ mod tests {
         assert_eq!(
             to_effort(Some(ReasoningLevel::Ultra), Some("claude-fable-5")),
             Some("max")
-        );
-        assert_eq!(
-            to_effort(Some(ReasoningLevel::Ultracode), Some("claude-fable-5")),
-            Some("xhigh")
         );
         assert_eq!(
             to_effort(Some(ReasoningLevel::XHigh), Some("claude-opus-4-5")),
@@ -597,41 +584,5 @@ mod tests {
         assert!(supports_xhigh("claude-opus-4-7-20260101"));
         assert!(!supports_xhigh("claude-opus-4-5"));
         assert!(!supports_xhigh("claude-sonnet-4-5"));
-    }
-
-    #[test]
-    fn ultrathink_preserves_leading_commands_and_arguments() {
-        for command in ["/compact", "/review focus on tests"] {
-            for prefix in ["", " ", "   ", "\n", "\r\n  "] {
-                let text = format!("{prefix}{command}");
-                assert_eq!(
-                    apply_ultrathink(Some(ReasoningLevel::Ultrathink), &text),
-                    text
-                );
-            }
-        }
-        for literal in [
-            "    /compact",
-            "\t/compact",
-            "\n    /compact",
-            "\u{a0}/compact",
-        ] {
-            assert_eq!(
-                apply_ultrathink(Some(ReasoningLevel::Ultrathink), literal),
-                format!("{ULTRATHINK_PREFIX}{literal}")
-            );
-        }
-    }
-
-    #[test]
-    fn ultrathink_prefixes_prompt() {
-        assert_eq!(
-            apply_ultrathink(Some(ReasoningLevel::Ultrathink), "do it"),
-            "Ultrathink:\ndo it"
-        );
-        assert_eq!(
-            apply_ultrathink(Some(ReasoningLevel::Max), "do it"),
-            "do it"
-        );
     }
 }
