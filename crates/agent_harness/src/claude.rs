@@ -20,9 +20,9 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::sync::mpsc;
 
 use crate::{
-    AgentEvent, ClaudeLaunch, DoneStatus, ExternalSession, HarnessId, Model, PermissionDecision, PermissionMode,
-    PermissionPrompt, ReasoningLevel, RunRequest, SkillRef, SlashCommand, SteeringMode,
-    UserInputAnswer, UserInputQuestion,
+    AgentEvent, ClaudeLaunch, DoneStatus, ExternalSession, HarnessId, Model, PermissionDecision,
+    PermissionMode, PermissionPrompt, ReasoningLevel, RunRequest, SkillRef, SlashCommand,
+    SteeringMode, UserInputAnswer, UserInputQuestion,
 };
 
 use crate::process::{Child, ChildStdin, Command, Stdio};
@@ -314,7 +314,9 @@ impl ClaudeHarness {
         let exe = self.resolve_executable()?;
         let launch = ClaudeLaunch::current();
         let mut cmd = launch_command(&exe, &launch);
-        cmd.current_dir(cwd.map_or_else(crate::executable::scratch_dir, std::path::Path::to_path_buf));
+        cmd.current_dir(
+            cwd.map_or_else(crate::executable::scratch_dir, std::path::Path::to_path_buf),
+        );
         crate::compose_child_path(&mut cmd, &exe);
         apply_user_environment(&mut cmd, &launch);
         cmd.args([
@@ -1172,7 +1174,10 @@ impl ClaudeHarness {
 
         let (event_tx, event_rx) = mpsc::channel::<Result<AgentEvent, HarnessError>>(256);
         for message in drop_problem.into_iter().chain(image_problems) {
-            if event_tx.try_send(Ok(AgentEvent::Error { message })).is_err() {
+            if event_tx
+                .try_send(Ok(AgentEvent::Error { message }))
+                .is_err()
+            {
                 log::debug!("claude run consumer gone before an image problem was reported");
             }
         }
@@ -1391,7 +1396,7 @@ fn report_commands(
         return;
     }
     let remote_control_available = initialize_response
-        .get("remote_control_available")
+        .pointer("/response/remote_control_available")
         .and_then(Value::as_bool);
     tokio::spawn(async move {
         if let Some(available) = remote_control_available
@@ -2558,6 +2563,22 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn remote_control_availability_is_read_from_the_nested_initialize_reply() {
+        let (event_tx, mut event_rx) = mpsc::channel(4);
+        let reply = serde_json::json!({
+            "subtype": "success",
+            "request_id": RUN_INITIALIZE_REQUEST,
+            "response": { "commands": [], "remote_control_available": true },
+        });
+        let scratch = std::env::temp_dir();
+        report_commands(reply, scratch.clone(), scratch, event_tx);
+        assert!(matches!(
+            event_rx.recv().await,
+            Some(Ok(AgentEvent::RemoteControlAvailable { available: true }))
+        ));
+    }
+
+    #[tokio::test]
     async fn every_control_request_gets_an_answer() {
         let (stdin_tx, mut stdin_rx) = mpsc::unbounded_channel();
         let asked = Arc::new(std::sync::Mutex::new(Vec::<UserInputQuestion>::new()));
@@ -2719,7 +2740,9 @@ mod tests {
             launch: Default::default(),
             context: Vec::new(),
         };
-        request.model_options.insert("thinking".into(), json!("off"));
+        request
+            .model_options
+            .insert("thinking".into(), json!("off"));
         assert!(flag_settings(&request).is_empty());
         request.auto_compact_tokens = Some(150_000);
         assert_eq!(
