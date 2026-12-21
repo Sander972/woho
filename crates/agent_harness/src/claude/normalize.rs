@@ -1,6 +1,6 @@
 use crate::{
-    AgentEvent, BackgroundTaskInfo, BackgroundTaskKind, DoneStatus, HarnessId, TodoItem, TodoStatus,
-    ToolCall,
+    AgentEvent, BackgroundTaskInfo, BackgroundTaskKind, DoneStatus, HarnessId, TodoItem,
+    TodoStatus, ToolCall,
 };
 use i18n::{SharedString, t};
 use serde_json::Value;
@@ -458,8 +458,7 @@ impl Normalizer {
                             .entry(task.to_owned())
                             .or_insert_with(|| tool.to_owned());
                         self.spawn_tool_ids.insert(spawn.clone());
-                        self.spawn_by_tool_id
-                            .insert(tool.to_owned(), spawn.clone());
+                        self.spawn_by_tool_id.insert(tool.to_owned(), spawn.clone());
                     }
                     return vec![AgentEvent::TaskStarted {
                         task_id: task.to_owned(),
@@ -1201,7 +1200,10 @@ mod tests {
         .expect("parses");
         assert!(matches!(
             &norm.normalize(started, false)[..],
-            [AgentEvent::TaskStarted { kind: BackgroundTaskKind::Agent, .. }]
+            [AgentEvent::TaskStarted {
+                kind: BackgroundTaskKind::Agent,
+                ..
+            }]
         ));
         let send = crate::claude::wire::parse_frame(
             r#"{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_send","name":"SendMessage","input":{"to":"a20b2336","message":"Also read the rebuild.","summary":"s"}}]}}"#,
@@ -1471,7 +1473,9 @@ mod tests {
         let mut events =
             |line: &str| norm.normalize(crate::claude::wire::parse_frame(line).unwrap(), false);
         assert_eq!(
-            events(r#"{"type":"system","subtype":"task_started","task_id":"bg1","tool_use_id":"toolu_bash","task_type":"local_bash","description":"Run the test suite"}"#),
+            events(
+                r#"{"type":"system","subtype":"task_started","task_id":"bg1","tool_use_id":"toolu_bash","task_type":"local_bash","description":"Run the test suite"}"#
+            ),
             vec![AgentEvent::TaskStarted {
                 task_id: "bg1".into(),
                 tool_use_id: Some("toolu_bash".into()),
@@ -1480,7 +1484,9 @@ mod tests {
             }]
         );
         assert_eq!(
-            events(r#"{"type":"system","subtype":"task_started","task_id":"a1","tool_use_id":"toolu_agent","task_type":"local_agent","subagent_type":"Explore"}"#),
+            events(
+                r#"{"type":"system","subtype":"task_started","task_id":"a1","tool_use_id":"toolu_agent","task_type":"local_agent","subagent_type":"Explore"}"#
+            ),
             vec![AgentEvent::TaskStarted {
                 task_id: "a1".into(),
                 tool_use_id: Some("toolu_agent".into()),
@@ -1488,7 +1494,9 @@ mod tests {
                 description: "Explore".into(),
             }]
         );
-        assert!(events(r#"{"type":"system","subtype":"task_started","tool_use_id":"x"}"#).is_empty());
+        assert!(
+            events(r#"{"type":"system","subtype":"task_started","tool_use_id":"x"}"#).is_empty()
+        );
         assert!(
             events(r#"{"type":"system","subtype":"task_notification","task_id":"bg1","status":"running"}"#)
                 .is_empty()
@@ -1627,10 +1635,7 @@ mod tests {
         let frame = crate::claude::wire::parse_frame(init).unwrap();
         assert_eq!(norm.normalize(frame, false).len(), 1, "first init");
         let frame = crate::claude::wire::parse_frame(init).unwrap();
-        assert!(
-            norm.normalize(frame, false).is_empty(),
-            "wake init deduped"
-        );
+        assert!(norm.normalize(frame, false).is_empty(), "wake init deduped");
         let result = r#"{"type":"result","subtype":"success","session_id":"s1"}"#;
         let frame = crate::claude::wire::parse_frame(result).unwrap();
         let events = norm.normalize(frame, false);
@@ -1653,7 +1658,10 @@ mod tests {
             |line: &str| norm.normalize(crate::claude::wire::parse_frame(line).unwrap(), false);
         let compacting =
             r#"{"type":"system","subtype":"status","status":"compacting","session_id":"s1"}"#;
-        assert_eq!(events(compacting), vec![AgentEvent::Compacting { active: true }]);
+        assert_eq!(
+            events(compacting),
+            vec![AgentEvent::Compacting { active: true }]
+        );
         assert!(events(compacting).is_empty(), "repeated status is ignored");
         assert_eq!(
             events(
@@ -1669,8 +1677,10 @@ mod tests {
                 .is_empty()
         );
         assert!(
-            events(r#"{"type":"system","subtype":"status","status":"requesting","session_id":"s1"}"#)
-                .is_empty()
+            events(
+                r#"{"type":"system","subtype":"status","status":"requesting","session_id":"s1"}"#
+            )
+            .is_empty()
         );
         assert_eq!(
             events(
@@ -1688,9 +1698,13 @@ mod tests {
         let mut norm = Normalizer::new();
         let mut events =
             |line: &str| norm.normalize(crate::claude::wire::parse_frame(line).unwrap(), false);
-        events(r#"{"type":"system","subtype":"init","model":"m","tools":[],"cwd":"/x","session_id":"s1"}"#);
+        events(
+            r#"{"type":"system","subtype":"init","model":"m","tools":[],"cwd":"/x","session_id":"s1"}"#,
+        );
         assert_eq!(
-            events(r#"{"type":"system","subtype":"session_title_changed","session_id":"s1","title":"Fix login"}"#),
+            events(
+                r#"{"type":"system","subtype":"session_title_changed","session_id":"s1","title":"Fix login"}"#
+            ),
             vec![AgentEvent::TitleChanged {
                 title: "Fix login".into()
             }]
@@ -1782,7 +1796,9 @@ mod context_tests {
     fn assistant_usage_reports_the_prompt_cache_lifetime() {
         let mut normalizer = Normalizer::new();
         let mut one_hour = |usage: &str| {
-            let frame = format!(r#"{{"type":"assistant","message":{{"model":"primary","content":[],"usage":{usage}}}}}"#);
+            let frame = format!(
+                r#"{{"type":"assistant","message":{{"model":"primary","content":[],"usage":{usage}}}}}"#
+            );
             normalizer
                 .normalize(super::super::wire::parse_frame(&frame).unwrap(), false)
                 .into_iter()
@@ -1791,8 +1807,18 @@ mod context_tests {
                     _ => None,
                 })
         };
-        assert_eq!(one_hour(r#"{"input_tokens":1,"cache_creation":{"ephemeral_1h_input_tokens":500,"ephemeral_5m_input_tokens":0}}"#), Some(true));
-        assert_eq!(one_hour(r#"{"input_tokens":1,"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":500}}"#), Some(false));
+        assert_eq!(
+            one_hour(
+                r#"{"input_tokens":1,"cache_creation":{"ephemeral_1h_input_tokens":500,"ephemeral_5m_input_tokens":0}}"#
+            ),
+            Some(true)
+        );
+        assert_eq!(
+            one_hour(
+                r#"{"input_tokens":1,"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":500}}"#
+            ),
+            Some(false)
+        );
         assert_eq!(one_hour(r#"{"input_tokens":1}"#), Some(false));
         assert_eq!(one_hour("null"), None);
     }
@@ -1800,7 +1826,9 @@ mod context_tests {
     fn frames_without_real_usage_leave_the_prompt_cache_alone() {
         let mut normalizer = Normalizer::new();
         let mut one_hour = |model: &str, usage: &str| {
-            let frame = format!(r#"{{"type":"assistant","message":{{"model":"{model}","content":[],"usage":{usage}}}}}"#);
+            let frame = format!(
+                r#"{{"type":"assistant","message":{{"model":"{model}","content":[],"usage":{usage}}}}}"#
+            );
             normalizer
                 .normalize(super::super::wire::parse_frame(&frame).unwrap(), false)
                 .into_iter()
@@ -1811,10 +1839,20 @@ mod context_tests {
         };
         let wrote_one_hour = r#"{"input_tokens":1,"cache_creation_input_tokens":500,"cache_creation":{"ephemeral_1h_input_tokens":500,"ephemeral_5m_input_tokens":0}}"#;
         assert_eq!(one_hour("primary", wrote_one_hour), Some(true));
-        assert_eq!(one_hour("primary", r#"{"input_tokens":0,"cache_read_input_tokens":0,"cache_creation_input_tokens":0,"output_tokens":3}"#), None);
+        assert_eq!(
+            one_hour(
+                "primary",
+                r#"{"input_tokens":0,"cache_read_input_tokens":0,"cache_creation_input_tokens":0,"output_tokens":3}"#
+            ),
+            None
+        );
         assert_eq!(one_hour("<synthetic>", wrote_one_hour), None);
         let read_only = r#"{"input_tokens":1,"cache_read_input_tokens":900,"cache_creation_input_tokens":0,"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0}}"#;
-        assert_eq!(one_hour("primary", read_only), Some(true), "a read-only frame keeps the lifetime of the last write");
+        assert_eq!(
+            one_hour("primary", read_only),
+            Some(true),
+            "a read-only frame keeps the lifetime of the last write"
+        );
         let wrote_five_minutes = r#"{"input_tokens":1,"cache_creation_input_tokens":500,"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":500}}"#;
         assert_eq!(one_hour("primary", wrote_five_minutes), Some(false));
         assert_eq!(one_hour("primary", read_only), Some(false));

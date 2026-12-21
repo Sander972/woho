@@ -58,7 +58,12 @@ fn ultracode_toggle() -> ModelOption {
 
 fn thinking_toggle() -> ModelOption {
     ModelOption {
-        default_choice: if user_thinks_by_default() { "on" } else { "off" }.into(),
+        default_choice: if user_thinks_by_default() {
+            "on"
+        } else {
+            "off"
+        }
+        .into(),
         ..toggle(THINKING_OPTION, &i18n::tc!("model option", "Thinking"))
     }
 }
