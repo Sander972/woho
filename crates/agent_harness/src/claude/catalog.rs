@@ -222,6 +222,7 @@ pub(super) fn with_discovered_models(
         })?;
     let mut ordered: Vec<Model> = Vec::new();
     let mut default = None;
+    let mut unnamed_default: Option<String> = None;
     let mut valid = false;
     let mut sizes: Vec<(String, Vec<String>)> = Vec::new();
     let mut thinking_support: Vec<(String, bool)> = Vec::new();
@@ -259,7 +260,15 @@ pub(super) fn with_discovered_models(
                 None => sizes.push((id.to_owned(), vec![size])),
             }
         }
-        if ordered.iter().any(|model| model.id == id) {
+        if let Some(listed) = ordered.iter_mut().find(|model| model.id == id) {
+            // Claude lists its default first as "Default (recommended)"; the alias row after it carries the model's own name.
+            if unnamed_default
+                .take_if(|unnamed| unnamed.as_str() == id)
+                .is_some()
+            {
+                listed.label = text("displayName").unwrap_or(id).into();
+                listed.description = text("description").map(str::to_owned);
+            }
             continue;
         }
         if let Some(index) = models.iter().position(|model| model.id == id) {
@@ -291,6 +300,9 @@ pub(super) fn with_discovered_models(
         } else {
             vec![]
         };
+        if text("value") == Some("default") {
+            unnamed_default = Some(id.to_owned());
+        }
         ordered.push(Model {
             id: id.into(),
             label: text("displayName").unwrap_or(id).into(),
@@ -553,6 +565,20 @@ mod tests {
             selected.map(|model| model.id.as_str()),
             Some("claude-opus-5-5")
         );
+    }
+
+    #[test]
+    fn default_row_takes_the_name_of_its_alias_row() {
+        let response = serde_json::json!({"response":{"models":[
+            {"value":"default", "resolvedModel":"claude-new-9", "displayName":"Default (recommended)", "description":"New 9 · Smart"},
+            {"value":"opus", "resolvedModel":"claude-new-9", "displayName":"New 9", "description":"Smart"},
+            {"value":"claude-new-9", "displayName":"Pinned New 9"},
+            {"value":"sonnet", "resolvedModel":"claude-other-9", "displayName":"Other 9"},
+        ]}});
+        let models = with_discovered_models(Vec::new(), &response).unwrap();
+        let labels: Vec<&str> = models.iter().map(|model| model.label.as_str()).collect();
+        assert_eq!(labels, ["New 9", "Other 9"]);
+        assert_eq!(models[0].description.as_deref(), Some("Smart"));
     }
 
     #[test]
