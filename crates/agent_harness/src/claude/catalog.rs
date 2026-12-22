@@ -240,7 +240,7 @@ pub(super) fn with_discovered_models(
         let (id, size) = split_context_size(full_id);
         let size = size.or_else(|| text("value").and_then(|value| split_context_size(value).1));
         // Bare aliases cannot be persisted as selections.
-        if matches!(id, "default" | "opus" | "sonnet" | "haiku" | "fable") {
+        if is_bare_alias(id) {
             continue;
         }
         valid = true;
@@ -300,13 +300,15 @@ pub(super) fn with_discovered_models(
         } else {
             vec![]
         };
+        // The default row's own name is "Default (recommended)", so it shows the id until its alias row names it.
+        let named = |key: &str| text(key).filter(|_| text("value") != Some("default"));
         if text("value") == Some("default") {
             unnamed_default = Some(id.to_owned());
         }
         ordered.push(Model {
             id: id.into(),
-            label: text("displayName").unwrap_or(id).into(),
-            description: text("description").map(str::to_owned),
+            label: named("displayName").unwrap_or(id).into(),
+            description: named("description").map(str::to_owned),
             reasoning_levels: ladder,
             options,
         });
@@ -316,7 +318,12 @@ pub(super) fn with_discovered_models(
             "Claude returned an empty model catalog".into(),
         ));
     }
-    ordered.extend(models);
+    // An alias from the user's settings (`"model": "opus"`) is already listed under its real name.
+    ordered.extend(
+        models
+            .into_iter()
+            .filter(|model| !is_bare_alias(split_context_size(&model.id).0)),
+    );
     let mut models = ordered;
     for (base, found) in sizes {
         if let Some(model) = models.iter_mut().find(|model| model.id == base) {
@@ -347,6 +354,10 @@ pub(super) fn with_discovered_models(
         models.insert(0, model);
     }
     Ok(models)
+}
+
+fn is_bare_alias(id: &str) -> bool {
+    matches!(id, "default" | "opus" | "sonnet" | "haiku" | "fable")
 }
 
 pub(crate) const CONTEXT_WINDOW_OPTION: &str = "contextWindow";
@@ -575,10 +586,19 @@ mod tests {
             {"value":"claude-new-9", "displayName":"Pinned New 9"},
             {"value":"sonnet", "resolvedModel":"claude-other-9", "displayName":"Other 9"},
         ]}});
-        let models = with_discovered_models(Vec::new(), &response).unwrap();
+        let alias = |id: &str| model(id, id, "", &[], vec![]);
+        let configured = vec![alias("opus"), alias("sonnet[1m]"), alias("gateway/model")];
+        let models = with_discovered_models(configured, &response).unwrap();
         let labels: Vec<&str> = models.iter().map(|model| model.label.as_str()).collect();
-        assert_eq!(labels, ["New 9", "Other 9"]);
+        assert_eq!(labels, ["New 9", "Other 9", "gateway/model"]);
         assert_eq!(models[0].description.as_deref(), Some("Smart"));
+
+        let alone = serde_json::json!({"response":{"models":[
+            {"value":"default", "resolvedModel":"claude-new-9", "displayName":"Default (recommended)", "description":"New 9 · Smart"},
+        ]}});
+        let models = with_discovered_models(Vec::new(), &alone).unwrap();
+        assert_eq!(models[0].label, "claude-new-9");
+        assert_eq!(models[0].description, None);
     }
 
     #[test]
