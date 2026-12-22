@@ -17,7 +17,7 @@ Pitfalls, pre-existing failures and workarounds. Rules: [[constraints]]. Procedu
 
 Not caused by recent work; don't bisect. Compare against the parent commit before fixing anything.
 
-- Clippy: `redundant_clone` at `crates/agent_harness/src/usage.rs:172` (clone only needed on macOS; older notes say line 171) and `borrowed_box` at `crates/workspace/src/status_bar.rs:220`. Breaks `./script/clippy -p agent_harness` and dependents.
+- Clippy: `redundant_clone` at `crates/agent_harness/src/usage.rs:172` (clone only needed on macOS; older notes say line 171) and `borrowed_box` at `crates/workspace/src/status_bar.rs:220`. Breaks `./script/clippy -p agent_harness` and dependents. To still lint a dependent crate: [[testing]].
 - `cargo test -p settings --lib test_schema_descriptions_are_translated_to_simplified_chinese`: zh-CN key for the `lsp` tasks description still says "Wu language extension tasks" (source says "Woho"). Rename leftover.
 - `agent_harness --test opencode` (23 tests): fixtures use `cwd: "/tmp"` = `E:\tmp` on Windows, which doesn't exist, so the folder check (`66df5f1`) rejects it. Recreate `E:\tmp` or use a temp dir.
 - `editor` `code_lens::tests::test_code_lens_resolve_only_visible`: `{60, 70, 80, 90}` vs `{70, 80, 90}`, fails at `faf1774` too.
@@ -41,10 +41,12 @@ Not caused by recent work; don't bisect. Compare against the parent commit befor
 - LNK4217 flood linking `woho` / `remote_server` (`wasm_*` / `wasmtime_*` "defined in wasmtime_c_api ... imported by libtree_sitter"): tree-sitter declares the wasmtime C API `dllimport` while wasmtime links statically. Harmless. Silenced with `cargo:rustc-link-arg=/IGNORE:4217` in `crates/woho/build.rs` (msvc block) and `crates/remote_server/build.rs`. TODO: `remote_server` not yet verified by a rebuild.
 - `cmake` not on Git Bash PATH: `wasmtime-c-api-impl` build script panics `failed to spawn cmake ... program not found` (first test/run build after a cache clean). Use the copy bundled with VS Build Tools (2026-12-14): `export PATH="$PATH:/c/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin"`.
 - LNK4104 in `explorer_command_injector` (`DllGetClassObject` should be PRIVATE, from rustc's `lib.def`): harmless, silenced with `/IGNORE:4104` in its `build.rs` (verified).
+- `RC2135 : file not found: <other checkout>\crates\windows_resources/../woho/resources/windows\app-icon-dev.ico`, build scripts of `cli` and `woho` panic at `windows_resources.rs:120`: the cached `windows_resources` has the path of another checkout compiled in (2026-12-22: the deleted `D:\Ale\woho-verify`). Fix: `touch crates/windows_resources/src/windows_resources.rs`, then rebuild.
 - Inno Setup Chinese messages drift after an Inno upgrade ("not recognized" / "has not been defined for the simplifiedChinese language"): replace `crates/woho/resources/windows/messages/Default.zh-cn.isl` with `https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/ChineseSimplified.isl` (now official, not `Unofficial/`; not in the local Inno install). Synced for Inno 6.7.3 on 2026-11-24. `[UninstallRun]` entries need `RunOnceId` or ISCC warns.
 
 ## Shell and WSL from Windows
 
+- `cargo build ... | tail` exits 0 even when the build fails, so an old `target/debug/woho.exe` gets launched as if it were new (2026-12-22). Start with `set -o pipefail &&`, and check the exe's timestamp.
 - New `.sh` files committed from Windows lose the exec bit (`100644`): `git add --chmod=+x <file>`, check `git ls-files -s <file>` shows `100755`. A later `git reset` on the untracked file drops the mode, so stage it last (2026-11-25, `build-dev.sh` / `build-stable.sh`).
 - `grep -c $'\r' <file>` in Git Bash reports `0` for CRLF files (2026-12-01). Check from WSL: `head -1 <file> | od -c` inside `wsl.exe -d Ubuntu-26.04 -- bash -c '...'` ([[linux-build]]).
 - `$VARS` inside `wsl.exe ... bash -lc '...'` from Git Bash arrive empty in compound commands (`cp: missing destination file operand`). Use literal paths.
@@ -54,6 +56,7 @@ Not caused by recent work; don't bisect. Compare against the parent commit befor
 ## UI
 
 - White title bar in secondary windows with "Woho Dark Opaque" / "Woho Dark Translucent": `assets/themes/woho/woho.json` sets `title_bar.background` / `inactive_background` to `#00000000`, and a window root that paints nothing shows the white native surface. Fixed 2026-11-24 with `.bg(cx.theme().colors().background)` on the root `v_flex` of `SettingsWindow` (`crates/settings_ui/src/settings_ui.rs`). TODO: not verified visually. Rule: any window embedding `PlatformTitleBar` paints `colors().background` on its root ([[title-bar]]).
+- Gray About window in the same two themes: its root painted `editor_background` (`#0a0a0a73`, 45% alpha) over the white native surface. Fixed 2026-12-22 (`dc1997d3`, `open_about_window` in `crates/woho/src/woho.rs`), checked with screenshots in both themes. Rule: every secondary window root paints `colors().background`, not `editor_background`, and its `WindowOptions` set `window_background: cx.theme().window_background_appearance()`.
 
 ## Adding settings
 

@@ -28,6 +28,7 @@ script/check-keymaps
 - Per change: only the tests for the touched code. Full suites + clippy once per larger batch.
 - Then a non-test `cargo check` ([[dev-workflow]]).
 - A new failure is first compared against the commit before your change; fix only what you caused.
+- When a dependency has a known clippy failure ([[known-issues]]), lint only your crate: `./script/clippy -p <crate> --no-deps`.
 
 ## GPUI timers
 
@@ -40,6 +41,15 @@ script/check-keymaps
 - Code that reads `claude_config_dir()` sees the runner's real `~/.claude/settings.json` unless `CLAUDE_CONFIG_DIR` is set: `tests/claude_models.rs` sets it once in `fixture()` (`OnceLock`), `agent_chat` tests in `new_store`.
 - Plugin-drawing fixtures: `crates/agent_chat/src/chat_view/fixtures/plugin_ui/README.md`.
 - Real-CLI behavior: probe with scratch scripts over stream-json, not debug code in the product.
+
+## Checking a window on Windows without the user's mouse
+
+Worked 2026-12-22 for the About window, from a Python `ctypes` script against a dev app with its own `--user-data-dir` ([[dev-workflow]]):
+
+- Pick the theme in `<dir>/config/settings.json` and bind the action to a plain key in `<dir>/config/keymap.json` (e.g. `"f12": "woho::About"`), then `PostMessageW` `WM_KEYDOWN` / `WM_KEYUP` to the main window.
+- Screenshot: `PrintWindow(hwnd, dc, 2)`.
+- Drag areas: send `WM_MOUSEMOVE` (client coordinates) and then `WM_NCHITTEST` (screen coordinates) at the same point; `2` = drag, `1` = client. The mouse move is needed because GPUI answers from its last mouse position.
+- A posted `WM_NCLBUTTONDOWN` does not start a drag, not even on the main title bar: a real drag has to be tried by hand.
 
 ## Common pitfalls
 

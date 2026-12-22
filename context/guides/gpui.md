@@ -62,6 +62,15 @@ impl Render for TextWithBorder {
 - Define: `actions!(namespace, [SomeAction, AnotherAction])` for dataless actions, else `#[derive(Action)]`. Doc comments are shown to users.
 - Handle: `.on_action(|action, window, cx| ...)`, usually with `cx.listener`.
 
+## Dragging a window without a title bar
+
+Example: `open_about_window` in `crates/woho/src/woho.rs`. On the root element:
+
+- `.window_control_area(WindowControlArea::Drag)`: Windows (`WM_NCHITTEST` answers `HTCAPTION`).
+- `.on_mouse_down(MouseButton::Left, ...)` calling `window.start_window_move()`: macOS and Linux (no-op on Windows). TODO: the About window drag is not tested there.
+- `window.prevent_default()` in that listener, if the root has `track_focus`: otherwise a press moves the focus from the current button to the root.
+- `.occlude()` on the container of the buttons: the drag area covers everything inside it, so without this the buttons drag instead of clicking on Windows.
+
 ## Notify and events
 
 - `cx.notify()` after state changes that affect rendering; re-renders and fires `cx.observe` callbacks.
