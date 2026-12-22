@@ -1671,7 +1671,13 @@ mod tests {
             let error = parse_url(&url, cx).expect_err(&url);
             assert!(error.to_string().contains("unsafe session id"), "{url}");
         }
-        assert!(parse_url(&format!("woho://agent/open?session={}", "a".repeat(200)), cx).is_ok());
+        assert!(
+            parse_url(
+                &format!("woho://agent/open?session={}", "a".repeat(200)),
+                cx
+            )
+            .is_ok()
+        );
 
         let long_prompt = "x".repeat(agent_chat::MAX_LINK_PROMPT_CHARS + 1);
         assert!(parse_url(&format!("woho://agent/open?prompt={long_prompt}"), cx).is_err());

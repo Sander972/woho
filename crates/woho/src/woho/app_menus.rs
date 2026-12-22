@@ -69,7 +69,10 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
                 MenuItem::submenu(Menu::new(t!("Settings")).items([
                     MenuItem::action(t!("Open Settings"), woho_actions::OpenSettings),
                     MenuItem::action(t!("Open Settings File"), super::OpenSettingsFile),
-                    MenuItem::action(t!("Open Project Settings"), woho_actions::OpenProjectSettings),
+                    MenuItem::action(
+                        t!("Open Project Settings"),
+                        woho_actions::OpenProjectSettings,
+                    ),
                     MenuItem::action(
                         t!("Open Project Settings File"),
                         super::OpenProjectSettingsFile,

@@ -34,10 +34,10 @@ use git_ui::unstaged_diff::UnstagedDiffToolbar;
 use git_ui_core::file_diff_view::FileDiffStyleToolbar;
 use gpui::{
     Action, App, AppContext as _, ClipboardItem, Context, DismissEvent, Element, Entity,
-    FocusHandle, Focusable, Image, ImageFormat, KeyBinding, ParentElement, PathPromptOptions,
-    PromptButton, PromptLevel, ReadGlobal, SharedString, Size, Task, TaskExt, TitlebarOptions,
-    UpdateGlobal, WeakEntity, Window, WindowBounds, WindowHandle, WindowKind, WindowOptions,
-    actions, image_cache, img, point, px, retain_all,
+    FocusHandle, Focusable, Image, ImageFormat, KeyBinding, MouseButton, ParentElement,
+    PathPromptOptions, PromptButton, PromptLevel, ReadGlobal, SharedString, Size, Task, TaskExt,
+    TitlebarOptions, UpdateGlobal, WeakEntity, Window, WindowBounds, WindowControlArea,
+    WindowHandle, WindowKind, WindowOptions, actions, image_cache, img, point, px, retain_all,
 };
 use i18n::{n, t};
 use image_viewer::ImageInfo;
@@ -90,6 +90,10 @@ use util::{ResultExt, asset_str, maybe};
 use uuid::Uuid;
 use workspace::notifications::{NotificationId, dismiss_app_notification, show_app_notification};
 
+use woho_actions::{
+    About, OpenBrowser, OpenDocs, OpenProjectTasks, OpenServerSettings, OpenSettingsFile,
+    OpenWohoUrl, Quit,
+};
 use workspace::{
     AppState, MultiWorkspace, NewFile, NewWindow, OpenLog, Toast, Workspace, WorkspaceSettings,
     create_and_open_local_file, notifications::simple_message_notification::MessageNotification,
@@ -97,10 +101,6 @@ use workspace::{
 };
 use workspace::{CloseProject, CloseWindow, RestoreBanner, with_active_or_new_workspace};
 use workspace::{Pane, notifications::DetachAndPromptErr};
-use woho_actions::{
-    About, OpenBrowser, OpenDocs, OpenProjectTasks, OpenServerSettings, OpenSettingsFile,
-    OpenWohoUrl, Quit,
-};
 
 const DOCS_URL: &str = "https://github.com/Sander972/woho/blob/main/docs/README.md";
 
@@ -1302,9 +1302,15 @@ fn open_about_window(cx: &mut App) {
                     .on_action(cx.listener(|_, _: &menu::Cancel, window, _cx| {
                         window.remove_window();
                     }))
+                    .window_control_area(WindowControlArea::Drag)
+                    .on_mouse_down(MouseButton::Left, |_, window, _cx| {
+                        // Keep the focus on the current button while dragging.
+                        window.prevent_default();
+                        window.start_window_move();
+                    })
                     .min_w_0()
                     .size_full()
-                    .bg(cx.theme().colors().editor_background)
+                    .bg(cx.theme().colors().background)
                     .text_color(cx.theme().colors().text)
                     .p_4()
                     .when(cfg!(target_os = "macos"), |this| this.pt_10())
@@ -1335,6 +1341,8 @@ fn open_about_window(cx: &mut App) {
                     )
                     .child(
                         h_flex()
+                            // Keeps the buttons out of the window drag area.
+                            .occlude()
                             .w_full()
                             .gap_1()
                             .child(
@@ -1420,6 +1428,7 @@ fn open_about_window(cx: &mut App) {
             is_resizable: false,
             is_minimizable: false,
             kind: WindowKind::Floating,
+            window_background: cx.theme().window_background_appearance(),
             app_id: Some(ReleaseChannel::global(cx).app_id().to_owned()),
             ..Default::default()
         },
@@ -1644,7 +1653,8 @@ fn notify_settings_errors(result: settings::SettingsParseResult, is_user: bool, 
                         .primary_message(t!("Open Settings File"))
                         .primary_icon(IconName::Settings)
                         .primary_on_click(|window, cx| {
-                            window.dispatch_action(woho_actions::OpenSettingsFile.boxed_clone(), cx);
+                            window
+                                .dispatch_action(woho_actions::OpenSettingsFile.boxed_clone(), cx);
                             cx.emit(DismissEvent);
                         })
                     })
